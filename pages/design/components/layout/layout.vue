@@ -541,16 +541,16 @@
                                                                         <view class="item-bottom">
                                                                             <block v-if="layout_goods_is_price_top(vss.config)">
                                                                                 <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                    <text class="module-price">{{currency_symbol}}{{item.price}}</text>
-                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original">{{currency_symbol}}{{item.original_price}}</text>
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                 </view>
-                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)">{{item.title}}</view>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                             </block>
                                                                             <block v-else>
-                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)">{{item.title}}</view>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                                 <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                    <text class="module-price">{{currency_symbol}}{{item.price}}</text>
-                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original">{{currency_symbol}}{{item.original_price}}</text>
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                 </view>
                                                                             </block>
                                                                         </view>
@@ -573,16 +573,16 @@
                                                                         <view class="fl" :style="vss.config.frontend_config.item_right_style">
                                                                             <block v-if="layout_goods_is_price_top(vss.config)">
                                                                                 <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                    <text class="module-price">{{currency_symbol}}{{item.price}}</text>
-                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original">{{currency_symbol}}{{item.original_price}}</text>
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                 </view>
-                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)">{{item.title}}</view>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                             </block>
                                                                             <block v-else>
-                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)">{{item.title}}</view>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                                 <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                    <text class="module-price">{{currency_symbol}}{{item.price}}</text>
-                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original">{{currency_symbol}}{{item.original_price}}</text>
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                 </view>
                                                                             </block>
                                                                         </view>
@@ -603,16 +603,16 @@
                                                                             <view class="item-bottom">
                                                                                 <block v-if="layout_goods_is_price_top(vss.config)">
                                                                                     <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price">{{currency_symbol}}{{item.price}}</text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original">{{currency_symbol}}{{item.original_price}}</text>
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                     </view>
-                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)">{{item.title}}</view>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                                 </block>
                                                                                 <block v-else>
-                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)">{{item.title}}</view>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                                     <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price">{{currency_symbol}}{{item.price}}</text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original">{{currency_symbol}}{{item.original_price}}</text>
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                     </view>
                                                                                 </block>
                                                                             </view>
@@ -650,12 +650,12 @@
                                                                         </view>
                                                                         <view class="item-bottom">
                                                                             <view :class="article_meta_class(vss.config)">
-                                                                                <view class="single-text module-article-title" :style="(item.title_color || null) == null ? '' : ('color:' + item.title_color)">{{item.title}}</view>
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
                                                                                 <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
-                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time">{{item.add_time || ''}}</view>
-                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access">
-                                                                                        <iconfont name="icon-eye" size="24rpx" color="#999" propContainerDisplay="inline-flex"></iconfont>
-                                                                                        <text class="module-article-access-num">{{item.access_count || 0}}</text>
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
                                                                                     </view>
                                                                                 </view>
                                                                             </view>
@@ -678,12 +678,12 @@
                                                                         </view>
                                                                         <view :class="((vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)) ? 'fl' : ''" :style="((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.item_right_style || '')">
                                                                             <view :class="article_meta_class(vss.config)">
-                                                                                <view class="single-text module-article-title" :style="(item.title_color || null) == null ? '' : ('color:' + item.title_color)">{{item.title}}</view>
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
                                                                                 <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
-                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time">{{item.add_time || ''}}</view>
-                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access">
-                                                                                        <iconfont name="icon-eye" size="24rpx" color="#999" propContainerDisplay="inline-flex"></iconfont>
-                                                                                        <text class="module-article-access-num">{{item.access_count || 0}}</text>
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
                                                                                     </view>
                                                                                 </view>
                                                                             </view>
@@ -704,12 +704,12 @@
                                                                         </view>
                                                                         <view class="item-bottom">
                                                                             <view :class="article_meta_class(vss.config)">
-                                                                                <view class="single-text module-article-title" :style="(item.title_color || null) == null ? '' : ('color:' + item.title_color)">{{item.title}}</view>
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
                                                                                 <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
-                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time">{{item.add_time || ''}}</view>
-                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access">
-                                                                                        <iconfont name="icon-eye" size="24rpx" color="#999" propContainerDisplay="inline-flex"></iconfont>
-                                                                                        <text class="module-article-access-num">{{item.access_count || 0}}</text>
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
                                                                                     </view>
                                                                                 </view>
                                                                             </view>
@@ -1063,7 +1063,48 @@
             // 商品标题行数 class（默认 2 行）
             layout_goods_title_line_class(config) {
                 var n = parseInt(this.layout_goods_cfg(config, 'goods_title_line', 2), 10);
-                return (n === 1) ? 'module-title-line-1' : 'module-title-line-2';
+                var cls = (n === 1) ? 'module-title-line-1' : 'module-title-line-2';
+                var size = parseInt(this.layout_goods_cfg(config, 'goods_title_font_size', 0), 10);
+                if (!isNaN(size) && size > 0) {
+                    cls += ' module-title-custom-size';
+                }
+                return cls;
+            },
+            // 商品文字样式（字号、颜色；未设置则留空）
+            layout_goods_text_style(config, size_key, color_key) {
+                var size = parseInt(this.layout_goods_cfg(config, size_key, 0), 10);
+                var color = String(this.layout_goods_cfg(config, color_key, '') || '').replace(/^\s+|\s+$/g, '');
+                var style = '';
+                if (!isNaN(size) && size > 0) {
+                    if (size > 100) {
+                        size = 100;
+                    }
+                    style += 'font-size:' + size + 'px;';
+                }
+                if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
+                    style += 'color:' + color + ';';
+                }
+                return style;
+            },
+            layout_goods_title_style(config) {
+                var size = parseInt(this.layout_goods_cfg(config, 'goods_title_font_size', 0), 10);
+                var color = String(this.layout_goods_cfg(config, 'goods_title_color', '') || '').replace(/^\s+|\s+$/g, '');
+                var style = '';
+                if (!isNaN(size) && size > 0) {
+                    if (size > 100) {
+                        size = 100;
+                    }
+                    style += 'font-size:' + size + 'px;';
+                }
+                if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
+                    style += 'color:' + color + ';';
+                }
+                var align = this.layout_goods_cfg(config, 'goods_title_align', 'left');
+                if (['left', 'center', 'right'].indexOf(align) < 0) {
+                    align = 'left';
+                }
+                style += 'text-align:' + align + ';';
+                return style;
             },
             // 价格在标题上方
             layout_goods_is_price_top(config) {
@@ -1320,6 +1361,55 @@
                 }
                 var show_info = parseInt(config.article_is_show_info || 0, 10) === 1;
                 return 'module-article-meta ' + (show_info ? 'module-article-meta-with-info' : 'module-article-meta-info-alone');
+            },
+            // 文章标题：默认 1 行，可选 2 行
+            article_title_class(config) {
+                var n = parseInt(this.layout_goods_cfg(config, 'article_title_line', 1), 10);
+                var cls = 'module-article-title ' + ((n === 2) ? 'module-article-title-line-2' : 'single-text');
+                var size = parseInt(this.layout_goods_cfg(config, 'article_title_font_size', 0), 10);
+                if (!isNaN(size) && size > 0) {
+                    cls += ' module-article-title-custom-size';
+                }
+                return cls;
+            },
+            article_title_style(config, item) {
+                var style = this.article_meta_style(config, 'article_title_font_size', 'article_title_color');
+                var align = this.layout_goods_cfg(config, 'article_title_align', 'left');
+                if (['left', 'center', 'right'].indexOf(align) < 0) {
+                    align = 'left';
+                }
+                style += 'text-align:' + align + ';';
+                if (style.indexOf('color:') < 0 && item && item.title_color) {
+                    var color = String(item.title_color).replace(/^\s+|\s+$/g, '');
+                    if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
+                        style += 'color:' + color + ';';
+                    }
+                }
+                return style;
+            },
+            article_meta_style(config, size_key, color_key) {
+                var style = this.layout_goods_text_style(config, size_key, color_key);
+                if (style.indexOf('font-size:') >= 0 && style.indexOf('line-height:') < 0) {
+                    style += 'line-height:1.4;';
+                }
+                return style;
+            },
+            article_access_icon_size(config) {
+                var size = parseInt(this.layout_goods_cfg(config, 'article_access_font_size', 0), 10);
+                if (!isNaN(size) && size > 0) {
+                    if (size > 100) {
+                        size = 100;
+                    }
+                    return size + 'px';
+                }
+                return '24rpx';
+            },
+            article_access_icon_color(config) {
+                var color = String(this.layout_goods_cfg(config, 'article_access_color', '') || '').replace(/^\s+|\s+$/g, '');
+                if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
+                    return color;
+                }
+                return '#999';
             }
         }
     };
@@ -1421,10 +1511,15 @@
     .module-goods-content .module-item .module-title{margin-bottom:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px;height:40px;line-height:20px;font-size:12px;white-space:initial}
     .module-goods-content .module-item .module-title.module-title-line-1{-webkit-line-clamp:1;min-height:20px;height:20px}
     .module-goods-content .module-item .module-title.module-title-line-2{-webkit-line-clamp:2;min-height:40px;height:40px}
-    .module-goods-content .module-item .module-price-box{width:100%;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .module-goods-content .module-item .module-title.module-title-custom-size{line-height:1.4;min-height:0;height:2.8em}
+    .module-goods-content .module-item .module-title.module-title-custom-size.module-title-line-1{height:1.4em}
+    .module-goods-content .module-item .module-title.module-title-custom-size.module-title-line-2{height:2.8em}
+    .module-goods-content .module-item .module-price-box{width:100%;line-height:normal;overflow:visible;text-overflow:ellipsis;white-space:nowrap}
     .module-goods-content .module-item .module-price-box + .module-title{margin-top:5px;margin-bottom:0}
-    .module-goods-content .module-item .module-price{color:var(--color-price, #E22C08);font-weight:bold;word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;}
-    .module-goods-content .module-item .module-price-original{margin-left:8px;color:#999;font-size:12px;font-weight:normal;text-decoration:line-through}
+    .module-goods-content .module-item .module-price{color:var(--color-price, #E22C08);font-weight:bold;word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:normal}
+    .module-goods-content .module-item .module-price-original{margin-left:8px;color:#999;font-size:12px;font-weight:normal;text-decoration:line-through;line-height:normal}
+    .module-goods-content .module-item .module-price-symbol,
+    .module-goods-content .module-item .module-price-num{line-height:1.4}
 
     /**
      * 文章列表
@@ -1434,12 +1529,15 @@
     .module-article-content .module-article-meta{min-width:0}
     .module-article-content .module-article-meta-with-info{display:flex;align-items:center}
     .module-article-content .module-article-title{margin:0;line-height:20px;font-size:14px;color:#333}
+    .module-article-content .module-article-title.module-article-title-line-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:initial;line-height:20px;height:40px}
+    .module-article-content .module-article-title.module-article-title-custom-size{line-height:1.4;height:auto}
+    .module-article-content .module-article-title.module-article-title-custom-size.module-article-title-line-2{height:2.8em;line-height:1.4}
     .module-article-content .module-article-meta-with-info .module-article-title{flex:1 1 auto;min-width:0;margin-right:8px}
-    .module-article-content .module-article-meta-row{display:flex;align-items:center;white-space:nowrap;line-height:18px;font-size:12px;color:#999}
+    .module-article-content .module-article-meta-row{display:flex;align-items:center;white-space:nowrap;line-height:normal;font-size:12px;color:#999}
     .module-article-content .module-article-meta-with-info .module-article-meta-row{flex:0 0 auto;justify-content:flex-end;margin-left:auto}
     .module-article-content .module-article-meta-info-alone .module-article-meta-row{justify-content:space-between;margin-top:2px}
-    .module-article-content .module-article-time{margin:0;min-width:0}
-    .module-article-content .module-article-access{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:8px}
+    .module-article-content .module-article-time{margin:0;min-width:0;line-height:1.4}
+    .module-article-content .module-article-access{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:8px;line-height:1.4}
     .module-article-content .module-article-meta-info-alone .module-article-access{margin-left:0}
     .module-article-content .module-article-access-num{margin-left:2px}
 
