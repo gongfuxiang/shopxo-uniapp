@@ -1517,7 +1517,9 @@
     .module-goods-content .module-item .module-price-box{width:100%;line-height:normal;overflow:visible;text-overflow:ellipsis;white-space:nowrap}
     .module-goods-content .module-item .module-price-box + .module-title{margin-top:5px;margin-bottom:0}
     .module-goods-content .module-item .module-price{color:var(--color-price, #E22C08);font-weight:bold;word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:normal}
-    .module-goods-content .module-item .module-price-original{margin-left:8px;color:#999;font-size:12px;font-weight:normal;text-decoration:line-through;line-height:normal}
+    .module-goods-content .module-item .module-price-original{margin-left:8px;color:#999;font-size:12px;font-weight:normal;line-height:normal}
+    .module-goods-content .module-item .module-price-original .module-price-symbol,
+    .module-goods-content .module-item .module-price-original .module-price-num{text-decoration:line-through}
     .module-goods-content .module-item .module-price-symbol,
     .module-goods-content .module-item .module-price-num{line-height:1.4}
 
