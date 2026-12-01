@@ -1,5 +1,5 @@
 <template>
-    <view :class="'module-list-rolling ' + (navDotEnt || '')">
+    <view :class="'module-list-rolling ' + (navDotEnt || '')" :style="roll_style">
         <scroll-view
             class="module-list-rolling-scroll"
             scroll-x
@@ -35,7 +35,9 @@
             showDots: { type: Boolean, default: false },
             navDotEnt: { type: String, default: '' },
             count: { type: [Number, String], default: 0 },
-            interval: { type: [Number, String], default: 3000 }
+            interval: { type: [Number, String], default: 3000 },
+            // 数据魔方：卡片宽不超过格子，图片高默认用配置宽度，格子不够时先扣掉标题价格
+            fitView: { type: Boolean, default: false }
         },
         data() {
             const app = getApp();
@@ -52,19 +54,58 @@
                 rolling_enhanced: rolling_enhanced,
                 theme_color: (app && app.globalData && app.globalData.get_theme_color)
                     ? (app.globalData.get_theme_color() || '#1677ff')
-                    : '#1677ff'
+                    : '#1677ff',
+                box_width: 0,
+                box_height: 0,
+                text_height: 0,
+                dots_height: 0,
+                item_extra: 0,
+                measure_timer: null
             };
         },
         computed: {
             item_width_px() {
                 return parseInt(this.itemWidth, 10) || 200;
             },
+            used_item_width() {
+                var w = this.item_width_px;
+                if (this.fitView && this.box_width > 0 && w > this.box_width) {
+                    var fit = this.box_width - this.item_margin_px;
+                    if (fit < 48) {
+                        fit = this.box_width;
+                    }
+                    return Math.floor(fit);
+                }
+                return w;
+            },
+            // 图片高跟卡片宽走，不跟格子高走。格子扣掉标题后更矮，才把图片压矮
+            used_image_height() {
+                var cfg = this.used_item_width;
+                if (!this.fitView || !(this.box_height > 0)) {
+                    return cfg;
+                }
+                var text = this.text_height > 0 ? this.text_height : 64;
+                var avail = this.box_height - this.dots_height - this.item_extra - text;
+                if (avail < 0) {
+                    avail = 0;
+                }
+                if (avail < cfg) {
+                    return Math.floor(avail);
+                }
+                return cfg;
+            },
+            roll_style() {
+                if (!this.fitView) {
+                    return '';
+                }
+                return '--dmc-roll-w:' + this.used_item_width + 'px;--dmc-roll-img-h:' + this.used_image_height + 'px';
+            },
             item_margin_px() {
                 var n = parseInt(this.itemMargin, 10);
                 return isNaN(n) ? 20 : n;
             },
             step() {
-                return this.item_width_px + this.item_margin_px;
+                return this.used_item_width + this.item_margin_px;
             },
             page_count() {
                 return parseInt(this.count, 10) || 0;
@@ -82,14 +123,27 @@
             },
             count() {
                 this.rebind_timer();
+                this.measure_box();
+            }
+        },
+        mounted() {
+            this.measure_box();
+            var self = this;
+            this._on_resize = function () {
+                self.measure_box();
+            };
+            if (typeof uni !== 'undefined' && uni.onWindowResize) {
+                uni.onWindowResize(this._on_resize);
             }
         },
         beforeDestroy() {
             this.clear_timer();
+            this.clear_measure();
         },
         // #ifdef VUE3
         beforeUnmount() {
             this.clear_timer();
+            this.clear_measure();
         },
         // #endif
         methods: {
@@ -151,6 +205,96 @@
                 setTimeout(function () {
                     self.pause = false;
                 }, 800);
+            },
+            clear_measure() {
+                if (this.measure_timer) {
+                    clearTimeout(this.measure_timer);
+                    this.measure_timer = null;
+                }
+                if (this._on_resize && typeof uni !== 'undefined' && uni.offWindowResize) {
+                    uni.offWindowResize(this._on_resize);
+                    this._on_resize = null;
+                }
+            },
+            find_up(el, className) {
+                var node = el;
+                while (node) {
+                    if (node.classList && node.classList.contains(className)) {
+                        return node;
+                    }
+                    node = node.parentNode;
+                }
+                return null;
+            },
+            // 量格子本身。滚动条节点会被内容撑开，不能拿它的宽高当容器
+            read_cell() {
+                var el = this.$el;
+                if (!el) {
+                    return;
+                }
+                var cell = this.find_up(el, 'item-data-magic');
+                if (!cell || !(cell.clientHeight > 0)) {
+                    return;
+                }
+                var width = cell.clientWidth;
+                var height = cell.clientHeight;
+                var mod = this.find_up(el, 'data-magic-module');
+                if (mod && typeof window !== 'undefined' && window.getComputedStyle) {
+                    var cs = window.getComputedStyle(mod);
+                    width -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+                    height -= (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+                }
+                if (width > 0) {
+                    this.box_width = width;
+                }
+                if (height > 0) {
+                    this.box_height = height;
+                }
+            },
+            read_text() {
+                var el = this.$el;
+                if (!el || !el.querySelectorAll || typeof window === 'undefined' || !window.getComputedStyle) {
+                    return;
+                }
+                var nodes = el.querySelectorAll('.item-bottom');
+                var max = 0;
+                var i;
+                for (i = 0; i < nodes.length; i++) {
+                    var cs = window.getComputedStyle(nodes[i]);
+                    var h = nodes[i].offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                    if (h > max) {
+                        max = h;
+                    }
+                }
+                if (max > 0) {
+                    this.text_height = Math.ceil(max);
+                }
+                var dots = el.querySelector('.module-list-rolling-dots');
+                this.dots_height = dots && dots.offsetHeight ? dots.offsetHeight : 0;
+                var item = el.querySelector('.layout-rolling-item');
+                var extra = 0;
+                if (item) {
+                    var ics = window.getComputedStyle(item);
+                    extra = (parseFloat(ics.paddingTop) || 0) + (parseFloat(ics.paddingBottom) || 0) + (parseFloat(ics.borderTopWidth) || 0) + (parseFloat(ics.borderBottomWidth) || 0);
+                }
+                this.item_extra = extra;
+            },
+            measure_box() {
+                if (!this.fitView) {
+                    return;
+                }
+                var self = this;
+                var run = function () {
+                    self.read_cell();
+                    self.$nextTick(function () {
+                        self.read_text();
+                    });
+                };
+                this.$nextTick(run);
+                if (this.measure_timer) {
+                    clearTimeout(this.measure_timer);
+                }
+                this.measure_timer = setTimeout(run, 200);
             }
         }
     };

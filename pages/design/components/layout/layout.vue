@@ -492,6 +492,106 @@
                                                     </view>
                                                 </block>
                                                 <!-- 视频（无盒高度时去掉 height:100%/铺满塌陷，与图片同逻辑） -->
+                                                <!-- 数据魔方：格子同图片魔方，每块可放图片/视频/商品/文章/富文本/自定义 -->
+                                                <block v-else-if="vss.value == 'data-magic-cube'">
+                                                    <view v-if="layout_magic_cube_is_grid(vss.config)" class="layout-module-images-magic-cube layout-module-data-magic-cube layout-module-images-magic-cube-grid" :class="'layout-module-images-magic-cube-' + (vss.config.view_list_show_style || '')" :style="layout_magic_cube_grid_style(vss.config)">
+                                                        <block v-for="(item, mci) in (vss.config.data_list || [])" :key="mci">
+                                                            <view v-if="item && item.start && item.end" class="item-module-magic-cube item-data-magic" :style="layout_magic_cube_item_style(item)">
+                                                                <block v-if="(item.data_type || 'images') == 'video'">
+                                                                    <video v-if="item.video" :class="layout_data_magic_video_class(item, vss.config)" :src="item.video" :poster="item.images || ''" controls :object-fit="layout_data_magic_video_fit(item, vss.config)" :style="layout_data_magic_media_style(item, vss.config)"></video>
+                                                                    <image v-else-if="item.images" :src="item.images" :mode="layout_magic_cube_image_mode(layout_data_magic_media(item, vss.config))" :class="layout_magic_cube_image_class(layout_data_magic_media(item, vss.config))" class="image" :style="layout_data_magic_media_style(item, vss.config)"></image>
+                                                                </block>
+                                                                <view v-else-if="item.data_type == 'goods'" class="data-magic-module" :class="layout_data_magic_list_config(item, 'goods').view_list_show_style == 'rolling' ? 'is-rolling' : 'is-list'" :style="layout_data_magic_module_style(item)">
+                                                                    <scroll-view v-if="layout_data_magic_list_config(item, 'goods').view_list_show_style != 'rolling'" scroll-y :show-scrollbar="false" class="data-magic-list-scroll" style="flex:1 1 auto;width:100%;height:0;min-height:0;">
+                                                                        <layout-goods-list :config="layout_data_magic_list_config(item, 'goods')" :list="item.goods_list || item.goods_items || []" :currency-symbol="currency_symbol" image-fit="aspectFill" :fit-view="true"></layout-goods-list>
+                                                                    </scroll-view>
+                                                                    <layout-goods-list v-else :config="layout_data_magic_list_config(item, 'goods')" :list="item.goods_list || item.goods_items || []" :currency-symbol="currency_symbol" image-fit="aspectFill" :fit-view="true"></layout-goods-list>
+                                                                </view>
+                                                                <view v-else-if="item.data_type == 'article'" class="data-magic-module module-article-content" :class="layout_data_magic_list_config(item, 'article').view_list_show_style == 'rolling' ? 'is-rolling' : 'is-list'" :style="layout_data_magic_module_style(item)">
+                                                                    <block v-if="layout_data_magic_list_config(item, 'article').view_list_show_style == 'rolling'">
+                                                                        <layout-rolling
+                                                                            :fit-view="true"
+                                                                            :item-width="layout_rolling_item_width(layout_data_magic_list_config(item, 'article'))"
+                                                                            :item-margin="layout_rolling_item_margin(layout_data_magic_list_config(item, 'article'))"
+                                                                            :autoplay="layout_rolling_is_auto_play(layout_data_magic_list_config(item, 'article'))"
+                                                                            :interval="layout_rolling_interval(layout_data_magic_list_config(item, 'article'))"
+                                                                            :show-dots="layout_rolling_is_nav_dot(layout_data_magic_list_config(item, 'article'))"
+                                                                            :nav-dot-ent="layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'nav_dot_ent', '')"
+                                                                            :count="(item.article_list || item.article_items || []).length">
+                                                                            <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="module-item layout-rolling-item" :style="layout_dmc_roll_item_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                                <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="dmc-roll-photo" :style="layout_dmc_roll_image_style()">
+                                                                                    <image :src="a.cover || a.images" mode="aspectFill" class="dmc-photo-img" :style="layout_dmc_roll_image_style()"></image>
+                                                                                </view>
+                                                                                <view class="item-bottom">
+                                                                                    <view :class="article_meta_class(layout_data_magic_list_config(item, 'article'))">
+                                                                                        <view :class="article_title_class(layout_data_magic_list_config(item, 'article'))" :style="article_title_style(layout_data_magic_list_config(item, 'article'), a)">{{a.title}}</view>
+                                                                                        <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1 || (layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_time_font_size', 'article_time_color')">{{a.add_time || ''}}</view>
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">
+                                                                                                <iconfont name="icon-eye" :size="article_access_icon_size(layout_data_magic_list_config(item, 'article'))" :color="article_access_icon_color(layout_data_magic_list_config(item, 'article'))" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                <text class="module-article-access-num" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">{{a.access_count || 0}}</text>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </layout-rolling>
+                                                                    </block>
+                                                                    <scroll-view v-else scroll-y :show-scrollbar="false" class="data-magic-list-scroll" style="flex:1 1 auto;width:100%;height:0;min-height:0;">
+                                                                    <view v-if="layout_data_magic_list_config(item, 'article').view_list_show_style == 'leftright'" :class="'module-article-content module-list-content is-leftright ' + ((layout_data_magic_list_config(item, 'article').frontend_config || {}).list_ent || 'module-list-sm-1')">
+                                                                        <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="item">
+                                                                            <view class="module-item" :style="(layout_data_magic_list_config(item, 'article').frontend_config || {}).item_style || ''" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                                <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="fl" :style="layout_data_magic_media_style(item, vss.config) || 'width:72px;height:72px;'">
+                                                                                    <image :src="a.cover || a.images" mode="aspectFill" class="image" :style="layout_data_magic_media_style(item, vss.config) || 'width:72px;height:72px;'"></image>
+                                                                                </view>
+                                                                                <view class="fl" :style="(layout_data_magic_list_config(item, 'article').frontend_config || {}).item_right_style || 'margin-left:10px;width:calc(100% - 82px);'">
+                                                                                    <view :class="article_meta_class(layout_data_magic_list_config(item, 'article'))">
+                                                                                        <view :class="article_title_class(layout_data_magic_list_config(item, 'article'))" :style="article_title_style(layout_data_magic_list_config(item, 'article'), a)">{{a.title}}</view>
+                                                                                        <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1 || (layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_time_font_size', 'article_time_color')">{{a.add_time || ''}}</view>
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">
+                                                                                                <iconfont name="icon-eye" :size="article_access_icon_size(layout_data_magic_list_config(item, 'article'))" :color="article_access_icon_color(layout_data_magic_list_config(item, 'article'))" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                <text class="module-article-access-num" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">{{a.access_count || 0}}</text>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                    <view v-else :class="'module-article-content module-list-content ' + ((layout_data_magic_list_config(item, 'article').frontend_config || {}).list_ent || 'module-list-sm-1 module-list-md-2 module-list-lg-2')">
+                                                                        <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="item">
+                                                                            <view class="module-item" :style="(layout_data_magic_list_config(item, 'article').frontend_config || {}).item_style || ''" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                                <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="dmc-list-photo" :data-cell="mci" :style="layout_dmc_list_box_style(mci)">
+                                                                                    <image :src="a.cover || a.images" mode="aspectFill" class="dmc-photo-img" :style="layout_dmc_list_img_style(mci)"></image>
+                                                                                </view>
+                                                                                <view class="item-bottom">
+                                                                                    <view :class="article_meta_class(layout_data_magic_list_config(item, 'article'))">
+                                                                                        <view :class="article_title_class(layout_data_magic_list_config(item, 'article'))" :style="article_title_style(layout_data_magic_list_config(item, 'article'), a)">{{a.title}}</view>
+                                                                                        <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1 || (layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_time_font_size', 'article_time_color')">{{a.add_time || ''}}</view>
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">
+                                                                                                <iconfont name="icon-eye" :size="article_access_icon_size(layout_data_magic_list_config(item, 'article'))" :color="article_access_icon_color(layout_data_magic_list_config(item, 'article'))" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                <text class="module-article-access-num" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">{{a.access_count || 0}}</text>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                    </scroll-view>
+                                                                </view>
+                                                                <view v-else-if="item.data_type == 'rich-text' || item.data_type == 'custom'" class="data-magic-html">
+                                                                    <mp-html :content="item.content || ''" />
+                                                                </view>
+                                                                <view v-else class="item-module-magic-cube-link" :class="(layout_data_magic_media(item, vss.config) || {}).media_container_ent || ''" :style="layout_data_magic_media_style(item, vss.config)" :data-value="item.url || ''" @tap="layout_url_event">
+                                                                    <image v-if="item.images" :src="item.images" :mode="layout_magic_cube_image_mode(layout_data_magic_media(item, vss.config))" :class="layout_magic_cube_image_class(layout_data_magic_media(item, vss.config))" :style="layout_data_magic_media_style(item, vss.config)" class="image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                    </view>
+                                                </block>
                                                 <block v-else-if="vss.value == 'video'">
                                                     <view
                                                     :class="'module-video-content ' + layout_media_fixed_cfg(vss.config, 'media_container_ent', '')"
@@ -528,70 +628,70 @@
                                                         </scroll-view>
                                                         <view class="module-goods-tabs-panels">
                                                         <block v-if="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length > 0">
-                                                            <block v-if="vss.config.view_list_show_style == 'rolling'">
-                                                                <view class="module-goods-content">
-                                                                    <layout-rolling
-                                                                        :item-width="layout_rolling_item_width(vss.config)"
-                                                                        :item-margin="layout_rolling_item_margin(vss.config)"
-                                                                        :autoplay="layout_rolling_is_auto_play(vss.config)"
-                                                                        :interval="layout_rolling_interval(vss.config)"
-                                                                        :show-dots="layout_rolling_is_nav_dot(vss.config)"
-                                                                        :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
+                                                        <block v-if="vss.config.view_list_show_style == 'rolling'">
+                                                            <view class="module-goods-content">
+                                                                <layout-rolling
+                                                                    :item-width="layout_rolling_item_width(vss.config)"
+                                                                    :item-margin="layout_rolling_item_margin(vss.config)"
+                                                                    :autoplay="layout_rolling_is_auto_play(vss.config)"
+                                                                    :interval="layout_rolling_interval(vss.config)"
+                                                                    :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                                    :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
                                                                         :count="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length">
                                                                         <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="module-item layout-rolling-item" :style="layout_rolling_item_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                             <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
                                                                                 <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
-                                                                            </view>
-                                                                            <view class="item-bottom">
-                                                                                <block v-if="layout_goods_is_price_top(vss.config)">
-                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
-                                                                                    </view>
-                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
-                                                                                </block>
-                                                                                <block v-else>
-                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
-                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
-                                                                                    </view>
-                                                                                </block>
-                                                                            </view>
                                                                         </view>
-                                                                    </layout-rolling>
-                                                                </view>
-                                                            </block>
-                                                            <block v-else-if="vss.config.view_list_show_style == 'leftright'">
+                                                                        <view class="item-bottom">
+                                                                            <block v-if="layout_goods_is_price_top(vss.config)">
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                            </block>
+                                                                            <block v-else>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                            </block>
+                                                                        </view>
+                                                                    </view>
+                                                                </layout-rolling>
+                                                            </view>
+                                                        </block>
+                                                        <block v-else-if="vss.config.view_list_show_style == 'leftright'">
                                                                 <view :class="'module-goods-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')">
                                                                     <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="item">
                                                                         <view class="module-item" :style="layout_frontend_cfg(vss.config, 'item_style', '')" @tap="layout_url_event" :data-value="item.goods_url || ''">
-                                                                            <view class="fl">
+                                                                        <view class="fl">
                                                                                 <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
                                                                                     <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
-                                                                                </view>
                                                                             </view>
+                                                                        </view>
                                                                             <view class="fl" :style="layout_frontend_cfg(vss.config, 'item_right_style', '')">
-                                                                                <block v-if="layout_goods_is_price_top(vss.config)">
-                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
-                                                                                    </view>
+                                                                            <block v-if="layout_goods_is_price_top(vss.config)">
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
                                                                                     <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
-                                                                                </block>
-                                                                                <block v-else>
+                                                                            </block>
+                                                                            <block v-else>
                                                                                     <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
-                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
-                                                                                    </view>
-                                                                                </block>
-                                                                            </view>
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                            </block>
                                                                         </view>
                                                                     </view>
                                                                 </view>
-                                                            </block>
-                                                            <block v-else>
+                                                            </view>
+                                                        </block>
+                                                        <block v-else>
                                                                 <view :class="'module-goods-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')">
                                                                     <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="item">
                                                                         <view class="module-item" :style="layout_frontend_cfg(vss.config, 'item_style', '')" @tap="layout_url_event" :data-value="item.goods_url || ''">
@@ -601,16 +701,16 @@
                                                                             <view class="item-bottom">
                                                                                 <block v-if="layout_goods_is_price_top(vss.config)">
                                                                                     <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                     </view>
                                                                                     <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                                 </block>
                                                                                 <block v-else>
                                                                                     <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
                                                                                     <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
-                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{item.price}}</text></text>
-                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
                                                                                     </view>
                                                                                 </block>
                                                                             </view>
@@ -619,10 +719,10 @@
                                                                 </view>
                                                             </block>
                                                         </block>
-                                                        </view>
-                                                        </view>
-                                                    </view>
-                                                </block>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
                                                 <!-- 文章选项卡 -->
                                                 <block v-else-if="vss.value == 'article-tabs'">
                                                     <view :class="'module-goods-tabs module-article-tabs module-goods-tabs-' + layout_goods_tabs_style(vss.config, 'article_tabs')" :style="layout_goods_tabs_vars(vss.config, 'article_tabs')">
@@ -671,7 +771,7 @@
                                                                     </view>
                                                                 </layout-rolling>
                                                             </view>
-                                                        </block>
+                                                    </block>
                                                         <block v-else-if="vss.config.view_list_show_style == 'leftright'">
                                                             <!-- 左图右文 -->
                                                             <view :class="'module-article-content module-list-content ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
@@ -945,7 +1045,8 @@
                 indicator_color: 'rgba(0, 0, 0, .2)',
                 indicator_active_color: app.globalData.get_theme_color() || '#1677ff',
                 circular: true,
-                goods_tabs_active: {}
+                goods_tabs_active: {},
+                dmc_list_side: {}
             };
         },
 
@@ -970,6 +1071,12 @@
         // 在组件实例进入页面节点树时执行
         beforeMount: function() {
             this.init_config();
+        },
+        mounted: function() {
+            this.layout_dmc_measure_list_photos();
+        },
+        updated: function() {
+            this.layout_dmc_measure_list_photos();
         },
         // 页面被展示
         onPageShow: function() {
@@ -1140,10 +1247,12 @@
                 }
                 return v;
             },
+            // 已保存的图片宽高、铺满配置
             layout_media_fixed(config) {
                 var mf = this.layout_frontend_cfg(config, 'media_fixed', null);
                 return (mf != null && typeof mf === 'object') ? mf : {};
             },
+            // 图片配置里的单个字段
             layout_media_fixed_cfg(config, key, def) {
                 var mf = this.layout_media_fixed(config);
                 var v = mf[key];
@@ -1167,6 +1276,7 @@
                 }
                 return v;
             },
+            // 商品开关是否打开
             layout_goods_flag(config, key) {
                 var v = this.layout_goods_cfg(config, key, 0);
                 return v === true || v === 1 || v === '1';
@@ -1181,9 +1291,11 @@
                 }
                 return cls;
             },
+            // 选项卡数据
             layout_goods_tabs(config) {
                 return this.layout_list_array(config && config.tabs);
             },
+            // 选项卡风格，不认识的值按线条
             layout_goods_tabs_style(config, prefix) {
                 prefix = prefix || 'goods_tabs';
                 var style = (config && config[prefix + '_style']) || 'line';
@@ -1192,9 +1304,11 @@
                 }
                 return style;
             },
+            // 选项卡颜色是否合法
             layout_goods_tabs_color_ok(color) {
                 return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(color) || /^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%/]+\)$/.test(color);
             },
+            // 选项卡背景：单色或指定方向的渐变
             layout_goods_tabs_background_ok(value) {
                 if (this.layout_goods_tabs_color_ok(value)) {
                     return true;
@@ -1205,6 +1319,7 @@
                 }
                 return !(/[;{}]|url\(|expression\(|javascript:/i.test(text) || text.length > 800);
             },
+            // 选项卡颜色、圆角、内边距收成样式变量
             layout_goods_tabs_vars(config, prefix) {
                 config = config || {};
                 prefix = prefix || 'goods_tabs';
@@ -1255,6 +1370,7 @@
                 }
                 return style;
             },
+            // 选项卡圆角，四角优先，兼容以前的一个值
             layout_goods_tabs_radius_value(config, prefix, card_top) {
                 config = config || {};
                 var corners = ['top_left', 'top_right', 'bottom_right', 'bottom_left'];
@@ -1292,6 +1408,7 @@
                 }
                 return legacy + 'px';
             },
+            // 选项卡四边内边距
             layout_goods_tabs_pad_value(config, prefix) {
                 config = config || {};
                 var sides = ['top', 'right', 'bottom', 'left'];
@@ -1313,9 +1430,11 @@
                 }
                 return has ? vals.join(' ') : '';
             },
+            // 这一组选项卡在页面上的唯一键
             layout_goods_tabs_key(a, b, c) {
                 return String(a) + '-' + String(b) + '-' + String(c);
             },
+            // 这一项是不是当前选中的选项卡
             layout_goods_tabs_on(a, b, c, ti) {
                 var key = this.layout_goods_tabs_key(a, b, c);
                 var cur = this.goods_tabs_active[key];
@@ -1324,6 +1443,7 @@
                 }
                 return cur == ti;
             },
+            // 当前选中选项卡里的商品或文章
             layout_goods_tab_list(config, a, b, c) {
                 var tabs = this.layout_goods_tabs(config);
                 var key = this.layout_goods_tabs_key(a, b, c);
@@ -1334,6 +1454,7 @@
                 var tab = tabs[cur] || tabs[0] || {};
                 return this.layout_list_array(tab.data_list);
             },
+            // 列表有时是对象，统一转成数组
             layout_list_array(list) {
                 if (!list) {
                     return [];
@@ -1349,9 +1470,11 @@
                 }
                 return arr;
             },
+            // 选项卡项的滚动定位
             layout_goods_tabs_item_id(a, b, c, ti) {
                 return 'lgt-' + a + '-' + b + '-' + c + '-' + ti;
             },
+            // 当前选中项要滚到的位置
             layout_goods_tabs_into(a, b, c) {
                 var key = this.layout_goods_tabs_key(a, b, c);
                 var cur = this.goods_tabs_active[key];
@@ -1360,15 +1483,37 @@
                 }
                 return this.layout_goods_tabs_item_id(a, b, c, cur);
             },
+            // 点击选项卡，记下当前项
             layout_goods_tabs_switch(e) {
                 var key = e.currentTarget.dataset.key;
                 var index = parseInt(e.currentTarget.dataset.index, 10) || 0;
                 this.$set(this.goods_tabs_active, key, index);
             },
             // 商品文字样式（字号、颜色；未设置则留空）
+            // 售价、原价没配置时的默认字号和颜色
+            layout_goods_price_default(key) {
+                var map = {
+                    goods_price_font_size: 14,
+                    goods_price_color: '#E22C08',
+                    goods_price_symbol_font_size: 14,
+                    goods_price_symbol_color: '#E22C08',
+                    goods_original_price_font_size: 12,
+                    goods_original_price_color: '#999999',
+                    goods_original_price_symbol_font_size: 12,
+                    goods_original_price_symbol_color: '#999999'
+                };
+                return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : '';
+            },
+            // 商品文字的字号和颜色，原价带中划线
             layout_goods_text_style(config, size_key, color_key) {
                 var size = parseInt(this.layout_goods_cfg(config, size_key, 0), 10);
                 var color = String(this.layout_goods_cfg(config, color_key, '') || '').replace(/^\s+|\s+$/g, '');
+                if (isNaN(size) || size <= 0) {
+                    size = parseInt(this.layout_goods_price_default(size_key) || 0, 10);
+                }
+                if (!/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
+                    color = String(this.layout_goods_price_default(color_key) || '');
+                }
                 var style = '';
                 if (!isNaN(size) && size > 0) {
                     if (size > 100) {
@@ -1379,8 +1524,12 @@
                 if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
                     style += 'color:' + color + ';';
                 }
+                if (String(size_key || '').indexOf('original_price') >= 0 || String(color_key || '').indexOf('original_price') >= 0) {
+                    style += 'text-decoration:line-through;';
+                }
                 return style;
             },
+            // 商品标题的字号、颜色、对齐和行高
             layout_goods_title_style(config) {
                 var size = parseInt(this.layout_goods_cfg(config, 'goods_title_font_size', 0), 10);
                 var color = String(this.layout_goods_cfg(config, 'goods_title_color', '') || '').replace(/^\s+|\s+$/g, '');
@@ -1399,6 +1548,9 @@
                     align = 'left';
                 }
                 style += 'text-align:' + align + ';';
+                var n = parseInt(this.layout_goods_cfg(config, 'goods_title_line', 2), 10) === 1 ? 1 : 2;
+                var box = (!isNaN(size) && size > 0) ? ('height:' + (n * 1.4) + 'em;line-height:1.4;') : ('height:' + (n * 20) + 'px;line-height:20px;');
+                style += box + 'overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + n + ';white-space:normal;word-break:break-all;';
                 return style;
             },
             // 价格在标题上方
@@ -1413,6 +1565,14 @@
                 }
                 return 'text-align:' + align + ';';
             },
+            // 售价用最低价，没有最低价时用原来的价格
+            layout_goods_sale_price(item) {
+                item = item || {};
+                if (item.min_price != null && item.min_price !== '') {
+                    return item.min_price;
+                }
+                return item.price || '';
+            },
             // 显示原价（有有效原价才展示）
             layout_goods_show_original(config, item) {
                 if (!this.layout_goods_flag(config, 'goods_is_show_original_price')) {
@@ -1421,14 +1581,29 @@
                 var orig = (item || {}).original_price;
                 return orig != null && orig !== '' && parseFloat(orig) > 0;
             },
+            // 原价和售价的间距，没填时是 8
+            layout_goods_original_margin_style(config) {
+                var raw = this.layout_goods_cfg(config, 'goods_original_price_margin', '');
+                var n = raw === '' || raw === undefined || raw === null ? 8 : parseInt(raw, 10);
+                if (isNaN(n) || n < 0) {
+                    n = 0;
+                }
+                if (n > 100) {
+                    n = 100;
+                }
+                return 'margin-left:' + n + 'px;';
+            },
 
             // 滚动模式配置（对齐 PC is_auto_play / is_nav_dot / item_width）
+            // 滚动模式已保存的配置
             layout_rolling_value(config) {
                 return ((config || {}).view_list_show_style_value_arr) || {};
             },
+            // 滚动开关是否打开
             layout_rolling_flag(val) {
                 return val === true || val === 1 || val === '1';
             },
+            // 滚动是否自动播放
             layout_rolling_is_auto_play(config) {
                 return this.layout_rolling_flag(this.layout_rolling_value(config).is_auto_play);
             },
@@ -1443,6 +1618,7 @@
                 }
                 return n * 1000;
             },
+            // 滚动是否显示指示点
             layout_rolling_is_nav_dot(config) {
                 var fc = (config || {}).frontend_config || {};
                 if (String(fc.nav_dot_ent || '').indexOf('slides-rolling-not-dot') >= 0) {
@@ -1450,9 +1626,11 @@
                 }
                 return this.layout_rolling_flag(this.layout_rolling_value(config).is_nav_dot);
             },
+            // 滚动每项宽度，默认 200
             layout_rolling_item_width(config) {
                 return parseInt(this.layout_rolling_value(config).item_width || 200, 10) || 200;
             },
+            // 滚动每项间距，默认 20
             layout_rolling_item_margin(config) {
                 var m = this.layout_rolling_value(config).item_margin;
                 if (m === undefined || m === null || m === '') {
@@ -1470,6 +1648,73 @@
                     item_style = '';
                 }
                 return 'width:' + w + 'px;margin-right:' + m + 'px;flex-shrink:0;box-sizing:border-box;' + item_style;
+            },
+            // 数据魔方滚动：宽不超过格子，尺寸由滚动容器上的变量给出
+            layout_dmc_roll_item_style(config) {
+                var m = this.layout_rolling_item_margin(config);
+                var item_style = (((config || {}).frontend_config || {}).item_style) || '';
+                if (item_style && typeof item_style !== 'string') {
+                    item_style = '';
+                }
+                return 'width:var(--dmc-roll-w) !important;max-width:100%;margin-right:' + m + 'px;flex-shrink:0;box-sizing:border-box;' + item_style;
+            },
+            // 数据魔方文章滚动图，高度跟格子算出的边长
+            layout_dmc_roll_image_style() {
+                return 'display:block;width:100% !important;height:var(--dmc-roll-img-h) !important;max-height:var(--dmc-roll-img-h) !important;overflow:hidden;';
+            },
+            // 量数据魔方文章列表图的实际宽度
+            layout_dmc_measure_list_photos() {
+                var root = this.$el;
+                if (!root || !root.querySelectorAll) {
+                    return;
+                }
+                var nodes = root.querySelectorAll('.item-data-magic .dmc-list-photo[data-cell]');
+                var next = {};
+                var i;
+                for (i = 0; i < nodes.length; i++) {
+                    var key = nodes[i].getAttribute('data-cell');
+                    if (!key || next[key]) {
+                        continue;
+                    }
+                    var w = Math.floor(nodes[i].clientWidth || 0);
+                    if (w > 8) {
+                        next[key] = w;
+                    }
+                }
+                var map = this.dmc_list_side || {};
+                var keys = [];
+                for (var k in next) {
+                    if (Object.prototype.hasOwnProperty.call(next, k)) {
+                        keys.push(k);
+                    }
+                }
+                var changed = keys.length !== 0 && (function () {
+                    for (var n = 0; n < keys.length; n++) {
+                        if (map[keys[n]] !== next[keys[n]]) {
+                            return true;
+                        }
+                    }
+                    return false;
+                })();
+                if (changed) {
+                    this.dmc_list_side = next;
+                }
+            },
+            // 文章列表图容器，高度等于量到的宽度
+            layout_dmc_list_box_style(cellKey) {
+                var h = (this.dmc_list_side || {})[String(cellKey)] || 0;
+                if (!(h > 0)) {
+                    return 'display:block;width:100%;height:0;overflow:hidden;';
+                }
+                return 'display:block;width:100%;height:' + h + 'px !important;overflow:hidden;';
+            },
+            // 文章列表图本身的宽高
+            layout_dmc_list_img_style(cellKey) {
+                var h = (this.dmc_list_side || {})[String(cellKey)] || 0;
+                if (!(h > 0)) {
+                    return 'display:block;width:100%;height:0;';
+                }
+                return 'display:block;width:100% !important;height:' + h + 'px !important;';
             },
 
             // 图片魔方：是否新网格（is_grid / density / start-end）
@@ -1491,6 +1736,7 @@
                 return false;
             },
 
+            // 魔方密度，只取 4、6、8
             layout_magic_cube_density(config) {
                 config = config || {};
                 var fc = config.frontend_config || {};
@@ -1501,6 +1747,7 @@
                 return d;
             },
 
+            // 魔方格子之间的间距
             layout_magic_cube_gap(config) {
                 config = config || {};
                 var fc = config.frontend_config || {};
@@ -1518,12 +1765,14 @@
                 return gap;
             },
 
+            // 魔方网格的列、行和间距
             layout_magic_cube_grid_style(config) {
                 var d = this.layout_magic_cube_density(config);
                 var gap = this.layout_magic_cube_gap(config);
                 return 'display:grid;grid-template-columns:repeat(' + d + ',minmax(0,1fr));grid-template-rows:repeat(' + d + ',minmax(0,1fr));gap:' + gap + 'px;';
             },
 
+            // 魔方一块占的网格位置
             layout_magic_cube_item_style(item) {
                 item = item || {};
                 var start = item.start || {};
@@ -1544,9 +1793,109 @@
                 return 'aspectFit';
             },
 
+            // 魔方图片的铺满 class
             layout_magic_cube_image_class(media_fixed) {
                 media_fixed = media_fixed || {};
                 return (String(media_fixed.media_ent || '') + ' image').replace(/\s+/g, ' ').trim();
+            },
+
+            // 数据魔方里的商品/文章，沿用模块的常规、左图右文、滚动
+            layout_data_magic_list_config(item, kind) {
+                item = item || {};
+                var style = (kind == 'article' ? item.article_show_style : item.goods_show_style) || 'routine';
+                var saved = item.cell_view && item.cell_view.config;
+                if (saved && typeof saved === 'object') {
+                    var cfg = Object.assign({}, saved);
+                    cfg.view_list_show_style = style || cfg.view_list_show_style || 'routine';
+                    if (!cfg.frontend_config) {
+                        cfg.frontend_config = {};
+                    }
+                        if (!cfg.view_list_show_style_value_arr) {
+                        cfg.view_list_show_style_value_arr = { item_width: 200, item_margin: 20, is_auto_play: 0, is_nav_dot: 0 };
+                    }
+                    return cfg;
+                }
+                var media = { media_container_ent: '', media_container_style: '', media_ent: '' };
+                var right = '';
+                if (style == 'leftright') {
+                    media.media_container_style = 'width:72px;height:72px;';
+                    right = 'margin-left:10px;width:calc(100% - 82px);';
+                }
+                return {
+                    view_list_show_style: style,
+                    goods_title_line: 2,
+                    goods_price_align: 'left',
+                    goods_title_align: 'left',
+                    article_is_show_cover: 1,
+                    article_is_show_time: 1,
+                    article_title_line: 2,
+                    view_list_show_style_value_arr: { item_width: 200, item_margin: 20, is_auto_play: 0, is_nav_dot: 0 },
+                    frontend_config: {
+                        list_ent: 'module-list-sm-1 module-list-md-2 module-list-lg-2',
+                        item_style: '',
+                        item_right_style: right,
+                        nav_dot_ent: 'slides-rolling-not-dot',
+                        media_fixed: media
+                    }
+                };
+            },
+
+            // 数据魔方格子里内容区已保存的样式
+            layout_data_magic_module_style(item) {
+                return (item && item.cell_view && item.cell_view.module_style) || '';
+            },
+
+            // 数据魔方图片、视频的铺满配置，没单独设就默认铺满
+            layout_data_magic_media(item, config) {
+                var type = (item && item.data_type) || 'images';
+                var media = item && item.cell_view && item.cell_view.media;
+                if (type == 'images' || type == 'video') {
+                    var style = (item && item.cell_style && item.cell_style[type]) || null;
+                    var prefix = type == 'video' ? 'style_dmc_video_' : 'style_dmc_img_';
+                    var flags = ['width', 'height', 'auto', 'cover'];
+                    var explicit = false;
+                    if (style) {
+                        for (var i = 0; i < flags.length; i++) {
+                            if (style[prefix + 'is_' + flags[i]] !== undefined && style[prefix + 'is_' + flags[i]] !== '') {
+                                explicit = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!explicit) {
+                        return {
+                            media_container_ent: 'module-fixed-doc module-fixed-doc-ent-auto',
+                            media_container_style: (media && media.media_container_style) || '',
+                            media_ent: 'module-fixed-doc-ent-width module-fixed-doc-ent-height module-fixed-doc-ent-auto module-fixed-doc-ent-cover'
+                        };
+                    }
+                }
+                if (media && (media.media_ent || media.media_container_style || media.media_container_ent)) {
+                    return media;
+                }
+                return this.layout_media_fixed(config);
+            },
+
+            // 数据魔方视频是铺满还是完整显示
+            layout_data_magic_video_fit(item, config) {
+                var f = this.layout_media_flags(this.layout_data_magic_media(item, config));
+                return (f.is_cover || f.is_height) ? 'cover' : 'contain';
+            },
+
+            // 数据魔方视频铺满时加的 class
+            layout_data_magic_video_class(item, config) {
+                var f = this.layout_media_flags(this.layout_data_magic_media(item, config));
+                var cls = 'data-magic-video';
+                if (f.is_width || f.is_height || f.is_cover) {
+                    cls += ' is-fill';
+                }
+                return cls;
+            },
+
+            // 数据魔方图片、视频容器上的样式
+            layout_data_magic_media_style(item, config) {
+                var media = this.layout_data_magic_media(item, config) || {};
+                return media.media_container_style || '';
             },
 
             // 布局：手机模式不独行（勾选=保持多列比例；默认=独行）
@@ -1579,12 +1928,14 @@
             },
 
             // 以下样式一律直出设计页已保存的 frontend_config，不做解析/重算
+            // 已保存的前端配置
             layout_fc(config) {
                 if ((config || null) == null || (config.frontend_config || null) == null) {
                     return {};
                 }
                 return config.frontend_config;
             },
+            // 前端配置里的一个字符串字段
             layout_fc_str(config, key) {
                 var v = this.layout_fc(config)[key];
                 return (v === undefined || v === null) ? '' : String(v);
@@ -1774,6 +2125,7 @@
                 }
                 return cls;
             },
+            // 文章标题的字号、颜色和对齐
             article_title_style(config, item) {
                 var style = this.article_meta_style(config, 'article_title_font_size', 'article_title_color');
                 var align = this.layout_goods_cfg(config, 'article_title_align', 'left');
@@ -1789,6 +2141,7 @@
                 }
                 return style;
             },
+            // 文章时间、浏览数的字号和颜色
             article_meta_style(config, size_key, color_key) {
                 var style = this.layout_goods_text_style(config, size_key, color_key);
                 if (style.indexOf('font-size:') >= 0 && style.indexOf('line-height:') < 0) {
@@ -1796,6 +2149,7 @@
                 }
                 return style;
             },
+            // 文章浏览图标大小，跟着浏览数字号
             article_access_icon_size(config) {
                 var size = parseInt(this.layout_goods_cfg(config, 'article_access_font_size', 0), 10);
                 if (!isNaN(size) && size > 0) {
@@ -1806,12 +2160,13 @@
                 }
                 return '24rpx';
             },
+            // 文章浏览图标颜色
             article_access_icon_color(config) {
                 var color = String(this.layout_goods_cfg(config, 'article_access_color', '') || '').replace(/^\s+|\s+$/g, '');
                 if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
                     return color;
                 }
-                return '#999';
+                return 'var(--text-weak-color, #999)';
             }
         }
     };
@@ -1861,7 +2216,8 @@
     /**
      * 模块类型样式 - 数据列表
      */
-    .module-list-content .item{float:left}
+    .module-list-content{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+    .module-list-content .item{float:none;box-sizing:border-box;min-width:0;flex-grow:0;flex-shrink:0}
     .module-list-content-avg-1{width:calc(100% + 1px);margin-left:-1px;margin-top:-1px;}
     .module-list-content-avg-2{width:calc(100% + 2px);margin-left:-2px;margin-top:-2px;}
     .module-list-content-avg-3{width:calc(100% + 3px);margin-left:-3px;margin-top:-3px;}
@@ -1892,18 +2248,18 @@
     .module-list-content-avg-28{width:calc(100% + 28px);margin-left:-28px;margin-top:-28px;}
     .module-list-content-avg-29{width:calc(100% + 29px);margin-left:-29px;margin-top:-29px;}
     .module-list-content-avg-30{width:calc(100% + 30px);margin-left:-30px;margin-top:-30px;}
-    .module-list-sm-1 .item{width:100%;}
-    .module-list-sm-2 .item{width:50%;}
-    .module-list-sm-3 .item{width:33.33%;}
-    .module-list-sm-4 .item{width:25%;}
-    .module-list-sm-5 .item{width:20%;}
-    .module-list-sm-6 .item{width:16.66%;}
-    .module-list-sm-7 .item{width:14.28%;}
-    .module-list-sm-8 .item{width:12.5%;}
-    .module-list-sm-9 .item{width:11.11%;}
-    .module-list-sm-10 .item{width:10%;}
-    .module-list-sm-11 .item{width:9.09%;}
-    .module-list-sm-12 .item{width:8.33%;}
+    .module-list-sm-1 .item{width:100%;max-width:100%;flex-basis:100%;}
+    .module-list-sm-2 .item{width:50%;max-width:50%;flex-basis:50%;}
+    .module-list-sm-3 .item{width:33.33%;max-width:33.33%;flex-basis:33.33%;}
+    .module-list-sm-4 .item{width:25%;max-width:25%;flex-basis:25%;}
+    .module-list-sm-5 .item{width:20%;max-width:20%;flex-basis:20%;}
+    .module-list-sm-6 .item{width:16.66%;max-width:16.66%;flex-basis:16.66%;}
+    .module-list-sm-7 .item{width:14.28%;max-width:14.28%;flex-basis:14.28%;}
+    .module-list-sm-8 .item{width:12.5%;max-width:12.5%;flex-basis:12.5%;}
+    .module-list-sm-9 .item{width:11.11%;max-width:11.11%;flex-basis:11.11%;}
+    .module-list-sm-10 .item{width:10%;max-width:10%;flex-basis:10%;}
+    .module-list-sm-11 .item{width:9.09%;max-width:9.09%;flex-basis:9.09%;}
+    .module-list-sm-12 .item{width:8.33%;max-width:8.33%;flex-basis:8.33%;}
     
     /**
      * 商品列表
@@ -1935,10 +2291,10 @@
     .module-goods-content .module-item .module-title.module-title-custom-size.module-title-line-2{height:2.8em}
     .module-goods-content .module-item .module-price-box{width:100%;line-height:normal;overflow:visible;text-overflow:ellipsis;white-space:nowrap}
     .module-goods-content .module-item .module-price-box + .module-title{margin-top:5px;margin-bottom:0}
-    .module-goods-content .module-item .module-price{color:var(--color-price, #E22C08);font-weight:bold;word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:normal}
-    .module-goods-content .module-item .module-price-original{margin-left:8px;color:#999;font-size:12px;font-weight:normal;line-height:normal}
+    .module-goods-content .module-item .module-price{font-weight:bold;word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:normal}
+    .module-goods-content .module-item .module-price-original{color:#999;font-size:12px;font-weight:normal;line-height:normal}
     .module-goods-content .module-item .module-price-original .module-price-symbol,
-    .module-goods-content .module-item .module-price-original .module-price-num{text-decoration:line-through}
+    .module-goods-content .module-item .module-price-original .module-price-num{color:#999;text-decoration:line-through}
     .module-goods-content .module-item .module-price-symbol,
     .module-goods-content .module-item .module-price-num{line-height:1.4}
 
@@ -1949,12 +2305,12 @@
     .module-article-content .module-item .item-bottom{margin-top:5px}
     .module-article-content .module-article-meta{min-width:0}
     .module-article-content .module-article-meta-with-info{display:flex;align-items:center}
-    .module-article-content .module-article-title{margin:0;line-height:20px;font-size:14px;color:#333}
+    .module-article-content .module-article-title{margin:0;line-height:20px;font-size:14px;color:var(--text-color, #333)}
     .module-article-content .module-article-title.module-article-title-line-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:initial;line-height:20px;height:40px}
     .module-article-content .module-article-title.module-article-title-custom-size{line-height:1.4;height:auto}
     .module-article-content .module-article-title.module-article-title-custom-size.module-article-title-line-2{height:2.8em;line-height:1.4}
     .module-article-content .module-article-meta-with-info .module-article-title{flex:1 1 auto;min-width:0;margin-right:8px}
-    .module-article-content .module-article-meta-row{display:flex;align-items:center;white-space:nowrap;line-height:normal;font-size:12px;color:#999}
+    .module-article-content .module-article-meta-row{display:flex;align-items:center;white-space:nowrap;line-height:normal;font-size:12px;color:var(--text-weak-color, #999)}
     .module-article-content .module-article-meta-with-info .module-article-meta-row{flex:0 0 auto;justify-content:flex-end;margin-left:auto}
     .module-article-content .module-article-meta-info-alone .module-article-meta-row{justify-content:space-between;margin-top:2px}
     .module-article-content .module-article-time{margin:0;min-width:0;line-height:1.4}
@@ -1985,7 +2341,7 @@
         border-bottom-style: var(--l-sm-sb, none);
         border-left-style: var(--l-sm-sl, none);
     }
-
+     
     /**
      * 模块基础样式
      */
@@ -2108,6 +2464,73 @@
     .layout-module-images-magic-cube-grid .item-module-magic-cube-link .image.module-fixed-doc-ent-auto{
         margin:0 auto !important;
     }
+    .item-data-magic{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box;background:#fff}
+    .item-data-magic .module-list-content,
+    .item-data-magic .module-list-content .item,
+    .item-data-magic .module-item{max-width:100%;box-sizing:border-box}
+    .data-magic-video{display:block;max-width:100%;max-height:100%}
+    .item-data-magic > .data-magic-video.is-fill{position:absolute;left:0;top:0;width:100% !important;height:100% !important}
+    .item-data-magic > .image.module-fixed-doc-ent-width,
+    .item-data-magic > .image.module-fixed-doc-ent-height,
+    .item-data-magic > .image.module-fixed-doc-ent-cover{position:absolute;left:0;top:0;width:100% !important;height:100% !important}
+    .data-magic-stack{height:100%;overflow:auto;box-sizing:border-box}
+    .data-magic-card{display:flex;align-items:center;padding:12rpx;border-bottom:1px solid #f2f2f2}
+    .data-magic-card-img{width:96rpx;height:96rpx;flex:0 0 auto;margin-right:12rpx}
+    .data-magic-card-body{min-width:0;flex:1}
+    .data-magic-card-title{display:block;font-size:26rpx;line-height:1.4;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .data-magic-card-price{display:block;margin-top:4rpx;color:#e22c08;font-size:26rpx}
+    .data-magic-html{height:100%;overflow:auto;box-sizing:border-box;padding:16rpx;font-size:26rpx;line-height:1.6}
+    .item-data-magic .data-magic-module{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
+    .item-data-magic .data-magic-module.is-list{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;display:flex;flex-direction:column;overflow:hidden}
+    .item-data-magic .data-magic-list-scroll{flex:1 1 auto;width:100%;height:0;min-height:0}
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view{height:100%;overflow-x:hidden;overflow-y:auto}
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view-content{height:auto !important;min-height:100%}
+    .item-data-magic .data-magic-list-scroll,
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view,
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view-content{scrollbar-width:none;-ms-overflow-style:none}
+    /* #ifdef H5 */
+    .item-data-magic .data-magic-list-scroll ::-webkit-scrollbar,
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+    /* #endif */
+    .item-data-magic .is-leftright.module-list-content{display:flex;flex-wrap:wrap;width:100%;overflow:hidden}
+    .item-data-magic .is-leftright.module-list-content .item{float:none;box-sizing:border-box}
+    .item-data-magic .is-leftright .module-item{display:flex;align-items:flex-start;width:100%;overflow:hidden;box-sizing:border-box}
+    .item-data-magic .is-leftright .module-item > .fl{float:none}
+    .item-data-magic .is-leftright .module-item > .fl:first-child{flex:0 0 auto;overflow:hidden}
+    .item-data-magic .is-leftright .module-item > .fl:first-child .module-fixed-doc,
+    .item-data-magic .is-leftright .module-item > .fl:first-child{width:72px;height:72px}
+    .item-data-magic .is-leftright .module-fixed-doc-ent-width,
+    .item-data-magic .is-leftright .module-fixed-doc-ent-height,
+    .item-data-magic .is-leftright .module-fixed-doc-ent-cover,
+    .item-data-magic .is-leftright .module-item > .fl:first-child .image{position:relative;display:block;width:100% !important;height:100% !important;overflow:hidden;object-fit:cover}
+    /* #ifdef H5 */
+    .item-data-magic .is-leftright .module-item > .fl:first-child uni-image{display:block;width:100% !important;height:100% !important;object-fit:cover;position:relative;overflow:hidden}
+    .item-data-magic .is-leftright .module-item > .fl:first-child uni-image > img,
+    .item-data-magic .is-leftright .module-item > .fl:first-child uni-image > div,
+    .item-data-magic .is-leftright .module-item > .fl:first-child .image img{position:absolute;left:0;top:0;width:100% !important;height:100% !important;object-fit:cover}
+    /* #endif */
+    .item-data-magic .is-leftright .module-item > .fl:last-child{flex:1;min-width:0;width:auto !important;margin-left:8px}
+    .item-data-magic .is-leftright .module-title{min-height:0;height:auto;max-height:2.8em}
+    .item-data-magic .data-magic-module.is-rolling{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;overflow:hidden}
+    .item-data-magic .is-rolling .module-list-rolling,
+    .item-data-magic .is-rolling .module-list-rolling-scroll,
+    .item-data-magic .is-rolling .module-list-rolling .uni-scroll-view{overflow-x:auto;overflow-y:hidden}
+    .item-data-magic .is-rolling .layout-rolling-item{width:var(--dmc-roll-w) !important;max-width:100% !important;overflow:hidden;box-sizing:border-box}
+    .item-data-magic .is-rolling .layout-rolling-item .item-bottom{overflow:visible}
+    .item-data-magic .dmc-list-photo,
+    .item-data-magic .dmc-roll-photo{position:relative;display:block;width:100%;overflow:hidden}
+    .item-data-magic .dmc-list-photo > .dmc-photo-img,
+    .item-data-magic .dmc-roll-photo > .dmc-photo-img{position:relative !important;left:auto !important;top:auto !important;display:block !important;max-width:100% !important;max-height:none !important}
+    /* 商品图跟卡片走：H5 的 image 内层是标签，小程序组件样式不能写标签选择器 */
+    .layout-goods-list .goods-photo{display:block;width:100%;overflow:hidden;position:relative;line-height:0}
+    .layout-goods-list .goods-photo .goods-photo-img{display:block !important;width:100% !important;max-width:100% !important}
+    /* #ifdef H5 */
+    .item-data-magic .dmc-list-photo > uni-image,
+    .item-data-magic .dmc-roll-photo > uni-image{position:relative !important;left:auto !important;top:auto !important;display:block !important;max-width:100% !important;max-height:none !important}
+    .layout-goods-list .goods-photo uni-image{display:block !important;width:100% !important;max-width:100% !important}
+    .layout-goods-list .goods-photo uni-image > img,
+    .layout-goods-list .goods-photo uni-image > div{position:absolute !important;left:0 !important;top:0 !important;width:100% !important;height:100% !important;object-fit:cover !important}
+    /* #endif */
     
     /**
      * 滚动列表
