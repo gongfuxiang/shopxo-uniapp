@@ -623,7 +623,7 @@
                                                         <view class="module-goods-tabs-body">
                                                         <scroll-view scroll-x :show-scrollbar="false" :scroll-with-animation="true" :scroll-into-view="layout_goods_tabs_into(index, indexchn, indexlay)" class="module-goods-tabs-nav">
                                                             <view class="module-goods-tabs-nav-row">
-                                                                <view v-for="(tab, ti) in layout_goods_tabs(vss.config)" :key="ti" :id="layout_goods_tabs_item_id(index, indexchn, indexlay, ti)" class="module-goods-tabs-item" :class="layout_goods_tabs_on(index, indexchn, indexlay, ti) ? 'active' : ''" @tap="layout_goods_tabs_switch" :data-key="index + '-' + indexchn + '-' + indexlay" :data-index="ti">{{tab.name}}</view>
+                                                                <view v-for="(tab, ti) in layout_goods_tabs(vss.config)" :key="ti" :id="layout_goods_tabs_item_id(index, indexchn, indexlay, ti)" class="module-goods-tabs-item" :class="layout_goods_tabs_on(index, indexchn, indexlay, ti) ? 'active' : ''" :style="layout_goods_tab_name_style(tab)" @tap="layout_goods_tabs_switch" :data-key="index + '-' + indexchn + '-' + indexlay" :data-index="ti">{{tab.name}}</view>
                                                             </view>
                                                         </scroll-view>
                                                         <view class="module-goods-tabs-panels">
@@ -729,7 +729,7 @@
                                                         <view class="module-goods-tabs-body">
                                                         <scroll-view scroll-x :show-scrollbar="false" :scroll-with-animation="true" :scroll-into-view="layout_goods_tabs_into(index, indexchn, indexlay)" class="module-goods-tabs-nav">
                                                             <view class="module-goods-tabs-nav-row">
-                                                                <view v-for="(tab, ti) in layout_goods_tabs(vss.config)" :key="ti" :id="layout_goods_tabs_item_id(index, indexchn, indexlay, ti)" class="module-goods-tabs-item" :class="layout_goods_tabs_on(index, indexchn, indexlay, ti) ? 'active' : ''" @tap="layout_goods_tabs_switch" :data-key="index + '-' + indexchn + '-' + indexlay" :data-index="ti">{{tab.name}}</view>
+                                                                <view v-for="(tab, ti) in layout_goods_tabs(vss.config)" :key="ti" :id="layout_goods_tabs_item_id(index, indexchn, indexlay, ti)" class="module-goods-tabs-item" :class="layout_goods_tabs_on(index, indexchn, indexlay, ti) ? 'active' : ''" :style="layout_goods_tab_name_style(tab)" @tap="layout_goods_tabs_switch" :data-key="index + '-' + indexchn + '-' + indexlay" :data-index="ti">{{tab.name}}</view>
                                                             </view>
                                                         </scroll-view>
                                                         <view class="module-goods-tabs-panels">
@@ -1295,6 +1295,10 @@
             layout_goods_tabs(config) {
                 return this.layout_list_array(config && config.tabs);
             },
+            // 单个选项卡名称加粗
+            layout_goods_tab_name_style(tab) {
+                return this.layout_goods_flag(tab, 'name_bold') ? 'font-weight:700;' : '';
+            },
             // 选项卡风格，不认识的值按线条
             layout_goods_tabs_style(config, prefix) {
                 prefix = prefix || 'goods_tabs';
@@ -1524,6 +1528,9 @@
                 if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
                     style += 'color:' + color + ';';
                 }
+                if (size_key === 'goods_price_font_size' && this.layout_goods_flag(config, 'goods_price_bold')) {
+                    style += 'font-weight:700;';
+                }
                 if (String(size_key || '').indexOf('original_price') >= 0 || String(color_key || '').indexOf('original_price') >= 0) {
                     style += 'text-decoration:line-through;';
                 }
@@ -1548,6 +1555,9 @@
                     align = 'left';
                 }
                 style += 'text-align:' + align + ';';
+                if (this.layout_goods_flag(config, 'goods_title_bold')) {
+                    style += 'font-weight:700;';
+                }
                 var n = parseInt(this.layout_goods_cfg(config, 'goods_title_line', 2), 10) === 1 ? 1 : 2;
                 var box = (!isNaN(size) && size > 0) ? ('height:' + (n * 1.4) + 'em;line-height:1.4;') : ('height:' + (n * 20) + 'px;line-height:20px;');
                 style += box + 'overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + n + ';white-space:normal;word-break:break-all;';
@@ -2133,6 +2143,9 @@
                     align = 'left';
                 }
                 style += 'text-align:' + align + ';';
+                if (this.layout_goods_flag(config, 'article_title_bold')) {
+                    style += 'font-weight:700;';
+                }
                 if (style.indexOf('color:') < 0 && item && item.title_color) {
                     var color = String(item.title_color).replace(/^\s+|\s+$/g, '');
                     if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
@@ -2291,7 +2304,7 @@
     .module-goods-content .module-item .module-title.module-title-custom-size.module-title-line-2{height:2.8em}
     .module-goods-content .module-item .module-price-box{width:100%;line-height:normal;overflow:visible;text-overflow:ellipsis;white-space:nowrap}
     .module-goods-content .module-item .module-price-box + .module-title{margin-top:5px;margin-bottom:0}
-    .module-goods-content .module-item .module-price{font-weight:bold;word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:normal}
+    .module-goods-content .module-item .module-price{word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:normal}
     .module-goods-content .module-item .module-price-original{color:#999;font-size:12px;font-weight:normal;line-height:normal}
     .module-goods-content .module-item .module-price-original .module-price-symbol,
     .module-goods-content .module-item .module-price-original .module-price-num{color:#999;text-decoration:line-through}
@@ -2362,7 +2375,7 @@
      * 模块类型样式 - 标题
      */
     .module-title-container .module-title-content{position:relative}
-    .module-title-container .title-main{font-size:16px;font-weight:600;color:#666;display:inline-flex;align-items:center}
+    .module-title-container .title-main{font-size:16px;color:#666;display:inline-flex;align-items:center}
     .module-title-container .title-main-image .title-main-img{height:32rpx;width:auto;display:block}
     .module-title-container .title-main-icon{font-size:32rpx;line-height:1}
     .module-title-container .title-vice{color:#999;font-size:12px;margin-left:10px}
@@ -2378,7 +2391,7 @@
     .module-hot-zone-media .module-hot-zone-item{position:absolute;box-sizing:border-box}
     .module-notice-content{display:flex;align-items:center;gap:16rpx;min-height:72rpx;padding:0 16rpx;box-sizing:border-box}
     .module-notice-content.notice-style-text{align-items:flex-start;padding-top:16rpx;padding-bottom:16rpx}
-    .module-notice-content .notice-title{flex-shrink:0;font-weight:600;display:inline-flex;align-items:center}
+    .module-notice-content .notice-title{flex-shrink:0;display:inline-flex;align-items:center}
     .module-notice-content .notice-title-image .notice-title-img{height:36rpx;width:auto;display:block}
     .module-notice-content .notice-title-icon{font-size:36rpx;line-height:1}
     .module-notice-content .notice-swiper{flex:1;min-width:0;height:56rpx}

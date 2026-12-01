@@ -325,6 +325,9 @@
                 if (/^(#([0-9a-fA-F]{3,8})|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/.test(color)) {
                     style += 'color:' + color + ';';
                 }
+                if (size_key === 'goods_price_font_size' && this.layout_goods_flag(config, 'goods_price_bold')) {
+                    style += 'font-weight:700;';
+                }
                 if (String(size_key || '').indexOf('original_price') >= 0 || String(color_key || '').indexOf('original_price') >= 0) {
                     style += 'text-decoration:line-through;';
                 }
@@ -348,6 +351,9 @@
                 var n = parseInt(this.layout_goods_cfg(config, 'goods_title_line', 2), 10) === 1 ? 1 : 2;
                 var size = parseInt(this.layout_goods_cfg(config, 'goods_title_font_size', 0), 10);
                 var box = (!isNaN(size) && size > 0) ? ('height:' + (n * 1.4) + 'em;line-height:1.4;') : ('height:' + (n * 20) + 'px;line-height:20px;');
+                if (this.layout_goods_flag(config, 'goods_title_bold')) {
+                    style += 'font-weight:700;';
+                }
                 return style + 'text-align:' + align + ';' + box + 'overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + n + ';white-space:normal;word-break:break-all;';
             },
             layout_goods_is_price_top(config) {
