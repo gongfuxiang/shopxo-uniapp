@@ -953,6 +953,35 @@
                                                         </view>
                                                     </view>
                                                 </block>
+                                                <!-- 搜索 -->
+                                                <block v-else-if="vss.value == 'search'">
+                                                    <view v-if="layout_search_mobile_start(vss.config)" class="module-search-bar" :style="layout_search_bar_style(vss.config)" @tap="layout_search_start">
+                                                        <iconfont v-if="layout_search_show_icon(vss.config)" :name="layout_search_icon_name(vss.config)" size="32rpx" :color="layout_search_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        <view class="module-search-input" :style="layout_search_input_style(vss.config)">{{layout_search_placeholder(vss.config)}}</view>
+                                                        <view v-if="layout_search_btn_kind(vss.config) == 'image'" class="module-search-btn" :style="layout_search_btn_style(vss.config)">
+                                                            <image class="module-search-btn-img" :src="vss.config.content_button_images" mode="aspectFit"></image>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'icon'" class="module-search-btn" :style="layout_search_btn_style(vss.config)">
+                                                            <iconfont :name="layout_search_btn_icon(vss.config)" size="28rpx" :color="layout_search_btn_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'text'" class="module-search-btn" :style="layout_search_btn_style(vss.config)">
+                                                            <text>{{layout_search_btn_text(vss.config)}}</text>
+                                                        </view>
+                                                    </view>
+                                                    <view v-else class="module-search-bar" :style="layout_search_bar_style(vss.config)">
+                                                        <iconfont v-if="layout_search_show_icon(vss.config)" :name="layout_search_icon_name(vss.config)" size="32rpx" :color="layout_search_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        <input class="module-search-input" type="text" confirm-type="search" :placeholder="layout_search_placeholder(vss.config)" :placeholder-style="layout_search_input_style(vss.config)" :style="layout_search_input_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @input="layout_search_input" @confirm="layout_search_submit" />
+                                                        <view v-if="layout_search_btn_kind(vss.config) == 'image'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @tap="layout_search_submit">
+                                                            <image class="module-search-btn-img" :src="vss.config.content_button_images" mode="aspectFit"></image>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'icon'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @tap="layout_search_submit">
+                                                            <iconfont :name="layout_search_btn_icon(vss.config)" size="28rpx" :color="layout_search_btn_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'text'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @tap="layout_search_submit">
+                                                            <text>{{layout_search_btn_text(vss.config)}}</text>
+                                                        </view>
+                                                    </view>
+                                                </block>
                                                 <!-- 热区：坐标相对图片层，随图等比缩放 -->
                                                 <block v-else-if="vss.value == 'hot-zone' && (vss.config.images || null) != null">
                                                     <view class="module-hot-zone-media">
@@ -1046,7 +1075,8 @@
                 indicator_active_color: app.globalData.get_theme_color() || '#1677ff',
                 circular: true,
                 goods_tabs_active: {},
-                dmc_list_side: {}
+                dmc_list_side: {},
+                layout_search_keywords: {}
             };
         },
 
@@ -1107,6 +1137,102 @@
             // 链接地址事件
             layout_url_event(e) {
                 app.globalData.url_event(e);
+            },
+
+            layout_search_fc(config) {
+                return (config && config.frontend_config) || {};
+            },
+
+            layout_search_show_icon(config) {
+                var icon = config ? config.content_icon : null;
+                if (icon == null) {
+                    return true;
+                }
+                return String(icon) !== '';
+            },
+
+            layout_search_icon_name(config) {
+                var icon = (config && config.content_icon != null && String(config.content_icon) !== '') ? config.content_icon : 'search';
+                return 'icon-' + String(icon).replace(/^icon-/, '');
+            },
+
+            layout_search_style_color(style) {
+                var matched = String(style || '').match(/(?:^|;)\s*color\s*:\s*([^;]+)/);
+                return matched ? matched[1].replace(/^\s+|\s+$/g, '') : '';
+            },
+
+            layout_search_icon_color(config) {
+                return this.layout_search_style_color(this.layout_search_fc(config).icon_style);
+            },
+
+            layout_search_placeholder(config) {
+                if (config && config.content_placeholder != null) {
+                    return config.content_placeholder;
+                }
+                return '请输入搜索关键词';
+            },
+
+            layout_search_bar_style(config) {
+                return this.layout_search_fc(config).search_bar_style || '';
+            },
+
+            layout_search_btn_style(config) {
+                return this.layout_search_fc(config).search_btn_style || '';
+            },
+
+            layout_search_input_style(config) {
+                var color = this.layout_search_style_color(this.layout_search_bar_style(config)) || '#999999';
+                return 'color:' + color + ';';
+            },
+
+            layout_search_btn_kind(config) {
+                config = config || {};
+                var type = config.content_button_type || 'text';
+                if (type === 'image' && config.content_button_images) {
+                    return 'image';
+                }
+                if (type === 'icon' && config.content_button_icon) {
+                    return 'icon';
+                }
+                if (type !== 'image' && type !== 'icon' && (config.content_button_text == null || String(config.content_button_text) !== '')) {
+                    return 'text';
+                }
+                return '';
+            },
+
+            layout_search_btn_text(config) {
+                if (config && config.content_button_text != null && String(config.content_button_text) !== '') {
+                    return config.content_button_text;
+                }
+                return '搜索';
+            },
+
+            layout_search_btn_icon(config) {
+                return 'icon-' + String((config && config.content_button_icon) || '').replace(/^icon-/, '');
+            },
+
+            layout_search_btn_color(config) {
+                return this.layout_search_style_color(this.layout_search_btn_style(config)) || '#ffffff';
+            },
+
+            layout_search_input(e) {
+                var key = (e.currentTarget.dataset || {}).key || '';
+                this.$set(this.layout_search_keywords, key, (e.detail && e.detail.value) || '');
+            },
+
+            layout_search_submit(e) {
+                var key = (e.currentTarget.dataset || {}).key || '';
+                var typed = (e.detail && e.detail.value != null) ? e.detail.value : (this.layout_search_keywords[key] || '');
+                var value = String(typed || '').replace(/^\s+|\s+$/g, '');
+                app.globalData.url_open('/pages/goods-search/goods-search?keywords=' + encodeURIComponent(value));
+            },
+
+            layout_search_mobile_start(config) {
+                return parseInt((config && config.content_mobile_search_start) || 0, 10) === 1;
+            },
+
+            layout_search_start() {
+                app.globalData.url_open('/pages/goods-search-start/goods-search-start');
             },
 
             // 媒体容器有数值高度时加 is-fixed-height，供 class 选择器使用（避开小程序属性选择器限制）
@@ -2426,6 +2552,10 @@
     .module-notice-content .notice-item{height:56rpx;line-height:56rpx}
     .module-notice-content .notice-text{flex:1;min-width:0;line-height:1.6;white-space:pre-wrap;word-break:break-word}
     .module-notice-content .notice-more{flex-shrink:0;font-size:24rpx;color:#999}
+    .module-search-bar{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:80rpx;padding:0 8rpx 0 24rpx;border:1px solid #e5e5e5;border-radius:40rpx;background-color:#fff;color:#999}
+    .module-search-input{flex:1;min-width:0;height:56rpx;margin:0;padding:0 12rpx;border:0;background:transparent;color:inherit;font-size:28rpx;line-height:56rpx}
+    .module-search-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:12rpx 28rpx;border-radius:32rpx;background-color:#1677ff;color:#fff;font-size:28rpx;line-height:1}
+    .module-search-btn-img{display:block;width:32rpx;height:32rpx}
     .module-rich-text-container{overflow:hidden}
      
     /**
