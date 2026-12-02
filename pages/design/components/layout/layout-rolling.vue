@@ -85,12 +85,10 @@
                     return cfg;
                 }
                 var text = this.text_height > 0 ? this.text_height : 64;
-                var avail = this.box_height - this.dots_height - this.item_extra - text;
-                if (avail < 0) {
-                    avail = 0;
-                }
-                if (avail < cfg) {
-                    return Math.floor(avail);
+                var avail = this.box_height - this.dots_height - this.item_extra - text - 8;
+                var room = Math.floor(avail);
+                if (room > 48 && room < cfg) {
+                    return room;
                 }
                 return cfg;
             },

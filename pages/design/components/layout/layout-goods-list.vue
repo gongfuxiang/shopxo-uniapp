@@ -39,7 +39,7 @@
                                                                     </view>
                                                                 </layout-rolling>
                                                             </view>
-                                                            <view v-else-if="config.view_list_show_style == 'leftright'" :class="'module-goods-content module-list-content is-leftright ' + frontend.list_ent" style="display:flex;flex-direction:row;flex-wrap:wrap;width:100%;">
+                                                            <view v-else-if="config.view_list_show_style == 'leftright'" :class="'module-goods-content module-list-content is-leftright ' + frontend.list_ent" :style="layout_list_wrap_style()">
                                                                 <view v-for="(item, index2stwzy) in rows" :key="index2stwzy" class="item" :style="layout_dmc_col_style(config)">
                                                                     <view class="module-item" :style="(frontend.item_style || '') + (fitView ? 'display:flex;align-items:flex-start;width:auto;max-width:100%;overflow:hidden;box-sizing:border-box;' : '')" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                         <view v-if="fitView" :style="layout_leftright_box(config)">
@@ -71,7 +71,7 @@
                                                                     </view>
                                                                 </view>
                                                             </view>
-                                                            <view v-else :class="'module-goods-content module-list-content ' + frontend.list_ent" style="display:flex;flex-direction:row;flex-wrap:wrap;width:100%;">
+                                                            <view v-else :class="'module-goods-content module-list-content ' + frontend.list_ent" :style="layout_list_wrap_style()">
                                                                 <view v-for="(item, index2spm) in rows" :key="index2spm" class="item" :style="layout_dmc_col_style(config)">
                                                                     <view class="module-item" :style="frontend.item_style" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                         <view class="goods-photo" :style="goods_photo_box_style()">
@@ -107,8 +107,7 @@
         },
         data() {
             return {
-                dmc_photo_side: 0,
-                dmc_cell_width: 0
+                dmc_photo_side: 0
             };
         },
         mounted() {
@@ -152,64 +151,13 @@
                 }
                 return n;
             },
-            dmc_box_h(style, prop) {
-                var matched = String(style || '').match(new RegExp(prop + '\\s*:\\s*([^;]+)', 'i'));
-                if (!matched) {
-                    return 0;
-                }
-                var nums = matched[1].trim().split(/\s+/).map(function (part) {
-                    return parseFloat(part) || 0;
-                });
-                if (nums.length <= 1) {
-                    return (nums[0] || 0) * 2;
-                }
-                if (nums.length === 2 || nums.length === 3) {
-                    return nums[1] * 2;
-                }
-                return nums[1] + nums[3];
-            },
-            dmc_item_h_space() {
-                var style = String((this.frontend && this.frontend.item_style) || '');
-                return this.dmc_box_h(style, 'margin') + this.dmc_box_h(style, 'padding') + this.dmc_box_h(style, 'border-width');
-            },
-            dmc_read_cell() {
-                var el = this.$el;
-                if (!el) {
-                    return 0;
-                }
-                var node = el;
-                var cell = null;
-                var mod = null;
-                while (node) {
-                    if (node.classList) {
-                        if (!cell && node.classList.contains('item-data-magic')) {
-                            cell = node;
-                        }
-                        if (!mod && node.classList.contains('data-magic-module')) {
-                            mod = node;
-                        }
-                    }
-                    node = node.parentNode;
-                }
-                if (!cell || !(cell.clientWidth > 0)) {
-                    return 0;
-                }
-                var width = cell.clientWidth;
-                if (mod && typeof window !== 'undefined' && window.getComputedStyle) {
-                    var cs = window.getComputedStyle(mod);
-                    width -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-                }
-                return width > 8 ? Math.floor(width) : 0;
+            layout_list_wrap_style() {
+                var ent = String((this.frontend && this.frontend.list_ent) || '');
+                var width = /module-list-content-avg-/.test(ent) ? '' : 'width:100%;';
+                return 'display:flex;flex-direction:row;flex-wrap:wrap;' + width;
             },
             layout_dmc_col_style(config) {
                 var n = this.dmc_col_count(config);
-                if (this.fitView && this.dmc_cell_width > 8) {
-                    var col = Math.floor(this.dmc_cell_width / n);
-                    if (col < 1) {
-                        col = 1;
-                    }
-                    return 'width:' + col + 'px;max-width:' + col + 'px;flex:0 0 ' + col + 'px;box-sizing:border-box;float:none;min-width:0;';
-                }
                 var w = (100 / n) + '%';
                 return 'width:' + w + ';max-width:' + w + ';flex:0 0 ' + w + ';box-sizing:border-box;float:none;min-width:0;';
             },
@@ -224,7 +172,42 @@
                 if (radius_match) {
                     radius = radius_match[0] + ';';
                 }
-                return 'width:' + w + 'px;height:' + h + 'px;flex:0 0 ' + w + 'px;overflow:hidden;' + radius;
+                return 'width:' + w + 'px;height:' + h + 'px;flex:0 0 auto;max-width:46%;overflow:hidden;' + radius;
+            },
+            dmc_walk(node, className) {
+                while (node) {
+                    if (node.classList && node.classList.contains(className)) {
+                        return node;
+                    }
+                    node = node.parentNode;
+                }
+                return null;
+            },
+            // 和网页一样：图高先用列宽，格子扣掉标题后更矮才缩小
+            dmc_fit_photo_side() {
+                var root = this.$el;
+                if (!root || !root.querySelector) {
+                    return 0;
+                }
+                var col = root.querySelector('.item');
+                if (!col || !(col.clientWidth > 8)) {
+                    return 0;
+                }
+                var side = Math.floor(col.clientWidth);
+                var cell = this.dmc_walk(col, 'item-data-magic');
+                var text = 0;
+                var bottom = root.querySelector('.item-bottom');
+                if (bottom && typeof window !== 'undefined' && window.getComputedStyle) {
+                    var cs = window.getComputedStyle(bottom);
+                    text = bottom.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                }
+                if (cell && cell.clientHeight > text + 48) {
+                    var room = Math.floor(cell.clientHeight - text - 8);
+                    if (room > 48 && room < side) {
+                        side = room;
+                    }
+                }
+                return side;
             },
             layout_goods_cfg(config, key, def) {
                 config = config || {};
@@ -456,14 +439,10 @@
             dmc_measure_list_photo() {
                 var show = (this.config || {}).view_list_show_style;
                 if (this.fitView) {
-                    var cell = this.dmc_read_cell();
-                    if (cell > 8 && cell !== this.dmc_cell_width) {
-                        this.dmc_cell_width = cell;
-                    }
-                    if (show === 'leftright' || !(cell > 8)) {
+                    if (show === 'leftright' || show === 'rolling') {
                         return;
                     }
-                    var side = Math.floor(cell / this.dmc_col_count(this.config)) - this.dmc_item_h_space();
+                    var side = this.dmc_fit_photo_side();
                     if (side > 8 && side !== this.dmc_photo_side) {
                         this.dmc_photo_side = side;
                     }
@@ -493,16 +472,10 @@
                 }
                 return this.dmc_photo_side > 8 ? this.dmc_photo_side : 0;
             },
-            goods_photo_roll_size() {
-                if (this.dmc_photo_side > 8) {
-                    return 'min(var(--dmc-roll-w),' + this.dmc_photo_side + 'px)';
-                }
-                return 'var(--dmc-roll-w)';
-            },
             goods_photo_box_style() {
                 var radius = this.dmc_radius_style((this.frontend.media_fixed || {}).media_container_style);
                 if (this.fitView && (this.config || {}).view_list_show_style === 'rolling') {
-                    return radius + 'position:relative;display:block;width:100%;height:' + this.goods_photo_roll_size() + ' !important;overflow:hidden;';
+                    return radius + 'position:relative;display:block;width:100%;height:var(--dmc-roll-img-h) !important;max-height:var(--dmc-roll-img-h) !important;overflow:hidden;';
                 }
                 var h = this.goods_photo_side();
                 if (h > 0) {
@@ -512,7 +485,7 @@
             },
             goods_photo_img_style() {
                 if (this.fitView && (this.config || {}).view_list_show_style === 'rolling') {
-                    return 'display:block;width:100% !important;height:' + this.goods_photo_roll_size() + ' !important;';
+                    return 'display:block;width:100% !important;height:var(--dmc-roll-img-h) !important;max-height:var(--dmc-roll-img-h) !important;';
                 }
                 var h = this.goods_photo_side();
                 if (h > 0) {

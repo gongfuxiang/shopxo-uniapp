@@ -663,7 +663,7 @@
                                                             </view>
                                                         </block>
                                                         <block v-else-if="vss.config.view_list_show_style == 'leftright'">
-                                                                <view :class="'module-goods-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')">
+                                                                <view :class="'module-goods-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')">
                                                                     <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="item">
                                                                         <view class="module-item" :style="layout_frontend_cfg(vss.config, 'item_style', '')" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                         <view class="fl">
@@ -774,7 +774,7 @@
                                                     </block>
                                                         <block v-else-if="vss.config.view_list_show_style == 'leftright'">
                                                             <!-- 左图右文 -->
-                                                            <view :class="'module-article-content module-list-content ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
+                                                            <view :class="'module-article-content module-list-content is-leftright ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
                                                                 <view v-for="(item, index2stal) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="index2stal" class="item">
                                                                     <view class="module-item" :style="((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.item_style || '')" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
                                                                         <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)" class="fl">
@@ -874,7 +874,7 @@
                                                         </block>
                                                         <block v-else-if="vss.config.view_list_show_style == 'leftright'">
                                                             <!-- 左图右文 -->
-                                                            <view :class="'module-article-content module-list-content ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
+                                                            <view :class="'module-article-content module-list-content is-leftright ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
                                                                 <view v-for="(item, index2stal) in vss.config.data_list" :key="index2stal" class="item">
                                                                     <view class="module-item" :style="((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.item_style || '')" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
                                                                         <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)" class="fl">
@@ -1673,6 +1673,15 @@
                 return 'display:block;width:100% !important;height:var(--dmc-roll-img-h) !important;max-height:var(--dmc-roll-img-h) !important;overflow:hidden;';
             },
             // 量数据魔方文章列表图的实际宽度
+            layout_dmc_walk(node, className) {
+                while (node) {
+                    if (node.classList && node.classList.contains(className)) {
+                        return node;
+                    }
+                    node = node.parentNode;
+                }
+                return null;
+            },
             layout_dmc_measure_list_photos() {
                 var root = this.$el;
                 if (!root || !root.querySelectorAll) {
@@ -1680,16 +1689,35 @@
                 }
                 var nodes = root.querySelectorAll('.item-data-magic .dmc-list-photo[data-cell]');
                 var next = {};
+                var seen = {};
                 var i;
                 for (i = 0; i < nodes.length; i++) {
                     var key = nodes[i].getAttribute('data-cell');
-                    if (!key || next[key]) {
+                    if (!key || seen[key]) {
                         continue;
                     }
-                    var w = Math.floor(nodes[i].clientWidth || 0);
-                    if (w > 8) {
-                        next[key] = w;
+                    seen[key] = 1;
+                    var col = this.layout_dmc_walk(nodes[i], 'item');
+                    var width = col ? col.clientWidth : nodes[i].clientWidth;
+                    if (!(width > 8)) {
+                        continue;
                     }
+                    var side = Math.floor(width);
+                    var cell = this.layout_dmc_walk(nodes[i], 'item-data-magic');
+                    var text = 0;
+                    var moduleItem = nodes[i].parentNode;
+                    var bottom = moduleItem && moduleItem.querySelector ? moduleItem.querySelector('.item-bottom') : null;
+                    if (bottom && typeof window !== 'undefined' && window.getComputedStyle) {
+                        var cs = window.getComputedStyle(bottom);
+                        text = bottom.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                    }
+                    if (cell && cell.clientHeight > text + 48) {
+                        var room = Math.floor(cell.clientHeight - text - 8);
+                        if (room > 48 && room < side) {
+                            side = room;
+                        }
+                    }
+                    next[key] = side;
                 }
                 var map = this.dmc_list_side || {};
                 var keys = [];
@@ -1710,7 +1738,7 @@
                     this.dmc_list_side = next;
                 }
             },
-            // 文章列表图容器，高度等于量到的宽度
+            // 文章列表图容器，高度按列宽，格子不够高时缩小
             layout_dmc_list_box_style(cellKey) {
                 var h = (this.dmc_list_side || {})[String(cellKey)] || 0;
                 if (!(h > 0)) {
@@ -2509,9 +2537,7 @@
     .item-data-magic .is-leftright.module-list-content .item{float:none;box-sizing:border-box}
     .item-data-magic .is-leftright .module-item{display:flex;align-items:flex-start;width:100%;overflow:hidden;box-sizing:border-box}
     .item-data-magic .is-leftright .module-item > .fl{float:none}
-    .item-data-magic .is-leftright .module-item > .fl:first-child{flex:0 0 auto;overflow:hidden}
-    .item-data-magic .is-leftright .module-item > .fl:first-child .module-fixed-doc,
-    .item-data-magic .is-leftright .module-item > .fl:first-child{width:72px;height:72px}
+    .item-data-magic .is-leftright .module-item > .fl:first-child{flex:0 0 auto;max-width:46%;overflow:hidden}
     .item-data-magic .is-leftright .module-fixed-doc-ent-width,
     .item-data-magic .is-leftright .module-fixed-doc-ent-height,
     .item-data-magic .is-leftright .module-fixed-doc-ent-cover,
