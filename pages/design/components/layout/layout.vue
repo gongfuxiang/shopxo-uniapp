@@ -930,12 +930,12 @@
                                                 </block>
                                                 <!-- 标题 -->
                                                 <block v-else-if="vss.value == 'title'">
-                                                    <view class="module-title-content">
-                                                        <view v-if="(vss.config.title_type || 'text') == 'image' && (vss.config.title_images || null) != null" class="title-main title-main-image">
-                                                            <image :src="vss.config.title_images" mode="heightFix" class="title-main-img"></image>
+                                                    <view :class="'module-title-content title-align-' + layout_title_align(vss.config)">
+                                                        <view v-if="(vss.config.title_type || 'text') == 'image' && (vss.config.title_images || null) != null" class="title-main title-main-image" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title_main || null) != null) ? vss.config.frontend_config.style_title_main : ''">
+                                                            <image :src="vss.config.title_images" mode="heightFix" class="title-main-img" :style="layout_title_image_style(vss.config)"></image>
                                                         </view>
                                                         <view v-else-if="(vss.config.title_type || 'text') == 'icon' && (vss.config.title_icon || null) != null" class="title-main title-main-icon" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title_main || null) != null) ? vss.config.frontend_config.style_title_main : ''">
-                                                            <iconfont :name="'icon-' + vss.config.title_icon" size="32rpx" :color="vss.config.title_color || (((vss.config.frontend_config || null) != null && (vss.config.frontend_config.title_color || null) != null) ? vss.config.frontend_config.title_color : '')" propContainerDisplay="inline-flex"></iconfont>
+                                                            <iconfont :name="'icon-' + vss.config.title_icon" :size="layout_title_icon_size(vss.config)" :color="vss.config.title_color || (((vss.config.frontend_config || null) != null && (vss.config.frontend_config.title_color || null) != null) ? vss.config.frontend_config.title_color : '')" propContainerDisplay="inline-flex"></iconfont>
                                                         </view>
                                                         <text v-else class="title-main" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title_main || null) != null) ? vss.config.frontend_config.style_title_main : ''">
                                                             {{vss.config.title}}
@@ -944,11 +944,19 @@
                                                         :style="vss.config.frontend_config.style_title_vice">
                                                             {{vss.config.title_vice}}
                                                         </text>
-                                                        <view v-if="(vss.config.title_more || null) != null" class="more-content">
-                                                            <view
-                                                            :style="vss.config.frontend_config.style_title_more" @tap="layout_url_event"
-                                                            :data-value="vss.config.title_more_url || ''">
-                                                                {{vss.config.title_more}} >
+                                                        <view v-if="((vss.config.keywords_list || null) != null && vss.config.keywords_list.length > 0) || (vss.config.title_more || null) != null" class="title-side">
+                                                            <view v-if="(vss.config.keywords_list || null) != null && vss.config.keywords_list.length > 0 && parseInt(vss.config.keywords_drop || 0) == 1" class="keywords-drop" @tap.stop="layout_keywords_open_list(vss.config.keywords_list, (vss.config.frontend_config || {}).style_keywords || '')">
+                                                                <iconfont :name="layout_keywords_icon(vss.config)" :size="layout_keywords_icon_size(vss.config)" :color="layout_keywords_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                            </view>
+                                                            <view v-else-if="(vss.config.keywords_list || null) != null && vss.config.keywords_list.length > 0" class="keywords-inline">
+                                                                <text v-for="(wd, wi) in vss.config.keywords_list" :key="wi" class="keywords-inline-item" :style="layout_keywords_text_style(vss.config, wd)" @tap="layout_url_event" :data-value="wd.url || ''">{{wd.keywords}}</text>
+                                                            </view>
+                                                            <view v-if="(vss.config.title_more || null) != null" class="more-content">
+                                                                <view
+                                                                :style="vss.config.frontend_config.style_title_more" @tap="layout_url_event"
+                                                                :data-value="vss.config.title_more_url || ''">
+                                                                    {{vss.config.title_more}} >
+                                                                </view>
                                                             </view>
                                                         </view>
                                                     </view>
@@ -1054,6 +1062,16 @@
                 </view>
             </block>
         </block>
+        <component-popup :propShow="layout_keywords_show" propPosition="bottom" @onclose="layout_keywords_close">
+            <view class="layout-keywords-popup">
+                <view class="layout-keywords-popup-close" @tap="layout_keywords_close">
+                    <iconfont name="icon-close-line" size="28rpx" color="#999"></iconfont>
+                </view>
+                <scroll-view scroll-y class="layout-keywords-popup-scroll">
+                    <view v-for="(wd, wi) in layout_keywords_list" :key="wi" class="layout-keywords-popup-item" :style="layout_keywords_item_style(wd)" @tap="layout_keywords_go" :data-value="wd.url || ''">{{wd.keywords}}</view>
+                </scroll-view>
+            </view>
+        </component-popup>
     </view>
 </template>
 <script>
@@ -1063,6 +1081,7 @@
     import noticeMarquee from '@/pages/design/components/layout/notice-marquee.vue';
     // 显式注册：layout 常被其它分包异步引用，仅靠 easycom 时小程序偶发找不到 mp-html
     import mpHtml from '@/uni_modules/mp-html/components/mp-html/mp-html.vue';
+    import componentPopup from '@/components/popup/popup.vue';
     export default {
         data() {
             return {
@@ -1076,7 +1095,10 @@
                 circular: true,
                 goods_tabs_active: {},
                 dmc_list_side: {},
-                layout_search_keywords: {}
+                layout_search_keywords: {},
+                layout_keywords_show: false,
+                layout_keywords_list: [],
+                layout_keywords_style: ''
             };
         },
 
@@ -1084,7 +1106,8 @@
             'layout-rolling': layoutRolling,
             'layout-goods-list': layoutGoodsList,
             'notice-marquee': noticeMarquee,
-            'mp-html': mpHtml
+            'mp-html': mpHtml,
+            'component-popup': componentPopup
         },
         props: {
             propData: Array
@@ -1137,6 +1160,78 @@
             // 链接地址事件
             layout_url_event(e) {
                 app.globalData.url_event(e);
+            },
+
+            layout_title_align(config) {
+                var align = (config && config.title_align) || 'left';
+                return (align === 'center' || align === 'right') ? align : 'left';
+            },
+
+            layout_title_icon_size(config) {
+                var style = ((config && config.frontend_config) || {}).style_title_main || '';
+                var matched = String(style).match(/font-size:\s*(\d+)px/);
+                return matched ? (matched[1] + 'px') : '32rpx';
+            },
+
+            layout_title_image_style(config) {
+                var style = ((config && config.frontend_config) || {}).style_title_main || '';
+                var matched = String(style).match(/font-size:\s*(\d+)px/);
+                var height = matched ? (matched[1] + 'px') : '32rpx';
+                return 'height:' + height + ';width:auto;max-width:100%;';
+            },
+
+            layout_keywords_icon(config) {
+                var icon = (config && config.keywords_icon) ? config.keywords_icon : 'more-o';
+                return 'icon-' + String(icon).replace(/^icon-/, '');
+            },
+
+            layout_keywords_icon_style(config) {
+                return ((config && config.frontend_config) || {}).style_keywords_icon || '';
+            },
+
+            layout_keywords_icon_size(config) {
+                var matched = String(this.layout_keywords_icon_style(config)).match(/font-size:\s*(\d+)px/);
+                return matched ? (matched[1] + 'px') : '36rpx';
+            },
+
+            layout_keywords_icon_color(config) {
+                var matched = String(this.layout_keywords_icon_style(config)).match(/(?:^|;)color:\s*([^;]+)/);
+                return matched ? matched[1] : '#666';
+            },
+
+            layout_keywords_text_style(config, wd) {
+                var style = ((config && config.frontend_config) || {}).style_keywords || '';
+                if (wd && wd.color) {
+                    style += 'color:' + wd.color + ';';
+                }
+                return style;
+            },
+
+            layout_keywords_open_list(list, style) {
+                this.setData({
+                    layout_keywords_list: list || [],
+                    layout_keywords_style: style || '',
+                    layout_keywords_show: true
+                });
+            },
+
+            layout_keywords_close() {
+                this.setData({
+                    layout_keywords_show: false
+                });
+            },
+
+            layout_keywords_item_style(wd) {
+                var style = this.layout_keywords_style || '';
+                if (wd && wd.color) {
+                    style += 'color:' + wd.color + ';';
+                }
+                return style;
+            },
+
+            layout_keywords_go(e) {
+                this.layout_keywords_show = false;
+                this.layout_url_event(e);
             },
 
             layout_search_fc(config) {
@@ -2538,12 +2633,28 @@
     /**
      * 模块类型样式 - 标题
      */
-    .module-title-container .module-title-content{position:relative}
-    .module-title-container .title-main{font-size:16px;color:#666;display:inline-flex;align-items:center}
-    .module-title-container .title-main-image .title-main-img{height:32rpx;width:auto;display:block}
+    .module-title-container{overflow:visible}
+    .module-title-container .module-title-content{display:flex;align-items:center;width:100%;min-width:0}
+    .module-title-container .title-main{font-size:16px;color:#666;display:inline-flex;align-items:center;min-width:0}
+    .module-title-container .title-align-center .title-main,
+    .module-title-container .title-align-right .title-main{flex:1;display:block;text-align:center}
+    .module-title-container .title-align-right .title-main{text-align:right}
+    .module-title-container .title-align-center .title-side,
+    .module-title-container .title-align-right .title-side{margin-left:0}
+    .module-title-container .title-main-image{max-width:100%}
+    .module-title-container .title-main-image .title-main-img{height:32rpx;width:auto;max-width:100%;display:inline-block;vertical-align:middle}
     .module-title-container .title-main-icon{font-size:32rpx;line-height:1}
-    .module-title-container .title-vice{color:#999;font-size:12px;margin-left:10px}
-    .module-title-container .more-content{position:absolute;top:calc(50% - 8px);right:0;font-size:12px;}
+    .module-title-container .title-vice{color:#999;font-size:12px;margin-left:10px;min-width:0}
+    .module-title-container .title-side{margin-left:auto;display:flex;align-items:center;flex-shrink:0}
+    .module-title-container .more-content{position:static;margin-left:16rpx;font-size:12px;}
+    .module-title-container .keywords-inline{display:flex;align-items:center}
+    .module-title-container .keywords-inline-item{margin-left:10px;font-size:12px;color:#666}
+    .module-title-container .keywords-inline-item:first-child{margin-left:0}
+    .module-title-container .keywords-drop{display:flex;align-items:center;justify-content:center;min-width:32px;min-height:32px}
+    .layout-keywords-popup{position:relative;background:#fff;padding:24rpx 24rpx 40rpx;border-radius:16rpx 16rpx 0 0}
+    .layout-keywords-popup-close{position:absolute;top:8rpx;right:8rpx;padding:16rpx}
+    .layout-keywords-popup-scroll{max-height:60vh;padding-top:40rpx}
+    .layout-keywords-popup-item{padding:24rpx 8rpx;font-size:28rpx;line-height:1.6;color:#333;border-bottom:1px solid #eee}
 
     /**
      * 热区 / 公告 / 富文本
