@@ -970,14 +970,14 @@
                                                     </view>
                                                     <view v-else class="module-search-bar" :style="layout_search_bar_style(vss.config)">
                                                         <iconfont v-if="layout_search_show_icon(vss.config)" :name="layout_search_icon_name(vss.config)" size="32rpx" :color="layout_search_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
-                                                        <input class="module-search-input" type="text" confirm-type="search" :placeholder="layout_search_placeholder(vss.config)" :placeholder-style="layout_search_input_style(vss.config)" :style="layout_search_input_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @input="layout_search_input" @confirm="layout_search_submit" />
-                                                        <view v-if="layout_search_btn_kind(vss.config) == 'image'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @tap="layout_search_submit">
+                                                        <input class="module-search-input" type="text" confirm-type="search" :placeholder="layout_search_placeholder(vss.config)" :placeholder-style="layout_search_input_style(vss.config)" :style="layout_search_input_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @input="layout_search_input" @confirm="layout_search_submit" />
+                                                        <view v-if="layout_search_btn_kind(vss.config) == 'image'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @tap="layout_search_submit">
                                                             <image class="module-search-btn-img" :src="vss.config.content_button_images" mode="aspectFit"></image>
                                                         </view>
-                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'icon'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @tap="layout_search_submit">
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'icon'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @tap="layout_search_submit">
                                                             <iconfont :name="layout_search_btn_icon(vss.config)" size="28rpx" :color="layout_search_btn_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
                                                         </view>
-                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'text'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" @tap="layout_search_submit">
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'text'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @tap="layout_search_submit">
                                                             <text>{{layout_search_btn_text(vss.config)}}</text>
                                                         </view>
                                                     </view>
@@ -1224,10 +1224,20 @@
                 var key = (e.currentTarget.dataset || {}).key || '';
                 var typed = (e.detail && e.detail.value != null) ? e.detail.value : (this.layout_search_keywords[key] || '');
                 var value = String(typed || '').replace(/^\s+|\s+$/g, '');
+                var dataset = e.currentTarget.dataset || {};
+                var search_app = dataset.searchApp || dataset.searchapp || '';
+                if (search_app) {
+                    var join = search_app.indexOf('?') >= 0 ? '&' : '?';
+                    app.globalData.url_open(search_app + (value ? (join + 'keywords=' + encodeURIComponent(value)) : ''));
+                    return;
+                }
                 app.globalData.url_open('/pages/goods-search/goods-search?keywords=' + encodeURIComponent(value));
             },
 
             layout_search_mobile_start(config) {
+                if (config && config.content_search_app) {
+                    return false;
+                }
                 return parseInt((config && config.content_mobile_search_start) || 0, 10) === 1;
             },
 
