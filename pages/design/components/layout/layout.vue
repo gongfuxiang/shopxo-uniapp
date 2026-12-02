@@ -1006,7 +1006,7 @@
                                                 </block>
                                                 <!-- 公告 -->
                                                 <block v-else-if="vss.value == 'notice'">
-                                                    <view class="module-notice-content" :class="[((vss.config.style_type || '') == 'text' && parseInt(vss.config.text_is_scroll || 0) != 1) ? 'notice-style-text' : '', 'notice-align-' + layout_notice_align(vss.config)]">
+                                                    <view class="module-notice-content" :class="((vss.config.style_type || '') == 'text' && parseInt(vss.config.text_is_scroll || 0) != 1) ? 'notice-style-text' : ''">
                                                         <view v-if="(vss.config.title_type || 'text') == 'image' && (vss.config.title_images || null) != null" class="notice-title notice-title-image" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title || null) != null) ? vss.config.frontend_config.style_title : ''">
                                                             <image :src="vss.config.title_images" mode="heightFix" class="notice-title-img" :style="layout_notice_image_style(vss.config)"></image>
                                                         </view>
@@ -1179,11 +1179,6 @@
                 var matched = String(style).match(/font-size:\s*(\d+)px/);
                 var height = matched ? (matched[1] + 'px') : '32rpx';
                 return 'height:' + height + ';width:auto;max-width:100%;';
-            },
-
-            layout_notice_align(config) {
-                var align = (config && config.title_align) || 'left';
-                return (align === 'center' || align === 'right') ? align : 'left';
             },
 
             layout_notice_icon_size(config) {
@@ -2701,9 +2696,6 @@
     .module-notice-content{display:flex;align-items:center;gap:16rpx;min-height:72rpx;padding:0 16rpx;box-sizing:border-box}
     .module-notice-content.notice-style-text{align-items:flex-start;padding-top:16rpx;padding-bottom:16rpx}
     .module-notice-content .notice-title{flex-shrink:0;display:inline-flex;align-items:center}
-    .module-notice-content.notice-align-center .notice-title,
-    .module-notice-content.notice-align-right .notice-title{flex:1;display:block;text-align:center;min-width:0}
-    .module-notice-content.notice-align-right .notice-title{text-align:right}
     .module-notice-content .notice-title-image{max-width:100%}
     .module-notice-content .notice-title-image .notice-title-img{height:36rpx;width:auto;max-width:100%;display:inline-block;vertical-align:middle}
     .module-notice-content .notice-title-icon{font-size:36rpx;line-height:1}
