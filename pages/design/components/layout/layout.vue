@@ -1006,12 +1006,12 @@
                                                 </block>
                                                 <!-- 公告 -->
                                                 <block v-else-if="vss.value == 'notice'">
-                                                    <view class="module-notice-content" :class="((vss.config.style_type || '') == 'text' && parseInt(vss.config.text_is_scroll || 0) != 1) ? 'notice-style-text' : ''">
-                                                        <view v-if="(vss.config.title_type || 'text') == 'image' && (vss.config.title_images || null) != null" class="notice-title notice-title-image">
-                                                            <image :src="vss.config.title_images" mode="heightFix" class="notice-title-img"></image>
+                                                    <view class="module-notice-content" :class="[((vss.config.style_type || '') == 'text' && parseInt(vss.config.text_is_scroll || 0) != 1) ? 'notice-style-text' : '', 'notice-align-' + layout_notice_align(vss.config)]">
+                                                        <view v-if="(vss.config.title_type || 'text') == 'image' && (vss.config.title_images || null) != null" class="notice-title notice-title-image" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title || null) != null) ? vss.config.frontend_config.style_title : ''">
+                                                            <image :src="vss.config.title_images" mode="heightFix" class="notice-title-img" :style="layout_notice_image_style(vss.config)"></image>
                                                         </view>
                                                         <view v-else-if="(vss.config.title_type || 'text') == 'icon' && (vss.config.title_icon || null) != null" class="notice-title notice-title-icon" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title || null) != null) ? vss.config.frontend_config.style_title : ''">
-                                                            <iconfont :name="'icon-' + vss.config.title_icon" size="36rpx" :color="vss.config.title_color || (((vss.config.frontend_config || null) != null && (vss.config.frontend_config.title_color || null) != null) ? vss.config.frontend_config.title_color : '')" propContainerDisplay="inline-flex"></iconfont>
+                                                            <iconfont :name="'icon-' + vss.config.title_icon" :size="layout_notice_icon_size(vss.config)" :color="vss.config.title_color || (((vss.config.frontend_config || null) != null && (vss.config.frontend_config.title_color || null) != null) ? vss.config.frontend_config.title_color : '')" propContainerDisplay="inline-flex"></iconfont>
                                                         </view>
                                                         <view v-else-if="(vss.config.title_type || 'text') == 'text' && (vss.config.title || null) != null && vss.config.title !== ''" class="notice-title" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title || null) != null) ? vss.config.frontend_config.style_title : ''">{{vss.config.title}}</view>
                                                         <notice-marquee
@@ -1025,6 +1025,7 @@
                                                         <swiper
                                                             v-else
                                                             class="notice-swiper flex-1"
+                                                            :style="layout_notice_swiper_style(vss.config)"
                                                             circular
                                                             :indicator-dots="false"
                                                             :autoplay="true"
@@ -1034,8 +1035,8 @@
                                                             :key="vss.config.direction"
                                                         >
                                                             <swiper-item v-for="(nt, nt_index) in (vss.config.data_list || [])" :key="nt_index">
-                                                                <view class="notice-item ht-auto flex-row align-c" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_news || null) != null) ? vss.config.frontend_config.style_news : ''" @tap="layout_url_event" :data-value="nt.url || ''">
-                                                                    <view class="text-line-1">{{nt.title || ''}}</view>
+                                                                <view class="notice-item ht-auto flex-row align-c" :style="layout_notice_list_style(vss.config)" @tap="layout_url_event" :data-value="nt.url || ''">
+                                                                    <view class="text-line-1" style="line-height:1.4;">{{nt.title || ''}}</view>
                                                                 </view>
                                                             </swiper-item>
                                                         </swiper>
@@ -1178,6 +1179,39 @@
                 var matched = String(style).match(/font-size:\s*(\d+)px/);
                 var height = matched ? (matched[1] + 'px') : '32rpx';
                 return 'height:' + height + ';width:auto;max-width:100%;';
+            },
+
+            layout_notice_align(config) {
+                var align = (config && config.title_align) || 'left';
+                return (align === 'center' || align === 'right') ? align : 'left';
+            },
+
+            layout_notice_icon_size(config) {
+                var style = ((config && config.frontend_config) || {}).style_title || '';
+                var matched = String(style).match(/font-size:\s*(\d+)px/);
+                return matched ? (matched[1] + 'px') : '36rpx';
+            },
+
+            layout_notice_image_style(config) {
+                var style = ((config && config.frontend_config) || {}).style_title || '';
+                var matched = String(style).match(/font-size:\s*(\d+)px/);
+                var height = matched ? (matched[1] + 'px') : '36rpx';
+                return 'height:' + height + ';width:auto;max-width:100%;display:inline-block;vertical-align:middle;';
+            },
+
+            layout_notice_list_style(config) {
+                var fc = (config && config.frontend_config) || {};
+                if (fc.style_notice_list !== undefined && fc.style_notice_list !== null) {
+                    return fc.style_notice_list;
+                }
+                return fc.style_news || '';
+            },
+
+            layout_notice_swiper_style(config) {
+                var style = this.layout_notice_list_style(config) || '';
+                var matched = String(style).match(/font-size:\s*(\d+)px/);
+                var height = matched ? (Math.ceil(Number(matched[1]) * 1.8) + 'px') : '56rpx';
+                return 'height:' + height + ';' + style;
             },
 
             layout_keywords_icon(config) {
@@ -2667,10 +2701,14 @@
     .module-notice-content{display:flex;align-items:center;gap:16rpx;min-height:72rpx;padding:0 16rpx;box-sizing:border-box}
     .module-notice-content.notice-style-text{align-items:flex-start;padding-top:16rpx;padding-bottom:16rpx}
     .module-notice-content .notice-title{flex-shrink:0;display:inline-flex;align-items:center}
-    .module-notice-content .notice-title-image .notice-title-img{height:36rpx;width:auto;display:block}
+    .module-notice-content.notice-align-center .notice-title,
+    .module-notice-content.notice-align-right .notice-title{flex:1;display:block;text-align:center;min-width:0}
+    .module-notice-content.notice-align-right .notice-title{text-align:right}
+    .module-notice-content .notice-title-image{max-width:100%}
+    .module-notice-content .notice-title-image .notice-title-img{height:36rpx;width:auto;max-width:100%;display:inline-block;vertical-align:middle}
     .module-notice-content .notice-title-icon{font-size:36rpx;line-height:1}
-    .module-notice-content .notice-swiper{flex:1;min-width:0;height:56rpx}
-    .module-notice-content .notice-item{height:56rpx;line-height:56rpx}
+    .module-notice-content .notice-swiper{flex:1;min-width:0;height:56rpx;overflow:hidden}
+    .module-notice-content .notice-item{height:100%;line-height:1.4;overflow:hidden}
     .module-notice-content .notice-text{flex:1;min-width:0;line-height:1.6;white-space:pre-wrap;word-break:break-word}
     .module-notice-content .notice-more{flex-shrink:0;font-size:24rpx;color:#999}
     .module-search-bar{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:80rpx;padding:0 8rpx 0 24rpx;border:1px solid #e5e5e5;border-radius:40rpx;background-color:#fff;color:#999}

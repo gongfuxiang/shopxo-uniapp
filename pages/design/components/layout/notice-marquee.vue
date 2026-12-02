@@ -1,13 +1,13 @@
 <template>
     <view class="notice-marquee" :style="color_style || ''">
         <view class="notice-marquee-inner">
-            <text class="notice-marquee-measure">{{ show_text }}</text>
+            <text class="notice-marquee-measure" :style="color_style">{{ show_text }}</text>
             <view
                 class="notice-marquee-track"
                 :style="'transform:translateX(' + offset + 'px);'"
             >
-                <text class="notice-marquee-text">{{ show_text }}</text>
-                <text class="notice-marquee-text">{{ show_text }}</text>
+                <text class="notice-marquee-text" :style="color_style">{{ show_text }}</text>
+                <text class="notice-marquee-text" :style="color_style">{{ show_text }}</text>
             </view>
         </view>
     </view>
@@ -70,6 +70,11 @@
             },
             pxPerSec() {
                 this.start_timer();
+            },
+            colorStyle() {
+                this.$nextTick(() => {
+                    this.measure_and_start();
+                });
             }
         },
         mounted() {
@@ -92,6 +97,10 @@
             estimate_width(text) {
                 var px = 0;
                 var font_size = 14;
+                var matched = String(this.colorStyle || '').match(/font-size:\s*(\d+)px/);
+                if (matched) {
+                    font_size = parseInt(matched[1], 10) || 14;
+                }
                 for (var i = 0; i < text.length; i++) {
                     px += text.charCodeAt(i) > 255 ? font_size : font_size * 0.55;
                 }
@@ -142,15 +151,21 @@
     .notice-marquee {
         flex: 1;
         min-width: 0;
-        height: 56rpx;
+        height: 1.8em;
+        min-height: 56rpx;
+        line-height: 1.4;
         overflow: hidden;
         position: relative;
+        display: flex;
+        align-items: center;
     }
     .notice-marquee-inner {
         width: 100%;
-        height: 56rpx;
+        height: 100%;
         overflow: hidden;
         position: relative;
+        display: flex;
+        align-items: center;
     }
     .notice-marquee-measure {
         position: absolute;
@@ -160,22 +175,19 @@
         pointer-events: none;
         white-space: nowrap;
         padding-right: 48rpx;
-        font-size: 28rpx;
-        line-height: 56rpx;
+        line-height: 1.4;
     }
     .notice-marquee-track {
         display: flex;
         flex-direction: row;
         flex-wrap: nowrap;
-        height: 56rpx;
+        align-items: center;
         white-space: nowrap;
     }
     .notice-marquee-text {
         flex-shrink: 0;
         padding-right: 48rpx;
-        line-height: 56rpx;
-        height: 56rpx;
+        line-height: 1.4;
         white-space: nowrap;
-        font-size: 28rpx;
     }
 </style>
