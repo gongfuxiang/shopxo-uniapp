@@ -43,6 +43,7 @@
                                                     <text class="sales-price text-size-xs">{{ propCurrencySymbol }}{{ item.base.price }}</text>
                                                     <text class="cr-grey text-size-xss margin-left-xs">{{item.base.inventory_unit || goods.inventory_unit}}</text>
                                                 </view>
+                                                <view v-if="(goods.show_field_original_price_status || 0) == 1 && (item.base.original_price || 0) > 0" class="original-price">{{ goods.show_original_price_symbol || propCurrencySymbol }}{{ item.base.original_price }}</view>
                                             </view>
                                             <text v-if="(item.base.inventory || 0) == 0" class="fr text-size-xs cr-grey">{{$t('goods-batch-buy.out_stock')}}</text>
                                             <view v-else class="tc oh round fr item-right text-size-xs">
@@ -74,6 +75,7 @@
                                                     <text class="sales-price text-size-xs">{{ propCurrencySymbol }}{{ item.base.price }}</text>
                                                     <text class="cr-grey text-size-xss margin-left-xs">{{item.base.inventory_unit || goods.inventory_unit}}</text>
                                                 </view>
+                                                <view v-if="(goods.show_field_original_price_status || 0) == 1 && (item.base.original_price || 0) > 0" class="original-price">{{ goods.show_original_price_symbol || propCurrencySymbol }}{{ item.base.original_price }}</view>
                                             </view>
                                             <text v-if="(item.base.inventory || 0) == 0" class="fr text-size-xs cr-grey">{{$t('goods-batch-buy.out_stock')}}</text>
                                             <view v-else :class="'tc oh round fr item-right text-size-xs margin-top'+((item.images || null) == null ? 'xs' : '')">
