@@ -8,6 +8,7 @@
                                                                     :autoplay="layout_rolling_is_auto_play(config)"
                                                                     :interval="layout_rolling_interval(config)"
                                                                     :show-dots="layout_rolling_is_nav_dot(config)"
+                                                                    :roll="layout_rolling_value(config)"
                                                                     :nav-dot-ent="layout_frontend_cfg(config, 'nav_dot_ent', '')"
                                                                     :count="rows.length">
                                                                     <view

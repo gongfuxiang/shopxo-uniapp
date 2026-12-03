@@ -36,6 +36,7 @@
                                                             :autoplay="layout_rolling_is_auto_play(vss.config)"
                                                             :interval="layout_rolling_interval(vss.config)"
                                                             :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
                                                             :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
                                                             :count="(vss.config.data_list || []).length">
                                                             <view
@@ -68,20 +69,49 @@
                                                         </view>
                                                     </block>
                                                     <block v-if="vss.config.view_list_show_style == 'routine'">
-                                                        <!-- 默认轮播 -->
-                                                        <swiper
-                                                        :indicator-dots="vss.config.data_list.length > 0"
-                                                        :indicator-color="indicator_color"
-                                                        :indicator-active-color="indicator_active_color"
-                                                        :autoplay="vss.config.data_list.length > 0"
-                                                        :circular="circular" :style="vss.config.frontend_config.media_fixed.media_container_style">
-                                                            <block v-for="(item, index2dtm) in vss.config.data_list" :key="index2dtm">
-                                                                <swiper-item :class="vss.config.frontend_config.media_fixed.media_container_ent">
-                                                                    <image :src="item.images" mode="aspectFill" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)"
-                                                                    @tap="layout_url_event" :data-value="item.url || ''"></image>
-                                                                </swiper-item>
-                                                            </block>
-                                                        </swiper>
+                                                        <view class="layout-banner" :class="'is-' + layout_banner_motion(vss.config) + (layout_banner_motion(vss.config) == 'flip' && vss.config.carousel_flip_dir == 'y' ? ' is-flip-y' : '') + layout_banner_dir_class(vss.config) + ' is-pos-' + layout_banner_pos(vss.config)" :style="layout_banner_inset_style(vss.config)">
+                                                            <view v-if="layout_banner_motion(vss.config) == 'slide'" class="layout-banner-slide" :class="layout_banner_slide_mirror(vss.config)">
+                                                            <swiper
+                                                            class="layout-banner-swiper"
+                                                            :class="layout_screen_h_class(vss.config)"
+                                                            :key="layout_banner_motion_dir(vss.config)"
+                                                            :indicator-dots="false"
+                                                            :vertical="layout_banner_slide_vertical(vss.config)"
+                                                            :autoplay="layout_banner_auto(vss.config) && (vss.config.data_list || []).length > 1"
+                                                            :interval="layout_banner_interval(vss.config)"
+                                                            :duration="layout_banner_speed(vss.config)"
+                                                            :circular="circular"
+                                                            :current="layout_banner_at(index, indexchn, indexlay)"
+                                                            @change="layout_banner_change(index, indexchn, indexlay, $event)"
+                                                            :style="layout_banner_box_style(vss.config)">
+                                                                <block v-for="(item, index2dtm) in vss.config.data_list" :key="index2dtm">
+                                                                    <swiper-item>
+                                                                        <image :src="item.images" mode="aspectFill" class="layout-banner-image" :style="layout_banner_image_style(vss.config)"
+                                                                        @tap="layout_url_event" :data-value="item.url || ''"></image>
+                                                                    </swiper-item>
+                                                                </block>
+                                                            </swiper>
+                                                            </view>
+                                                            <view v-else class="layout-banner-stage" :class="layout_screen_h_class(vss.config)" :style="layout_banner_box_style(vss.config)">
+                                                                <image v-for="(item, index2dtm) in vss.config.data_list" :key="index2dtm" :src="item.images" mode="aspectFill"
+                                                                :class="layout_banner_slide_class(index, indexchn, indexlay, index2dtm) + ' layout-banner-image'"
+                                                                :style="layout_banner_image_style(vss.config) + layout_banner_motion_style(vss.config)"
+                                                                @tap="layout_url_event" :data-value="item.url || ''"></image>
+                                                            </view>
+                                                            <view v-if="layout_banner_nav(vss.config) == 'number' && (vss.config.data_list || []).length > 1" class="layout-banner-fraction" :style="layout_banner_fraction_style(vss.config)" @tap.stop="layout_banner_pick(index, indexchn, indexlay, (layout_banner_at(index, indexchn, indexlay) + 1) % (vss.config.data_list || []).length)">
+                                                                <text class="cur" :style="layout_banner_fraction_cur_style(vss.config)">{{ layout_banner_at(index, indexchn, indexlay) + 1 }}</text>
+                                                                <text>/{{ (vss.config.data_list || []).length }}</text>
+                                                            </view>
+                                                            <view v-else-if="layout_banner_nav(vss.config) == 'progress' && (vss.config.data_list || []).length > 1" :id="'banner-progress-' + index + '-' + indexchn + '-' + indexlay" class="layout-banner-progress" :class="layout_banner_side(vss.config) ? 'is-vertical' : ''" :style="layout_banner_progress_track_style(vss.config)">
+                                                                <view v-for="(item, bi) in vss.config.data_list" :key="'bs' + bi" class="layout-banner-progress-seg" :class="bi < layout_banner_at(index, indexchn, indexlay) ? 'is-done' : (bi === layout_banner_at(index, indexchn, indexlay) ? 'is-on' : '')" @tap.stop="layout_banner_pick(index, indexchn, indexlay, bi)">
+                                                                    <view :key="'bf' + layout_banner_at(index, indexchn, indexlay) + '-' + bi" class="layout-banner-progress-fill" :class="bi === layout_banner_at(index, indexchn, indexlay) && layout_banner_auto(vss.config) ? 'is-run' : ''"></view>
+                                                                </view>
+                                                            </view>
+                                                            <view v-else-if="layout_banner_nav(vss.config) != 'none' && (vss.config.data_list || []).length > 1" class="layout-banner-dots" :class="'is-' + layout_banner_nav(vss.config) + (layout_banner_side(vss.config) && layout_banner_nav(vss.config) == 'line' ? ' is-vertical' : '')">
+                                                                <view v-for="(item, bi) in vss.config.data_list" :key="'b' + bi" class="layout-banner-dot" :class="layout_banner_at(index, indexchn, indexlay) == bi ? 'active' : ''" :style="layout_banner_dot_style(vss.config, layout_banner_at(index, indexchn, indexlay) == bi)" @tap.stop="layout_banner_pick(index, indexchn, indexlay, bi)">
+                                                                </view>
+                                                            </view>
+                                                        </view>
                                                     </block>
                                                 </block>
                                                 <!-- 图文 -->
@@ -93,6 +123,7 @@
                                                             :autoplay="layout_rolling_is_auto_play(vss.config)"
                                                             :interval="layout_rolling_interval(vss.config)"
                                                             :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
                                                             :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
                                                             :count="(vss.config.data_list || []).length">
                                                             <view
@@ -516,6 +547,7 @@
                                                                             :autoplay="layout_rolling_is_auto_play(layout_data_magic_list_config(item, 'article'))"
                                                                             :interval="layout_rolling_interval(layout_data_magic_list_config(item, 'article'))"
                                                                             :show-dots="layout_rolling_is_nav_dot(layout_data_magic_list_config(item, 'article'))"
+                                                                            :roll="layout_rolling_value(layout_data_magic_list_config(item, 'article'))"
                                                                             :nav-dot-ent="layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'nav_dot_ent', '')"
                                                                             :count="(item.article_list || item.article_items || []).length">
                                                                             <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="module-item layout-rolling-item" :style="layout_dmc_roll_item_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
@@ -636,6 +668,7 @@
                                                                     :autoplay="layout_rolling_is_auto_play(vss.config)"
                                                                     :interval="layout_rolling_interval(vss.config)"
                                                                     :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
                                                                     :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
                                                                         :count="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length">
                                                                         <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="module-item layout-rolling-item" :style="layout_rolling_item_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
@@ -742,6 +775,7 @@
                                                                     :autoplay="layout_rolling_is_auto_play(vss.config)"
                                                                     :interval="layout_rolling_interval(vss.config)"
                                                                     :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
                                                                     :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
                                                                     :count="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length">
                                                                     <view
@@ -842,6 +876,7 @@
                                                                     :autoplay="layout_rolling_is_auto_play(vss.config)"
                                                                     :interval="layout_rolling_interval(vss.config)"
                                                                     :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
                                                                     :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
                                                                     :count="(vss.config.data_list || []).length">
                                                                     <view
@@ -1099,7 +1134,10 @@
                 layout_search_keywords: {},
                 layout_keywords_show: false,
                 layout_keywords_list: [],
-                layout_keywords_style: ''
+                layout_keywords_style: '',
+                banner_pos: {},
+                banner_clock: {},
+                banner_leave: {}
             };
         },
 
@@ -1128,6 +1166,22 @@
         },
         mounted: function() {
             this.layout_dmc_measure_list_photos();
+            var self = this;
+            this._banner_timer = setInterval(function () {
+                self.layout_banner_tick();
+            }, 500);
+        },
+        beforeDestroy: function() {
+            if (this._banner_timer) {
+                clearInterval(this._banner_timer);
+            }
+            var leave_timer = this._banner_leave_timer || {};
+            var leave_key;
+            for (leave_key in leave_timer) {
+                if (Object.prototype.hasOwnProperty.call(leave_timer, leave_key)) {
+                    clearTimeout(leave_timer[leave_key]);
+                }
+            }
         },
         updated: function() {
             this.layout_dmc_measure_list_photos();
@@ -1384,10 +1438,15 @@
                             if (!mf || typeof mf !== 'object') {
                                 continue;
                             }
+                            var ent = String(mf.media_container_ent || '');
+                            var raw_style = String(mf.media_container_style || '');
+                            if (raw_style.indexOf('--mf-h-') >= 0 && ent.indexOf('has-screen-h') < 0) {
+                                ent = (ent + ' has-screen-h').replace(/\s+/g, ' ').trim();
+                                mf.media_container_ent = ent;
+                            }
                             if (!this.layout_media_flags(mf).has_box) {
                                 continue;
                             }
-                            var ent = String(mf.media_container_ent || '');
                             if (ent.indexOf('is-fixed-height') < 0) {
                                 mf.media_container_ent = (ent + ' is-fixed-height').replace(/\s+/g, ' ').trim();
                             }
@@ -1405,8 +1464,8 @@
                     is_height: ent.indexOf('module-fixed-doc-ent-height') >= 0,
                     is_auto: ent.indexOf('module-fixed-doc-ent-auto') >= 0,
                     is_cover: ent.indexOf('module-fixed-doc-ent-cover') >= 0,
-                    // 只有写了 height/max-height 数值才算有盒高度；单纯 height:100% 不算
-                    has_box: /(?:^|;)\s*(max-)?height\s*:\s*[0-9.]+(px|rpx|rem|em|vh)/.test(style)
+                    // 只有写了 height/max-height 数值才算有盒高度；单纯 height:100% 不算。分屏高度变量也算
+                    has_box: /(?:^|;)\s*(max-)?height\s*:\s*[0-9.]+(px|rpx|rem|em|vh)/.test(style) || /--mf-h-(?:sm|md|lg)\s*:\s*[0-9.]/.test(style)
                 };
             },
 
@@ -1425,6 +1484,17 @@
                 media_fixed = media_fixed || {};
                 var style = String(media_fixed.media_container_style || '');
                 var f = this.layout_media_flags(media_fixed);
+                // 分屏高度在容器上，图片跟容器走
+                if (/--mf-h-(?:sm|md|lg)\s*:/.test(style)) {
+                    style = style.replace(/(?:^|;)\s*height\s*:[^;]*/gi, '').replace(/;;+/g, ';').replace(/^\s*;\s*/, '');
+                    if (style && style.slice(-1) !== ';') {
+                        style += ';';
+                    }
+                    if (style.indexOf('width:') === -1) {
+                        style += 'width:100%;';
+                    }
+                    return style + 'height:100%;';
+                }
 
                 // 无盒高度时：绝不写 height:100%，只保证能看见
                 if (!f.has_box) {
@@ -1899,6 +1969,339 @@
 
             // 滚动模式配置（对齐 PC is_auto_play / is_nav_dot / item_width）
             // 滚动模式已保存的配置
+            layout_banner_nav(config) {
+                var nav = (config && config.carousel_nav_style) || 'dot';
+                if (['none', 'dot', 'number', 'line', 'progress'].indexOf(nav) < 0) {
+                    nav = 'dot';
+                }
+                return nav;
+            },
+            layout_banner_motion(config) {
+                var motion = (config && config.carousel_motion) || 'slide';
+                if (['slide', 'fade', 'flip', 'zoom', 'rise', 'cover', 'cube', 'card'].indexOf(motion) < 0) {
+                    motion = 'slide';
+                }
+                return motion;
+            },
+            layout_banner_motion_dir(config) {
+                var dir = (config && config.carousel_motion_dir) || 'rtl';
+                if (['ltr', 'rtl', 'ttb', 'btt'].indexOf(dir) < 0) {
+                    dir = 'rtl';
+                }
+                return dir;
+            },
+            layout_banner_slide_vertical(config) {
+                var dir = this.layout_banner_motion_dir(config);
+                return dir === 'ttb' || dir === 'btt';
+            },
+            // 组件只能往后翻。左往右、上往下把整组翻面，循环仍按顺序走，末尾不会改方向
+            layout_banner_slide_mirror(config) {
+                var dir = this.layout_banner_motion_dir(config);
+                if (dir === 'ltr') {
+                    return 'is-mirror-x';
+                }
+                if (dir === 'ttb') {
+                    return 'is-mirror-y';
+                }
+                return '';
+            },
+            layout_banner_dir_class(config) {
+                var motion = this.layout_banner_motion(config);
+                if (['slide', 'cover', 'cube', 'card'].indexOf(motion) < 0) {
+                    return '';
+                }
+                return ' is-dir-' + this.layout_banner_motion_dir(config);
+            },
+            layout_banner_slide_class(a, b, c, i) {
+                var key = this.layout_banner_key(a, b, c);
+                if ((this.banner_pos[key] || 0) === i) {
+                    return 'on';
+                }
+                if (this.banner_leave[key] === i) {
+                    return 'leave';
+                }
+                return '';
+            },
+            layout_banner_motion_style(config) {
+                var motion = this.layout_banner_motion(config);
+                if (['zoom', 'rise', 'cover', 'cube', 'card'].indexOf(motion) < 0) {
+                    return '';
+                }
+                return 'animation-duration:' + this.layout_banner_speed(config) + 'ms;';
+            },
+            layout_banner_move(a, b, c, next) {
+                var key = this.layout_banner_key(a, b, c);
+                var cur = this.banner_pos[key] || 0;
+                next = parseInt(next, 10) || 0;
+                if (next < 0) {
+                    next = 0;
+                }
+                if (cur !== next) {
+                    this.$set(this.banner_leave, key, cur);
+                    if (!this._banner_leave_timer) {
+                        this._banner_leave_timer = {};
+                    }
+                    if (this._banner_leave_timer[key]) {
+                        clearTimeout(this._banner_leave_timer[key]);
+                    }
+                    var self = this;
+                    var born = cur;
+                    this._banner_leave_timer[key] = setTimeout(function () {
+                        if (self.banner_leave[key] === born) {
+                            self.$set(self.banner_leave, key, -1);
+                        }
+                    }, 2100);
+                }
+                this.$set(this.banner_pos, key, next);
+            },
+            // 轮播盒始终跟模块同宽。分屏高度优先小屏，样式类再按屏幕覆盖
+            layout_screen_h_class(config) {
+                var mf = ((config || {}).frontend_config || {}).media_fixed || {};
+                return String(mf.media_container_style || '').indexOf('--mf-h-') >= 0 ? 'has-screen-h' : '';
+            },
+            layout_banner_box_style(config) {
+                var mf = ((config || {}).frontend_config || {}).media_fixed || {};
+                var style = String(mf.media_container_style || '');
+                style = style.replace(/(?:^|;)\s*max-width\s*:[^;]*/gi, '').replace(/(?:^|;)\s*width\s*:[^;]*/gi, '');
+                style = style.replace(/;;+/g, ';').replace(/^\s*;\s*/, '');
+                if (style && style.slice(-1) !== ';') {
+                    style += ';';
+                }
+                var sm = style.match(/--mf-h-sm\s*:\s*([0-9.]+)px/);
+                var md = style.match(/--mf-h-md\s*:\s*([0-9.]+)px/);
+                var h = sm ? sm[1] : (md ? md[1] : '');
+                if (h && !/(?:^|;)\s*height\s*:\s*[0-9.]/.test(style)) {
+                    style += 'height:' + h + 'px;';
+                }
+                return style + 'width:100%;';
+            },
+            layout_banner_image_style(config) {
+                var mf = ((config || {}).frontend_config || {}).media_fixed || {};
+                var box = String(mf.media_container_style || '');
+                var style = 'width:100%;display:block;';
+                if (/(?:^|;)\s*height\s*:\s*[0-9.]/.test(box) || /--mf-h-(?:sm|md|lg)\s*:/.test(box)) {
+                    style += 'height:100%;';
+                }
+                var radius = box.match(/(?:^|;)\s*border-radius\s*:[^;]*/i);
+                if (radius) {
+                    style += radius[0].replace(/^;/, '') + ';';
+                }
+                return style;
+            },
+            layout_banner_key(a, b, c) {
+                return a + '-' + b + '-' + c;
+            },
+            layout_banner_at(a, b, c) {
+                return this.banner_pos[this.layout_banner_key(a, b, c)] || 0;
+            },
+            layout_banner_change(a, b, c, e) {
+                var cur = e && e.detail ? e.detail.current : 0;
+                this.$set(this.banner_pos, this.layout_banner_key(a, b, c), cur || 0);
+            },
+            layout_banner_pick(a, b, c, idx) {
+                this.layout_banner_move(a, b, c, idx);
+                this.$set(this.banner_clock, this.layout_banner_key(a, b, c), Date.now());
+            },
+            layout_banner_progress_go(a, b, c, e) {
+                var point = (e && e.detail) || {};
+                var x = point.x;
+                var y = point.y;
+                if (e && e.changedTouches && e.changedTouches[0]) {
+                    x = e.changedTouches[0].clientX;
+                    y = e.changedTouches[0].clientY;
+                }
+                var self = this;
+                var id = '#banner-progress-' + a + '-' + b + '-' + c;
+                uni.createSelectorQuery().in(this).select(id).boundingClientRect(function (rect) {
+                    if (!rect) {
+                        return;
+                    }
+                    var pages = 1;
+                    var node = self.propData && self.propData[a] && self.propData[a].children && self.propData[a].children[b] && self.propData[a].children[b].children && self.propData[a].children[b].children[c];
+                    if (node && node.config && node.config.data_list) {
+                        pages = node.config.data_list.length || 1;
+                    }
+                    var side = rect.height > rect.width;
+                    var ratio = side ? ((rect.bottom - y) / (rect.height || 1)) : ((x - rect.left) / (rect.width || 1));
+                    if (ratio < 0) {
+                        ratio = 0;
+                    }
+                    if (ratio > 0.999) {
+                        ratio = 0.999;
+                    }
+                    var idx = Math.floor(ratio * pages);
+                    if (idx < 0) {
+                        idx = 0;
+                    }
+                    if (idx >= pages) {
+                        idx = pages - 1;
+                    }
+                    self.layout_banner_pick(a, b, c, idx);
+                }).exec();
+            },
+            layout_banner_color(config, active) {
+                var raw = config ? (active ? config.carousel_nav_active_color : config.carousel_nav_color) : '';
+                raw = String(raw || '').trim();
+                if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw) || /^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%/]+\)$/.test(raw)) {
+                    return raw;
+                }
+                return active ? this.indicator_active_color : '';
+            },
+            layout_banner_pos(config) {
+                var pos = config && config.carousel_nav_position;
+                if (['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'].indexOf(pos) === -1) {
+                    return this.layout_banner_nav(config) === 'number' ? 'br' : 'bc';
+                }
+                return pos;
+            },
+            layout_banner_side(config) {
+                return ['tl', 'ml', 'bl', 'tr', 'mr', 'br'].indexOf(this.layout_banner_pos(config)) >= 0;
+            },
+            layout_banner_inset_style(config) {
+                var n = parseInt(config && config.carousel_nav_inset, 10);
+                if (isNaN(n)) {
+                    n = 10;
+                }
+                n = Math.max(0, Math.min(80, n));
+                return '--roll-nav-inset:' + n + 'px;';
+            },
+            layout_banner_auto(config) {
+                return !(config && (config.carousel_autoplay === 0 || config.carousel_autoplay === '0' || config.carousel_autoplay === false));
+            },
+            layout_banner_interval(config) {
+                var n = parseInt(config && config.carousel_interval, 10);
+                if (isNaN(n) || n < 1) {
+                    n = 3;
+                }
+                if (n > 30) {
+                    n = 30;
+                }
+                return n * 1000;
+            },
+            layout_banner_speed(config) {
+                var n = parseInt(config && config.carousel_speed, 10);
+                if (isNaN(n) || n < 200) {
+                    n = 600;
+                }
+                if (n > 2000) {
+                    n = 2000;
+                }
+                return n;
+            },
+            layout_banner_field_color(config, key, fallback) {
+                var raw = String((config && config[key]) || '').trim();
+                if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw) || /^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%/]+\)$/.test(raw)) {
+                    return raw;
+                }
+                return fallback;
+            },
+            layout_banner_fraction_style(config) {
+                var size = parseInt(config && config.carousel_nav_font_size, 10);
+                var pad = parseInt(config && config.carousel_nav_pad, 10);
+                var radius = parseInt(config && config.carousel_nav_radius, 10);
+                var border = parseInt(config && config.carousel_nav_border_width, 10);
+                if (isNaN(border) || border < 0) {
+                    border = 1;
+                }
+                if (border > 10) {
+                    border = 10;
+                }
+                return 'font-size:' + (size >= 10 ? size : 12) + 'px;padding:' + (pad > 0 ? pad : 6) + 'px;border-radius:' + (radius > 0 ? radius : 20) + 'px;background:' + this.layout_banner_field_color(config, 'carousel_nav_color', 'rgba(0,0,0,.45)') + ';color:' + this.layout_banner_field_color(config, 'carousel_nav_text_color', 'rgba(255,255,255,.75)') + ';border:' + border + 'px solid ' + this.layout_banner_field_color(config, 'carousel_nav_border_color', 'rgba(255,255,255,.65)') + ';box-sizing:border-box;';
+            },
+            layout_banner_fraction_cur_style(config) {
+                var size = parseInt(config && config.carousel_nav_font_active_size, 10);
+                return 'color:' + this.layout_banner_field_color(config, 'carousel_nav_text_active_color', '#fff') + ';font-size:' + (size >= 10 ? size : 14) + 'px;';
+            },
+            layout_banner_progress_track_style(config) {
+                var radius = parseInt(config && config.carousel_nav_radius, 10);
+                var width = parseInt(config && config.carousel_nav_width, 10);
+                var height = parseInt(config && config.carousel_nav_height, 10);
+                var size = parseInt(config && config.carousel_nav_size, 10);
+                var css = '--roll-wait:' + this.layout_banner_interval(config) + 'ms;';
+                css += '--roll-nav-color:' + this.layout_banner_field_color(config, 'carousel_nav_color', 'rgba(255,255,255,.35)') + ';';
+                css += '--roll-nav-active:' + this.layout_banner_field_color(config, 'carousel_nav_active_color', '#fff') + ';';
+                css += '--roll-nav-radius:' + (radius > 0 ? radius : 2) + 'px;';
+                if (!isNaN(width) && width > 0) {
+                    css += '--roll-nav-w:' + width + 'px;';
+                }
+                if (!isNaN(height) && height > 0) {
+                    css += '--roll-nav-h:' + height + 'px;';
+                } else if (!isNaN(size) && size > 0) {
+                    css += '--roll-nav-h:' + size + 'px;';
+                }
+                return css;
+            },
+            layout_banner_dot_style(config, on) {
+                var kind = this.layout_banner_nav(config);
+                var size = parseInt(config && config.carousel_nav_size, 10);
+                var radius = parseInt(config && config.carousel_nav_radius, 10);
+                var color = this.layout_banner_color(config, false);
+                var active = this.layout_banner_color(config, true);
+                var css = '';
+                if (kind === 'line') {
+                    var bar_w = parseInt(config && config.carousel_nav_width, 10);
+                    var bar_h = parseInt(config && config.carousel_nav_height, 10);
+                    var len = (!isNaN(bar_w) && bar_w > 0) ? bar_w : (size > 0 ? size : 14);
+                    var thick = (!isNaN(bar_h) && bar_h > 0) ? bar_h : 3;
+                    if (this.layout_banner_side(config)) {
+                        css += 'width:' + thick + 'px;height:' + len + 'px;';
+                    } else {
+                        css += 'width:' + len + 'px;height:' + thick + 'px;';
+                    }
+                } else if (size > 0) {
+                    css += (kind === 'progress' ? 'height:' : 'width:') + size + 'px;';
+                    if (kind === 'dot' || kind === 'number') {
+                        css += 'height:' + size + 'px;';
+                    }
+                }
+                if (radius > 0) {
+                    css += 'border-radius:' + radius + 'px;';
+                }
+                if (kind === 'number') {
+                    css += on ? ('background:' + active + ';color:#fff;') : ('color:' + (color || '#888') + ';');
+                } else {
+                    css += 'background:' + (on ? active : (color || 'rgba(0,0,0,.22)')) + ';';
+                }
+                return css;
+            },
+            layout_banner_tick() {
+                var pages = this.propData || [];
+                var i, j, k, page, col, mod, len, key, cur;
+                for (i = 0; i < pages.length; i++) {
+                    page = pages[i];
+                    if (!page || !page.children) {
+                        continue;
+                    }
+                    for (j = 0; j < page.children.length; j++) {
+                        col = page.children[j];
+                        if (!col || !col.children) {
+                            continue;
+                        }
+                        for (k = 0; k < col.children.length; k++) {
+                            mod = col.children[k];
+                            if (!mod || mod.value !== 'many-images' || !mod.config || mod.config.view_list_show_style === 'rolling' || mod.config.view_list_show_style === 'list') {
+                                continue;
+                            }
+                            if (this.layout_banner_motion(mod.config) === 'slide' || !this.layout_banner_auto(mod.config)) {
+                                continue;
+                            }
+                            len = (mod.config.data_list || []).length;
+                            if (len < 2) {
+                                continue;
+                            }
+                            key = this.layout_banner_key(i, j, k);
+                            var last = this.banner_clock[key] || 0;
+                            var now = Date.now();
+                            if (now - last < this.layout_banner_interval(mod.config)) {
+                                continue;
+                            }
+                            this.$set(this.banner_clock, key, now);
+                            cur = this.banner_pos[key] || 0;
+                            this.layout_banner_move(i, j, k, (cur + 1) % len);
+                        }
+                    }
+                }
+            },
             layout_rolling_value(config) {
                 return ((config || {}).view_list_show_style_value_arr) || {};
             },
@@ -2774,6 +3177,18 @@
         width:100% !important;
         height:100% !important;
     }
+    /* 容器高度：中屏默认，小屏 ≤640，大屏 ≥1025 */
+    .has-screen-h{height:var(--mf-h-md) !important;overflow:hidden}
+    .has-screen-h > image,
+    .has-screen-h > img,
+    .has-screen-h > video,
+    .has-screen-h .layout-banner-image{width:100% !important;height:100% !important;display:block}
+    @media only screen and (max-width:640px){
+        .has-screen-h{height:var(--mf-h-sm, var(--mf-h-md)) !important}
+    }
+    @media only screen and (min-width:1025px){
+        .has-screen-h{height:var(--mf-h-lg, var(--mf-h-md)) !important}
+    }
     /* 视频：有默认/明确高度时，覆盖全局 height:auto，避免看不见 */
     .module-video-content .video.module-fixed-doc-ent-height,
     .module-video-content .video.module-fixed-doc-ent-cover{
@@ -2888,5 +3303,113 @@
     /**
      * 滚动列表
      */
-    .layout-rolling-item{overflow:hidden}
+    .layout-banner{position:relative;width:100%}
+    .layout-banner-slide{width:100%}
+    .layout-banner-slide.is-mirror-x{transform:scaleX(-1)}
+    .layout-banner-slide.is-mirror-x .layout-banner-image{transform:scaleX(-1)}
+    .layout-banner-slide.is-mirror-y{transform:scaleY(-1)}
+    .layout-banner-slide.is-mirror-y .layout-banner-image{transform:scaleY(-1)}
+    .layout-banner-swiper{width:100% !important;display:block}
+    .layout-banner-image{width:100% !important;display:block}
+    .layout-banner-stage{position:relative;overflow:hidden;width:100%;min-height:120rpx}
+    .layout-banner-stage .layout-banner-image{width:100% !important;opacity:0;position:absolute;left:0;top:0;transition:opacity .45s ease}
+    .layout-banner-stage .layout-banner-image.on{opacity:1;position:relative}
+    .layout-rolling-item .image{width:100% !important;max-width:100%;display:block}
+    /* #ifdef H5 */
+    .layout-banner uni-image,
+    .layout-banner uni-image > img,
+    .layout-banner uni-image > div{width:100% !important;height:100% !important}
+    /* #endif */
+    @keyframes layout-progress-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes layout-progress-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    .layout-banner.is-flip .layout-banner-stage image.on{animation:layout-banner-flip-x .55s ease}
+    .layout-banner.is-flip.is-flip-y .layout-banner-stage image.on{animation:layout-banner-flip-y .55s ease}
+    @keyframes layout-banner-flip-x{from{transform:perspective(900px) rotateY(75deg);opacity:.2}to{transform:none;opacity:1}}
+    @keyframes layout-banner-flip-y{from{transform:perspective(900px) rotateX(75deg);opacity:.2}to{transform:none;opacity:1}}
+    .layout-banner.is-rise .layout-banner-stage .layout-banner-image,
+    .layout-banner.is-cover .layout-banner-stage .layout-banner-image,
+    .layout-banner.is-cube .layout-banner-stage .layout-banner-image,
+    .layout-banner.is-card .layout-banner-stage .layout-banner-image{transition:none}
+    .layout-banner.is-zoom .layout-banner-stage .on{animation:layout-banner-zoom .6s ease both;z-index:2}
+    .layout-banner.is-rise .layout-banner-stage .on{animation:layout-banner-rise .6s ease both;z-index:2}
+    .layout-banner.is-rise .layout-banner-stage .leave{opacity:1;z-index:1;position:absolute;left:0;top:0;width:100%;height:100%}
+    @keyframes layout-banner-zoom{from{transform:scale(.8);opacity:.15}to{transform:none;opacity:1}}
+    @keyframes layout-banner-rise{from{transform:translateY(32%);opacity:.15}to{transform:none;opacity:1}}
+    .layout-banner.is-cover .layout-banner-stage .on,
+    .layout-banner.is-cube .layout-banner-stage .on,
+    .layout-banner.is-card .layout-banner-stage .on,
+    .layout-banner.is-cover .layout-banner-stage .leave,
+    .layout-banner.is-cube .layout-banner-stage .leave,
+    .layout-banner.is-card .layout-banner-stage .leave{opacity:1}
+    .layout-banner.is-cover .layout-banner-stage .on,
+    .layout-banner.is-cube .layout-banner-stage .on,
+    .layout-banner.is-card .layout-banner-stage .on{z-index:2}
+    .layout-banner.is-cover .layout-banner-stage .leave,
+    .layout-banner.is-cube .layout-banner-stage .leave,
+    .layout-banner.is-card .layout-banner-stage .leave{z-index:1;height:100%}
+    .layout-banner.is-cover .layout-banner-stage .on{animation:layout-banner-cover-rtl .6s ease both}
+    .layout-banner.is-cover.is-dir-ltr .layout-banner-stage .on{animation-name:layout-banner-cover-ltr}
+    .layout-banner.is-cover.is-dir-ttb .layout-banner-stage .on{animation-name:layout-banner-cover-ttb}
+    .layout-banner.is-cover.is-dir-btt .layout-banner-stage .on{animation-name:layout-banner-cover-btt}
+    @keyframes layout-banner-cover-rtl{from{transform:translateX(100%)}to{transform:none}}
+    @keyframes layout-banner-cover-ltr{from{transform:translateX(-100%)}to{transform:none}}
+    @keyframes layout-banner-cover-ttb{from{transform:translateY(-100%)}to{transform:none}}
+    @keyframes layout-banner-cover-btt{from{transform:translateY(100%)}to{transform:none}}
+    .layout-banner.is-cube .layout-banner-stage{perspective:1200px}
+    .layout-banner.is-cube .layout-banner-stage .on{transform-origin:left center;animation:layout-banner-cube-in-rtl .6s ease both}
+    .layout-banner.is-cube .layout-banner-stage .leave{transform-origin:right center;animation:layout-banner-cube-out-rtl .6s ease both}
+    .layout-banner.is-cube.is-dir-ltr .layout-banner-stage .on{transform-origin:right center;animation-name:layout-banner-cube-in-ltr}
+    .layout-banner.is-cube.is-dir-ltr .layout-banner-stage .leave{transform-origin:left center;animation-name:layout-banner-cube-out-ltr}
+    .layout-banner.is-cube.is-dir-ttb .layout-banner-stage .on{transform-origin:center bottom;animation-name:layout-banner-cube-in-ttb}
+    .layout-banner.is-cube.is-dir-ttb .layout-banner-stage .leave{transform-origin:center top;animation-name:layout-banner-cube-out-ttb}
+    .layout-banner.is-cube.is-dir-btt .layout-banner-stage .on{transform-origin:center top;animation-name:layout-banner-cube-in-btt}
+    .layout-banner.is-cube.is-dir-btt .layout-banner-stage .leave{transform-origin:center bottom;animation-name:layout-banner-cube-out-btt}
+    @keyframes layout-banner-cube-in-rtl{from{transform:translateX(100%) rotateY(90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-rtl{from{transform:none}to{transform:translateX(-100%) rotateY(-90deg)}}
+    @keyframes layout-banner-cube-in-ltr{from{transform:translateX(-100%) rotateY(-90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-ltr{from{transform:none}to{transform:translateX(100%) rotateY(90deg)}}
+    @keyframes layout-banner-cube-in-ttb{from{transform:translateY(-100%) rotateX(90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-ttb{from{transform:none}to{transform:translateY(100%) rotateX(-90deg)}}
+    @keyframes layout-banner-cube-in-btt{from{transform:translateY(100%) rotateX(-90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-btt{from{transform:none}to{transform:translateY(-100%) rotateX(90deg)}}
+    .layout-banner.is-card .layout-banner-stage .on{animation:layout-banner-card-rtl .6s ease both}
+    .layout-banner.is-card.is-dir-ltr .layout-banner-stage .on{animation-name:layout-banner-card-ltr}
+    .layout-banner.is-card.is-dir-ttb .layout-banner-stage .on{animation-name:layout-banner-card-ttb}
+    .layout-banner.is-card.is-dir-btt .layout-banner-stage .on{animation-name:layout-banner-card-btt}
+    @keyframes layout-banner-card-rtl{from{transform:translateX(64%) rotate(7deg) scale(.94)}to{transform:none}}
+    @keyframes layout-banner-card-ltr{from{transform:translateX(-64%) rotate(-7deg) scale(.94)}to{transform:none}}
+    @keyframes layout-banner-card-ttb{from{transform:translateY(-64%) rotate(-6deg) scale(.94)}to{transform:none}}
+    @keyframes layout-banner-card-btt{from{transform:translateY(64%) rotate(6deg) scale(.94)}to{transform:none}}
+    .layout-banner-dots,.layout-banner-fraction,.layout-banner-progress{position:absolute;z-index:5}
+    .layout-banner.is-pos-tl .layout-banner-dots,.layout-banner.is-pos-tl .layout-banner-fraction,.layout-banner.is-pos-tl .layout-banner-progress{top:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .layout-banner.is-pos-tc .layout-banner-dots,.layout-banner.is-pos-tc .layout-banner-fraction,.layout-banner.is-pos-tc .layout-banner-progress{top:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .layout-banner.is-pos-tr .layout-banner-dots,.layout-banner.is-pos-tr .layout-banner-fraction,.layout-banner.is-pos-tr .layout-banner-progress{top:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .layout-banner.is-pos-ml .layout-banner-dots,.layout-banner.is-pos-ml .layout-banner-fraction,.layout-banner.is-pos-ml .layout-banner-progress{top:50%;left:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .layout-banner.is-pos-mr .layout-banner-dots,.layout-banner.is-pos-mr .layout-banner-fraction,.layout-banner.is-pos-mr .layout-banner-progress{top:50%;right:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .layout-banner.is-pos-bl .layout-banner-dots,.layout-banner.is-pos-bl .layout-banner-fraction,.layout-banner.is-pos-bl .layout-banner-progress{bottom:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .layout-banner.is-pos-bc .layout-banner-dots,.layout-banner.is-pos-bc .layout-banner-fraction,.layout-banner.is-pos-bc .layout-banner-progress{bottom:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .layout-banner.is-pos-br .layout-banner-dots,.layout-banner.is-pos-br .layout-banner-fraction,.layout-banner.is-pos-br .layout-banner-progress{bottom:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .layout-banner-progress{display:flex;flex-direction:row;align-items:stretch;width:var(--roll-nav-w, 120px);max-width:calc(100% - var(--roll-nav-inset, 10px) * 2);height:var(--roll-nav-h, 3px);min-width:0;overflow:hidden;box-sizing:border-box;background:var(--roll-nav-color, rgba(255,255,255,.35));border-radius:var(--roll-nav-radius, 2px)}
+    .layout-banner-progress.is-vertical{flex-direction:column;width:var(--roll-nav-h, 3px);max-width:none;height:var(--roll-nav-w, 120px);max-height:calc(100% - var(--roll-nav-inset, 10px) * 2);min-height:0}
+    .layout-banner-progress-seg{position:relative;flex:1 1 0;min-width:0;height:100%;margin:0;background:transparent;overflow:hidden}
+    .layout-banner-progress.is-vertical .layout-banner-progress-seg{width:100%;height:auto;min-height:0;margin:0}
+    .layout-banner-progress-fill{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--roll-nav-active, #fff);transform:scaleX(0);transform-origin:left center}
+    .layout-banner-progress.is-vertical .layout-banner-progress-fill{transform:scaleY(0);transform-origin:center top}
+    .layout-banner-progress-seg.is-done .layout-banner-progress-fill{transform:scaleX(1)}
+    .layout-banner-progress.is-vertical .layout-banner-progress-seg.is-done .layout-banner-progress-fill{transform:scaleY(1)}
+    .layout-banner-progress-seg.is-on .layout-banner-progress-fill.is-run{animation:layout-progress-x var(--roll-wait, 3000ms) linear forwards}
+    .layout-banner-progress.is-vertical .layout-banner-progress-seg.is-on .layout-banner-progress-fill.is-run{animation-name:layout-progress-y}
+    .layout-banner-fraction{font-size:24rpx;line-height:1.2;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);border-radius:20px;padding:6px 10px}
+    .layout-banner-dots{display:flex;flex-direction:row;justify-content:center;align-items:center}
+    .layout-banner-dots.is-progress{padding-left:24rpx;padding-right:24rpx}
+    .layout-banner-dot{width:12rpx;height:12rpx;border-radius:50%;background:rgba(0,0,0,.22);margin:0 6rpx;text-align:center;font-size:22rpx;line-height:28rpx}
+    .layout-banner-dots.is-line .layout-banner-dot{width:18rpx;height:6rpx;border-radius:6rpx}
+    .layout-banner-dots.is-line .layout-banner-dot.active{width:36rpx}
+    .layout-banner-dots.is-line.is-vertical{flex-direction:column}
+    .layout-banner-dots.is-line.is-vertical .layout-banner-dot{width:6rpx;height:18rpx;margin:6rpx 0}
+    .layout-banner-dots.is-line.is-vertical .layout-banner-dot.active{width:6rpx;height:36rpx}
+    .layout-banner-dots.is-progress .layout-banner-dot{flex:1;width:auto;height:6rpx;border-radius:6rpx}
+    .layout-banner-fraction .cur{color:#fff}
+    .layout-rolling-item{overflow:hidden;transition:transform .35s ease}
+    .layout-rolling-item.is-roll-on{transform:scale(1.06);z-index:2}
 </style>
