@@ -15,7 +15,7 @@
                                 <view class="layout-bg-image-layer" :style="layout_bg_image_style(vs.config)"></view>
                                 <block v-if="(vs.children || null) != null && vs.children.length > 0">
                                     <view v-for="(vss, indexlay) in vs.children" :key="indexlay" class="layout-content">
-                                        <view v-if="(vss.config || null) != null && vss.config.length !== 0" class="module-content">
+                                        <view v-if="layout_module_is_on(vss) && (vss.config || null) != null && vss.config.length !== 0" class="module-content">
                                             <view :class="'module-box module-' + vss.value + '-container'" :style="layout_module_box_style(vss.config)">
                                                 <view class="layout-bg-image-layer" :style="layout_module_bg_image_style(vss.config)"></view>
                                                 <!-- 单图 -->
@@ -1025,6 +1025,123 @@
                                                         </view>
                                                     </view>
                                                 </block>
+                                                <!-- 优惠券 -->
+                                                <block v-else-if="vss.value == 'coupon'">
+                                                    <view :class="'layout-coupon is-theme-' + layout_coupon_theme(vss.config) + layout_coupon_show_class(vss.config)" :style="layout_coupon_wrap_style(vss.config)">
+                                                        <view v-if="layout_coupon_list(vss.config).length == 0" class="layout-coupon-empty">{{layout_coupon_empty(vss.config)}}</view>
+                                                        <block v-else>
+                                                            <scroll-view v-if="layout_coupon_theme(vss.config) == 4" scroll-x :show-scrollbar="false" class="layout-coupon-track">
+                                                                <view class="layout-coupon-hscroll-row" :style="layout_coupon_track_style(vss.config)">
+                                                                    <view v-for="(cp, cp_index) in layout_coupon_list(vss.config)" :key="cp_index" :class="'layout-coupon-item' + (layout_coupon_off(cp) ? ' is-off' : '')" :style="layout_coupon_layer_style(vss.config, 'style_coupon_card_', 'coupon_card_bg') + layout_coupon_radius_style(vss.config) + layout_coupon_border_css(vss.config, 'style_coupon_card_') + layout_coupon_card_width_style(vss.config) + layout_coupon_padding_style(vss.config, 'style_coupon_card_') + layout_coupon_item_gap_style(vss.config, cp_index, false)" @tap="layout_url_event" :data-value="cp.url || ''">
+                                                                        <text class="layout-coupon-type" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.type_name}}</text>
+                                                                        <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp)) + layout_coupon_price_width_style(vss.config)">
+                                                                            <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                            <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                        </text>
+                                                                        <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', '')">{{cp.name}}</text>
+                                                                    </view>
+                                                                </view>
+                                                            </scroll-view>
+                                                            <view v-if="layout_coupon_theme(vss.config) == 4" class="layout-coupon-claim" :style="layout_coupon_claim_style(vss.config)" @tap="layout_url_event" :data-value="vss.config.coupon_center_url || ''">
+                                                                <view class="layout-coupon-claim-arc" :style="layout_coupon_claim_style(vss.config)"></view>
+                                                                <text class="layout-coupon-claim-title" :style="layout_coupon_part_style(vss.config, 'coupon_strip_title', '#fff')">{{vss.config.coupon_strip_title}}</text>
+                                                                <text class="layout-coupon-claim-desc" :style="layout_coupon_part_style(vss.config, 'coupon_strip_desc', '#fff')">{{vss.config.coupon_strip_desc}}</text>
+                                                                <text class="layout-coupon-claim-btn" :style="layout_coupon_btn_style(vss.config, '#e23d3c', '#fff')">{{vss.config.coupon_claim_text}}</text>
+                                                            </view>
+                                                            <scroll-view v-if="layout_coupon_theme(vss.config) == 3 && layout_coupon_show_class(vss.config)" scroll-x :show-scrollbar="false" class="layout-coupon-hscroll">
+                                                                <view class="layout-coupon-hscroll-row">
+                                                                    <view v-for="(cp, cp_index) in layout_coupon_list(vss.config)" :key="cp_index" :class="'layout-coupon-item' + (layout_coupon_off(cp) ? ' is-off' : '')" :style="layout_coupon_shell_style(vss.config, cp) + layout_coupon_item_gap_style(vss.config, cp_index, false)" @tap="layout_url_event" :data-value="cp.url || ''">
+                                                                        <view class="layout-coupon-main" :style="layout_coupon_main_style(vss.config)">
+                                                                            <view class="layout-coupon-side" :style="'color:' + layout_coupon_price_color(vss.config, cp) + ';' + layout_coupon_split_style(vss.config, cp) + layout_coupon_price_width_style(vss.config)">
+                                                                                <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', '')">
+                                                                                    <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                    <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                                </text>
+                                                                            </view>
+                                                                            <view class="layout-coupon-copy">
+                                                                                <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                                <text class="layout-coupon-desc" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.desc}}</text>
+                                                                                <text v-if="cp.limit_send_text" class="layout-coupon-limit" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.limit_send_text}}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp), false)"><view class="layout-coupon-btn-arc" :style="layout_coupon_btn_arc_style(vss.config, cp)"></view><text class="layout-coupon-btn-text">{{cp.status_operable_name}}</text></view>
+                                                                    </view>
+                                                                </view>
+                                                            </scroll-view>
+                                                            <scroll-view v-if="layout_coupon_theme(vss.config) != 4 && !(layout_coupon_theme(vss.config) == 3 && layout_coupon_show_class(vss.config))" scroll-x :show-scrollbar="false" :class="'layout-coupon-hscroll' + (layout_coupon_theme(vss.config) == 3 ? ' is-column' : '')">
+                                                                <view :class="'layout-coupon-hscroll-row' + (layout_coupon_theme(vss.config) == 3 ? ' is-column' : '')">
+                                                                <view v-for="(cp, cp_index) in layout_coupon_list(vss.config)" :key="cp_index" :class="'layout-coupon-item' + (layout_coupon_off(cp) ? ' is-off' : '')" :style="layout_coupon_shell_style(vss.config, cp) + layout_coupon_item_gap_style(vss.config, cp_index, layout_coupon_theme(vss.config) == 3)" @tap="layout_url_event" :data-value="cp.url || ''">
+                                                                    <block v-if="layout_coupon_theme(vss.config) == 1">
+                                                                        <view class="layout-coupon-face" :style="layout_coupon_face_style(vss.config, 'face1')">
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp)) + layout_coupon_price_width_style(vss.config)">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                        </view>
+                                                                        <text class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, layout_coupon_color(cp), '#fff', layout_coupon_off(cp))">{{cp.status_operable_name}}</text>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 2">
+                                                                        <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp))">
+                                                                            <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                            <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                        </text>
+                                                                        <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', '')">{{cp.name}}</text>
+                                                                        <text class="layout-coupon-desc" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.desc}}</text>
+                                                                        <text class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '#fff', layout_coupon_color(cp), layout_coupon_off(cp))">{{cp.status_operable_name}}</text>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 3">
+                                                                        <view class="layout-coupon-main" :style="layout_coupon_main_style(vss.config)">
+                                                                            <view class="layout-coupon-side" :style="'color:' + layout_coupon_price_color(vss.config, cp) + ';' + layout_coupon_split_style(vss.config, cp) + layout_coupon_price_width_style(vss.config)">
+                                                                                <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', '')">
+                                                                                    <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                    <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                                </text>
+                                                                            </view>
+                                                                            <view class="layout-coupon-copy">
+                                                                                <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                                <text class="layout-coupon-desc" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.desc}}</text>
+                                                                                <text v-if="cp.limit_send_text" class="layout-coupon-limit" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.limit_send_text}}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp), false)"><view class="layout-coupon-btn-arc" :style="layout_coupon_btn_arc_style(vss.config, cp)"></view><text class="layout-coupon-btn-text">{{cp.status_operable_name}}</text></view>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 5">
+                                                                        <view class="layout-coupon-face" :style="layout_coupon_layer_style(vss.config, 'style_coupon_card_', '')">
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp))">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', layout_coupon_shell_color(vss.config, cp), layout_coupon_off(cp))">{{cp.status_operable_name}}</view>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 6">
+                                                                        <view class="layout-coupon-face" :style="layout_coupon_layer_style(vss.config, 'style_coupon_mid_', '')">
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp))">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                        </view>
+                                                                        <text class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp))">{{cp.status_operable_name}}</text>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 7">
+                                                                        <view class="layout-coupon-copy" :style="layout_coupon_padding_style(vss.config, 'style_coupon_card_')">
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', '')">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', '')">{{cp.name}}</text>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp)) + layout_coupon_split_style(vss.config, cp, 'left')">{{cp.status_operable_name}}</view>
+                                                                    </block>
+                                                                </view>
+                                                                </view>
+                                                            </scroll-view>
+                                                        </block>
+                                                    </view>
+                                                </block>
                                                 <!-- 热区：坐标相对图片层，随图等比缩放 -->
                                                 <block v-else-if="vss.value == 'hot-zone' && (vss.config.images || null) != null">
                                                     <view class="module-hot-zone-media">
@@ -1215,6 +1332,448 @@
             // 链接地址事件
             layout_url_event(e) {
                 app.globalData.url_event(e);
+            },
+
+            layout_coupon_theme(config) {
+                var theme = parseInt((config && config.coupon_theme) || 1, 10);
+                return (theme >= 1 && theme <= 7) ? theme : 1;
+            },
+
+            layout_coupon_list(config) {
+                var list = config && config.coupon_list;
+                return (list && list.length) ? list : [];
+            },
+
+            layout_coupon_empty(config) {
+                return (config && config.coupon_empty_tips) || '';
+            },
+
+            layout_coupon_color(item) {
+                return (item && item.bg_color_value) || '#D2364C';
+            },
+
+            layout_coupon_off(item) {
+                var status = parseInt((item && item.status_type) || 0, 10);
+                return status === 2 || status === 4 || status === 5;
+            },
+
+            layout_coupon_upright_height(size, text) {
+                var chars = Array.from(String(text || '').trim());
+                if (!chars.length) {
+                    return Math.ceil(size * 1.6);
+                }
+                var upright = /[\u3400-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF\u3000-\u303F\uFF00-\uFFEF]/;
+                var h = 0;
+                var latin = 0;
+                var i;
+                for (i = 0; i < chars.length; i++) {
+                    if (upright.test(chars[i])) {
+                        if (latin > 0) {
+                            h += Math.ceil(size * 0.7 * latin);
+                            latin = 0;
+                        }
+                        h += Math.ceil(size * 1.6);
+                    } else {
+                        latin += 1;
+                    }
+                }
+                if (latin > 0) {
+                    h += Math.ceil(size * 0.7 * latin);
+                }
+                return h;
+            },
+
+            layout_coupon_item_fit_style(config, item) {
+                var theme = this.layout_coupon_theme(config);
+                if (theme !== 5 && theme !== 7) {
+                    return '';
+                }
+                var size = this.layout_coupon_css_size((config || {}).coupon_btn_font_size) || 12;
+                var h = this.layout_coupon_upright_height(size, (item && item.status_operable_name) || '');
+                var min = theme === 7 ? 64 : 68;
+                return h > min ? ('min-height:' + h + 'px;') : '';
+            },
+
+            layout_coupon_gap_number(config) {
+                var n = parseInt((config || {}).coupon_gap, 10);
+                if (isNaN(n) || n < 0) {
+                    n = 10;
+                }
+                if (n > 100) {
+                    n = 100;
+                }
+                return n;
+            },
+
+            // scroll-view 里的 flex gap 不生效，间距加在后一张券上
+            layout_coupon_item_gap_style(config, index, column) {
+                if (!index) {
+                    return '';
+                }
+                var n = this.layout_coupon_gap_number(config);
+                if (n <= 0) {
+                    return '';
+                }
+                return column ? ('margin-top:' + n + 'px;') : ('margin-left:' + n + 'px;');
+            },
+
+            layout_coupon_track_style(config) {
+                return this.layout_coupon_padding_style(config, 'style_coupon_track_');
+            },
+
+            layout_coupon_padding_style(config, prefix) {
+                var sides = ['top', 'right', 'bottom', 'left'];
+                var vals = [];
+                var any = false;
+                for (var i = 0; i < sides.length; i++) {
+                    var raw = (config || {})[prefix + 'padding_' + sides[i]];
+                    if (raw !== undefined && raw !== null && String(raw) !== '') {
+                        any = true;
+                    }
+                    var n = parseInt(raw, 10);
+                    vals.push((!isNaN(n) && n > 0 && n <= 100) ? n : 0);
+                }
+                return any ? ('padding:' + vals.join('px ') + 'px;') : '';
+            },
+
+            layout_coupon_show_class(config) {
+                if (this.layout_coupon_theme(config) !== 3 || String((config || {}).coupon_layout_type || 'list') !== 'scroll') {
+                    return '';
+                }
+                return ' is-scroll';
+            },
+
+            layout_coupon_price_width_style(config) {
+                var theme = this.layout_coupon_theme(config);
+                if ([3].indexOf(theme) < 0) {
+                    return '';
+                }
+                var n = parseInt((config || {}).coupon_price_width, 10);
+                if (isNaN(n) || n < 1) {
+                    return '';
+                }
+                if (n > 400) {
+                    n = 400;
+                }
+                return 'width:' + n + 'px;text-align:center;';
+            },
+
+            layout_coupon_arc_style(config, item) {
+                var bg = this.layout_coupon_layer_style(config, 'style_coupon_card_', 'coupon_card_bg');
+                if (!bg) {
+                    bg = 'background-color:' + this.layout_coupon_color(item) + ';';
+                }
+                return bg;
+            },
+
+            layout_coupon_split_style(config, item, edge) {
+                config = config || {};
+                edge = edge === 'left' ? 'left' : 'right';
+                var style = String(config.coupon_split_style || 'dashed');
+                if (['solid', 'dashed', 'dotted', 'double', 'none'].indexOf(style) < 0) {
+                    style = 'dashed';
+                }
+                if (style === 'none') {
+                    return 'border-' + edge + '-width:0;border-' + edge + '-style:none;';
+                }
+                var width = config.coupon_split_width === '' || config.coupon_split_width == null ? 1 : parseInt(config.coupon_split_width, 10);
+                if (isNaN(width) || width < 0) {
+                    width = 1;
+                }
+                if (width > 20) {
+                    width = 20;
+                }
+                if (width === 0) {
+                    return 'border-' + edge + '-width:0;border-' + edge + '-style:none;';
+                }
+                var color = this.layout_coupon_css_color(config.coupon_split_color) || (edge === 'left' ? '#fff' : this.layout_coupon_price_color(config, item));
+                return 'border-' + edge + '-width:' + width + 'px;border-' + edge + '-style:' + style + ';border-' + edge + '-color:' + color + ';';
+            },
+
+            layout_coupon_main_style(config) {
+                return this.layout_coupon_layer_style(config, 'style_coupon_main_', '');
+            },
+
+            layout_coupon_btn_arc_style(config, item) {
+                var bg = this.layout_coupon_layer_style(config, 'style_coupon_btn_', 'coupon_btn_bg');
+                return bg || this.layout_coupon_arc_style(config, item);
+            },
+
+            layout_coupon_card_width_style(config) {
+                var theme = this.layout_coupon_theme(config);
+                if ([1, 2, 3, 4, 5, 6, 7].indexOf(theme) < 0) {
+                    return '';
+                }
+                if (theme === 3 && String((config || {}).coupon_layout_type || 'list') !== 'scroll') {
+                    return '';
+                }
+                var n = parseInt((config || {}).coupon_card_width, 10);
+                if (isNaN(n) || n < 1) {
+                    return '';
+                }
+                if (n > 600) {
+                    n = 600;
+                }
+                return 'width:' + n + 'px;';
+            },
+
+            layout_coupon_shell_style(config, item) {
+                var theme = this.layout_coupon_theme(config);
+                var face = this.layout_coupon_face_css(config);
+                var width = this.layout_coupon_card_width_style(config);
+                var pad = theme === 7 ? '' : this.layout_coupon_padding_style(config, 'style_coupon_card_');
+                var fit = this.layout_coupon_item_fit_style(config, item);
+                if (theme === 2) {
+                    return face + width + pad;
+                }
+                if (theme === 5) {
+                    return this.layout_coupon_radius_style(config) + this.layout_coupon_border_css(config, 'style_coupon_card_') + width + fit + pad;
+                }
+                var bg = this.layout_coupon_layer_style(config, 'style_coupon_card_', 'coupon_card_bg');
+                if (!bg) {
+                    bg = 'background-color:' + this.layout_coupon_color(item) + ';';
+                }
+                return bg + this.layout_coupon_radius_style(config) + this.layout_coupon_border_css(config, 'style_coupon_card_') + width + pad + (theme === 7 ? fit : '');
+            },
+
+            layout_coupon_shell_color(config, item) {
+                var value = this.layout_coupon_background_value(config, 'style_coupon_card_', 'coupon_card_bg');
+                if (value && String(value).indexOf('gradient') < 0) {
+                    return value;
+                }
+                return this.layout_coupon_color(item);
+            },
+
+            layout_coupon_price_color(config, item) {
+                return this.layout_coupon_css_color((config || {}).coupon_price_color) || this.layout_coupon_color(item);
+            },
+
+            layout_coupon_radius_style(config) {
+                return this.layout_coupon_radius_css(config, 'style_coupon_card_', 'coupon_card_radius');
+            },
+
+            layout_coupon_face_css(config) {
+                return this.layout_coupon_layer_style(config, 'style_coupon_card_', 'coupon_card_bg') + this.layout_coupon_radius_style(config) + this.layout_coupon_border_css(config, 'style_coupon_card_');
+            },
+
+            layout_coupon_background_value(config, prefix, legacy) {
+                config = config || {};
+                var color = String(config[prefix + 'background_color'] || '').trim();
+                if (!color || (color.indexOf('gradient') >= 0 && !/#[0-9a-fA-F]{3,8}/.test(color))) {
+                    color = this.layout_coupon_css_color(legacy ? config[legacy] : '');
+                }
+                return color;
+            },
+
+            layout_coupon_background_css(value) {
+                if (!value) {
+                    return '';
+                }
+                return (String(value).indexOf('gradient') >= 0 ? 'background:' : 'background-color:') + value + ';';
+            },
+
+            layout_coupon_image_css(config, prefix) {
+                config = config || {};
+                var image = String(config[prefix + 'background_images'] || '').trim();
+                if (!image) {
+                    return '';
+                }
+                return this.layout_coupon_bg_image_css(image, config[prefix + 'background_images_style'] == null || config[prefix + 'background_images_style'] === '' ? '0' : config[prefix + 'background_images_style']);
+            },
+
+            layout_coupon_stack_style(color, imageCss) {
+                if (!imageCss) {
+                    return this.layout_coupon_background_css(color);
+                }
+                if (!color) {
+                    return imageCss;
+                }
+                if (String(color).indexOf('gradient') >= 0) {
+                    return String(imageCss).replace(/background-image:url\((.+)\);$/, 'background-image:url($1),' + color + ';');
+                }
+                return this.layout_coupon_background_css(color) + imageCss;
+            },
+
+            layout_coupon_layer_style(config, prefix, legacy) {
+                return this.layout_coupon_stack_style(this.layout_coupon_background_value(config, prefix, legacy || ''), this.layout_coupon_image_css(config, prefix));
+            },
+
+            layout_coupon_radius_css(config, prefix, legacy) {
+                config = config || {};
+                var sides = ['top_left', 'top_right', 'bottom_right', 'bottom_left'];
+                var vals = [];
+                var any = false;
+                for (var i = 0; i < sides.length; i++) {
+                    var raw = config[prefix + 'border_radius_' + sides[i]];
+                    if (raw !== undefined && raw !== null && raw !== '') {
+                        any = true;
+                    }
+                    var n = parseInt(raw, 10);
+                    vals.push((!isNaN(n) && n > 0 && n <= 1000) ? n : 0);
+                }
+                if (any && vals[0] + vals[1] + vals[2] + vals[3] > 0) {
+                    return 'border-radius:' + vals.join('px ') + 'px;';
+                }
+                var one = parseInt(config[prefix + 'border_radius'], 10);
+                if (isNaN(one) || one < 1) {
+                    one = legacy ? parseInt(config[legacy], 10) : 0;
+                }
+                if (isNaN(one) || one < 1) {
+                    return '';
+                }
+                return 'border-radius:' + (one > 1000 ? 1000 : one) + 'px;';
+            },
+
+            layout_coupon_border_css(config, prefix) {
+                config = config || {};
+                var width = this.layout_coupon_css_size(config[prefix + 'border_width']);
+                if (!width) {
+                    return '';
+                }
+                var style = String(config[prefix + 'border_style'] || 'solid');
+                if (['solid', 'dashed', 'dotted', 'double'].indexOf(style) < 0) {
+                    style = 'solid';
+                }
+                var css = 'border-style:' + style + ';border-width:' + width + 'px;';
+                var color = this.layout_coupon_css_color(config[prefix + 'border_color']);
+                if (color) {
+                    css += 'border-color:' + color + ';';
+                }
+                return css;
+            },
+
+            layout_coupon_wrap_style(config) {
+                if (this.layout_coupon_theme(config) === 2) {
+                    return this.layout_coupon_theme2_shell_style(config);
+                }
+                return '';
+            },
+
+            layout_coupon_theme2_shell_style(config) {
+                config = config || {};
+                var image = String(config.style_background_images || config.style_coupon_shell_background_images || '').trim();
+                var color = String(config.style_coupon_shell_background_color || '').trim();
+                if (color.indexOf('gradient') >= 0 && !/#[0-9a-fA-F]{3,8}/.test(color)) {
+                    color = '';
+                }
+                var css = '';
+                if (image) {
+                    var mode = String((config.style_background_images ? config.style_background_images_style : config.style_coupon_shell_background_images_style) || '4');
+                    if (mode === '1') {
+                        css += 'background-repeat:no-repeat;background-position:bottom;background-size:100% auto;';
+                    } else if (mode === '2') {
+                        css += 'background-repeat:no-repeat;background-position:center;background-size:100% auto;';
+                    } else if (mode === '3') {
+                        css += 'background-repeat:repeat;background-position:0 0;background-size:auto;';
+                    } else if (mode === '0') {
+                        css += 'background-repeat:no-repeat;background-position:top;background-size:100% auto;';
+                    } else {
+                        css += 'background-repeat:no-repeat;background-size:cover;background-position:center;';
+                    }
+                    css += 'background-image:url(' + image + ');';
+                } else if (color) {
+                    css += (color.indexOf('gradient') >= 0 ? 'background-image:' : 'background-color:') + color + ';';
+                }
+                return css + this.layout_coupon_radius_css(config, 'style_coupon_shell_', 'coupon_shell_radius');
+            },
+
+            layout_coupon_claim_style(config) {
+                return this.layout_coupon_layer_style(config, 'style_coupon_claim_', '') || 'background-color:#E23D3C;';
+            },
+
+            layout_coupon_css_color(value) {
+                value = String(value || '').trim();
+                if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)) {
+                    return value;
+                }
+                if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/.test(value)) {
+                    return value;
+                }
+                return '';
+            },
+
+            layout_coupon_css_size(value) {
+                var n = parseInt(value, 10);
+                if (isNaN(n) || n < 1) {
+                    return 0;
+                }
+                return n > 100 ? 100 : n;
+            },
+
+            layout_coupon_part_style(config, prefix, fallback) {
+                config = config || {};
+                var css = '';
+                var size = this.layout_coupon_css_size(config[prefix + '_font_size']);
+                if (size) {
+                    css += 'font-size:' + size + 'px;';
+                }
+                var color = this.layout_coupon_css_color(config[prefix + '_color']);
+                if (color) {
+                    css += 'color:' + color + ';';
+                } else if (fallback) {
+                    css += 'color:' + fallback + ';';
+                }
+                if (parseInt(config[prefix + '_bold'] || 0, 10) === 1) {
+                    css += 'font-weight:700;';
+                }
+                return css;
+            },
+
+            layout_coupon_btn_style(config, fallbackColor, fallbackBg, off, withBox) {
+                var css = this.layout_coupon_part_style(config, 'coupon_btn', fallbackColor);
+                var theme = this.layout_coupon_theme(config);
+                if (theme !== 5 && theme !== 7 && this.layout_coupon_css_size((config || {}).coupon_btn_font_size)) {
+                    css += 'line-height:1.6;';
+                }
+                if (withBox !== false) {
+                    css += this.layout_coupon_padding_style(config, 'style_coupon_btn_');
+                }
+                var bg = this.layout_coupon_layer_style(config, 'style_coupon_btn_', 'coupon_btn_bg');
+                if (bg) {
+                    css += bg;
+                } else if (fallbackBg) {
+                    css += 'background:' + fallbackBg + ';';
+                }
+                if (withBox === false) {
+                    return css;
+                }
+                css += this.layout_coupon_radius_css(config, 'style_coupon_btn_', 'coupon_btn_radius');
+                css += this.layout_coupon_border_css(config, 'style_coupon_btn_');
+                return css;
+            },
+
+            layout_coupon_face_style(config, key) {
+                config = config || {};
+                var faceColor = this.layout_coupon_background_value(config, 'style_coupon_face_', '');
+                if (Object.prototype.hasOwnProperty.call(config, 'style_coupon_face_background_images')) {
+                    var custom = String(config.style_coupon_face_background_images || '').trim();
+                    if (!custom || custom === 'none') {
+                        return this.layout_coupon_background_css(faceColor);
+                    }
+                    return this.layout_coupon_stack_style(faceColor, this.layout_coupon_bg_image_css(custom, config.style_coupon_face_background_images_style));
+                }
+                var img = config.coupon_theme_img || {};
+                var url = img[key] || '';
+                return this.layout_coupon_stack_style(faceColor, url ? this.layout_coupon_bg_image_css(url, '4') : '');
+            },
+
+            layout_coupon_bg_image_css(url, mode) {
+                var pos = 'background-repeat:no-repeat;background-position:top;background-size:100% auto;';
+                switch (String(mode == null || mode === '' ? '4' : mode)) {
+                    case '1':
+                        pos = 'background-repeat:no-repeat;background-position:bottom;background-size:100% auto;';
+                        break;
+                    case '2':
+                        pos = 'background-repeat:no-repeat;background-position:center;background-size:100% auto;';
+                        break;
+                    case '3':
+                        pos = 'background-repeat:repeat;background-position:0 0;background-size:auto;';
+                        break;
+                    case '4':
+                        pos = 'background-repeat:no-repeat;background-size:cover;background-position:center;';
+                        break;
+                }
+                return pos + 'background-image:url(' + url + ');';
             },
 
             layout_title_align(config) {
@@ -2680,6 +3239,13 @@
                 return this.layout_fc_str(config, 'ent').replace(/\s+/g, ' ').trim();
             },
 
+            layout_module_is_on(item) {
+                if (!item || item.status === undefined || item.status === null || item.status === '') {
+                    return true;
+                }
+                return parseInt(item.status, 10) === 1;
+            },
+
             // 布局外层 class（边距/边线/圆角）
             layout_outer_ent_class(config) {
                 return this.layout_fc_str(config, 'outer_ent').replace(/\s+/g, ' ').trim();
@@ -2830,7 +3396,44 @@
 
             // 模块外层：内容样式 + 色层
             layout_module_box_style(config) {
-                return this.layout_content_style(config) + this.layout_bg_color_style(config);
+                var style = this.layout_content_style(config) + this.layout_bg_color_style(config);
+                var theme = parseInt((config || {}).coupon_theme, 10);
+                if (!theme) {
+                    return style;
+                }
+                var top_raw = (config || {}).style_padding_top;
+                var bottom_raw = (config || {}).style_padding_bottom;
+                var top_blank = top_raw === undefined || top_raw === null || String(top_raw) === '';
+                var bottom_blank = bottom_raw === undefined || bottom_raw === null || String(bottom_raw) === '';
+                if (theme === 4 && (top_blank || bottom_blank)) {
+                    style = style.replace(/padding\s*:\s*(0|8)px\s+(10|12)px\s+(0|8)px\s+\2px\s*;?/i, function(_, top, side, bottom) {
+                        return 'padding:' + (top_blank ? '8' : top) + 'px ' + side + 'px ' + (bottom_blank ? '8' : bottom) + 'px ' + side + 'px;';
+                    });
+                } else if (theme === 2) {
+                    style = style.replace(/padding\s*:\s*8px\s+(10|12)px\s+8px\s+\1px\s*;?/i, 'padding:0px $1px 0px $1px;');
+                } else if (theme !== 4) {
+                    style = style.replace(/padding\s*:\s*8px\s+(?:0|10|12)px\s+8px\s+(?:0|10|12)px\s*;?/i, '');
+                }
+                if (!/padding(?:-top|-right|-bottom|-left)?\s*:/i.test(style) && (theme === 2 || theme === 4)) {
+                    var pad = this.layout_coupon_padding_style(config, 'style_');
+                    if (theme === 4 && pad && (top_blank || bottom_blank)) {
+                        pad = pad.replace(/^padding\s*:\s*(\d+)px\s+(\d+)px\s+(\d+)px\s+(\d+)px;/i, function(_, top, right, bottom, left) {
+                            if (top_blank && top === '0') {
+                                top = '8';
+                            }
+                            if (bottom_blank && bottom === '0') {
+                                bottom = '8';
+                            }
+                            return 'padding:' + top + 'px ' + right + 'px ' + bottom + 'px ' + left + 'px;';
+                        });
+                    }
+                    style = (pad || (theme === 4 ? 'padding:8px 10px 8px 10px;' : 'padding:0px 10px 0px 10px;')) + style;
+                }
+                style = style.replace(/margin\s*:\s*0px\s+10px\s+0px\s+10px\s*;?/i, 'margin:8px 10px 8px 10px;');
+                if (!/margin(?:-top|-right|-bottom|-left)?\s*:/i.test(style)) {
+                    style = 'margin:8px 10px 8px 10px;' + style;
+                }
+                return style;
             },
 
             // 模块图层
@@ -3412,4 +4015,69 @@
     .layout-banner-fraction .cur{color:#fff}
     .layout-rolling-item{overflow:hidden;transition:transform .35s ease}
     .layout-rolling-item.is-roll-on{transform:scale(1.06);z-index:2}
+    .layout-coupon{display:flex;flex-direction:row;overflow:auto}
+    .layout-coupon.is-theme-3{overflow:visible}
+    .layout-coupon.is-theme-4{overflow:hidden}
+    .layout-coupon.is-theme-3{flex-direction:column}
+    .layout-coupon.is-theme-4{align-items:center}
+    .layout-coupon-empty{width:100%;padding:24rpx 0;color:#999;font-size:24rpx;text-align:center}
+    .layout-coupon-item{position:relative;flex:0 0 auto;box-sizing:border-box;overflow:hidden;color:#fff}
+    .layout-coupon-item.is-off{opacity:.55}
+    .layout-coupon-unit{font-size:24rpx;font-weight:500}
+    .layout-coupon-name,.layout-coupon-desc,.layout-coupon-limit{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .layout-coupon.is-theme-1 .layout-coupon-item{width:184rpx;padding:12rpx 12rpx 16rpx;border-radius:24rpx;text-align:center}
+    .layout-coupon.is-theme-1 .layout-coupon-face{display:block;padding:16rpx 8rpx 12rpx}
+    .layout-coupon.is-theme-1 .layout-coupon-name{font-size:22rpx}
+    .layout-coupon.is-theme-1 .layout-coupon-price{display:block;box-sizing:border-box;max-width:100%;margin-right:auto;margin-left:auto;text-align:center;font-size:44rpx;line-height:1.1}
+    .layout-coupon.is-theme-1 .layout-coupon-btn{display:inline-block;margin-top:12rpx;padding:12rpx 32rpx;border-radius:40rpx;background:#fff;color:#d2364c;font-size:22rpx;line-height:1.6}
+    .layout-coupon.is-theme-2{padding:20rpx;border-radius:32rpx;background-size:cover;background-position:center;background-repeat:no-repeat}
+    .layout-coupon.is-theme-2 .layout-coupon-item{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:192rpx;min-height:248rpx;padding:16rpx;border-radius:16rpx;background:#fff;color:#666;text-align:center}
+    .layout-coupon.is-theme-2 .layout-coupon-price,.layout-coupon.is-theme-2 .layout-coupon-name,.layout-coupon.is-theme-2 .layout-coupon-desc{width:100%;text-align:center}
+    .layout-coupon.is-theme-2 .layout-coupon-price{color:#e23d3c;font-size:44rpx;line-height:1.1}
+    .layout-coupon.is-theme-2 .layout-coupon-name{color:#333;font-size:24rpx}
+    .layout-coupon.is-theme-2 .layout-coupon-desc{color:#999;font-size:22rpx}
+    .layout-coupon.is-theme-2 .layout-coupon-btn{align-self:center;padding:12rpx 32rpx;border-radius:40rpx;background:#e23d3c;color:#fff;font-size:22rpx;line-height:1.6;text-align:center}
+    .layout-coupon.is-theme-3 .layout-coupon-item{display:flex;flex-direction:row;align-items:stretch;width:100%;max-width:100%;min-height:176rpx;padding:16rpx;overflow:hidden;border-radius:32rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-main{display:flex;flex:1;flex-direction:row;align-items:center;min-width:0;padding:16rpx 20rpx;border-radius:20rpx;background:#fff7f2}
+    .layout-coupon.is-theme-3 .layout-coupon-side{display:flex;align-items:center;justify-content:center;width:192rpx;border-right-width:1px;border-right-style:dashed}
+    .layout-coupon.is-theme-3 .layout-coupon-price{font-size:56rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-copy{flex:1;min-width:0;padding-left:20rpx;text-align:center}
+    .layout-coupon.is-theme-3 .layout-coupon-name{font-size:32rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-desc,.layout-coupon.is-theme-3 .layout-coupon-limit{color:#999;font-size:24rpx}
+    .layout-coupon.is-theme-3.is-scroll{flex-direction:column;overflow:hidden}
+    .layout-coupon-hscroll{width:100%;white-space:nowrap}
+    .layout-coupon-hscroll.is-column{white-space:normal}
+    .layout-coupon-hscroll-row{display:inline-flex;flex-direction:row;flex-wrap:nowrap;vertical-align:top}
+    .layout-coupon-hscroll-row.is-column{display:flex;flex-direction:column;width:100%}
+    .layout-coupon.is-theme-3.is-scroll .layout-coupon-item{width:560rpx;max-width:none;flex:0 0 auto}
+    .layout-coupon.is-theme-3 .layout-coupon-btn{position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;min-width:144rpx;padding:12rpx 24rpx;font-size:32rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-btn-arc{position:absolute;z-index:0;top:50%;left:-32rpx;width:320rpx;height:320rpx;margin-top:-160rpx;border-radius:50%}
+    .layout-coupon.is-theme-3 .layout-coupon-btn-text{position:relative;z-index:1}
+    .layout-coupon.is-theme-4 .layout-coupon-track{flex:1;align-self:center;width:0;min-width:0;white-space:nowrap}
+    .layout-coupon.is-theme-4 .layout-coupon-hscroll-row{display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;vertical-align:middle}
+    .layout-coupon.is-theme-4 .layout-coupon-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:156rpx;height:172rpx;padding:12rpx;border-radius:20rpx;background:#fff;color:#666;text-align:center}
+    .layout-coupon.is-theme-4 .layout-coupon-type{margin-bottom:4rpx;font-size:22rpx}
+    .layout-coupon.is-theme-4 .layout-coupon-price{margin-right:auto;margin-left:auto;font-size:40rpx;line-height:1.1;text-align:center}
+    .layout-coupon.is-theme-4 .layout-coupon-name{font-size:22rpx}
+    .layout-coupon-claim{position:relative;z-index:1;display:flex;flex:0 0 264rpx;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;overflow:visible;padding:16rpx;border-radius:0;color:#fff;text-align:center}
+    .layout-coupon-claim-arc{position:absolute;z-index:0;left:-36rpx;top:50%;width:360rpx;height:360rpx;margin-top:-180rpx;border-radius:50%}
+    .layout-coupon-claim-title,.layout-coupon-claim-desc,.layout-coupon-claim-btn{position:relative;z-index:1}
+    .layout-coupon-claim-title{font-size:32rpx}
+    .layout-coupon-claim-desc{margin-top:8rpx;font-size:24rpx}
+    .layout-coupon-claim-btn{margin-top:16rpx;padding:12rpx 32rpx;border-radius:40rpx;background:#fff;color:#e23d3c;font-size:24rpx;line-height:1.6}
+    .layout-coupon.is-theme-5 .layout-coupon-item{width:264rpx;min-height:136rpx}
+    .layout-coupon.is-theme-5 .layout-coupon-face{position:absolute;z-index:1;left:0;top:0;right:104rpx;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#ffecec;-webkit-mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx);mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx)}
+    .layout-coupon.is-theme-5 .layout-coupon-price{font-size:40rpx}
+    .layout-coupon.is-theme-5 .layout-coupon-name{font-size:24rpx}
+    .layout-coupon.is-theme-5 .layout-coupon-btn{position:absolute;z-index:2;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:104rpx;padding:16rpx 16rpx 16rpx 24rpx;border-radius:0 16rpx 16rpx 0;font-size:24rpx;line-height:1;letter-spacing:4rpx;white-space:nowrap;writing-mode:vertical-rl;text-orientation:mixed}
+    .layout-coupon.is-theme-6 .layout-coupon-item{width:264rpx;padding:12rpx;border-radius:24rpx;text-align:center}
+    .layout-coupon.is-theme-6 .layout-coupon-face{position:relative;display:block;padding:16rpx 16rpx 12rpx;overflow:hidden;border-radius:16rpx;background:#fff;-webkit-mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);-webkit-mask-position:left center, right center;-webkit-mask-size:51% 100%, 51% 100%;-webkit-mask-repeat:no-repeat;mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);mask-position:left center, right center;mask-size:51% 100%, 51% 100%;mask-repeat:no-repeat}
+    .layout-coupon.is-theme-6 .layout-coupon-price{margin-right:auto;margin-left:auto;font-size:44rpx}
+    .layout-coupon.is-theme-6 .layout-coupon-name{font-size:24rpx}
+    .layout-coupon.is-theme-6 .layout-coupon-btn{display:block;padding:12rpx 32rpx;font-size:26rpx}
+    .layout-coupon.is-theme-7 .layout-coupon-item{display:flex;flex-direction:row;align-items:stretch;width:336rpx;min-height:128rpx;overflow:hidden;border-radius:20rpx;background:linear-gradient(90deg,#F8E7C0 0%,#E0B56A 100%);-webkit-mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);-webkit-mask-position:left center, right center;-webkit-mask-size:51% 100%, 51% 100%;-webkit-mask-repeat:no-repeat;mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);mask-position:left center, right center;mask-size:51% 100%, 51% 100%;mask-repeat:no-repeat}
+    .layout-coupon.is-theme-7 .layout-coupon-copy{display:flex;flex:1;flex-direction:column;justify-content:center;min-width:0;padding:16rpx 20rpx}
+    .layout-coupon.is-theme-7 .layout-coupon-price{text-align:center;font-size:44rpx}
+    .layout-coupon.is-theme-7 .layout-coupon-name{text-align:center;font-size:24rpx;opacity:.9}
+    .layout-coupon.is-theme-7 .layout-coupon-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:96rpx;padding:12rpx 20rpx;font-size:24rpx;line-height:1;letter-spacing:4rpx;text-align:center;white-space:nowrap;writing-mode:vertical-rl;text-orientation:mixed}
 </style>
