@@ -20,8 +20,8 @@
             <text>/{{ page_count }}</text>
         </view>
         <view v-else-if="nav_on && page_count > 1 && nav_kind === 'progress'" class="module-list-rolling-progress" :class="nav_side ? 'is-vertical' : ''" :style="nav_progress_track_style">
-            <view v-for="(d, i) in page_count" :key="'ps' + i" class="module-list-rolling-progress-seg" :class="i < current ? 'is-done' : (i === current ? 'is-on' : '')" @tap.stop="go_index(i)">
-                <view :key="'pf' + current + '-' + i" class="module-list-rolling-progress-fill" :class="(i === current && autoplay ? 'is-run' : '') + (i === current && pause ? ' is-hold' : '')"></view>
+            <view v-for="(d, i) in page_count" :key="i" class="module-list-rolling-progress-seg" :class="i < current ? 'is-done' : (i === current ? 'is-on' : '')" @tap.stop="go_index(i)">
+                <view class="module-list-rolling-progress-fill" :class="(i === current && autoplay ? 'is-run' : '') + (i === current && pause ? ' is-hold' : '')"></view>
             </view>
         </view>
         <view v-else-if="nav_on && page_count > 1" class="module-list-rolling-dots" :class="'is-' + nav_kind + (nav_side && nav_kind === 'line' ? ' is-vertical' : '')" :style="nav_box_style">
@@ -157,13 +157,6 @@
             nav_side() {
                 return ['tl', 'ml', 'bl', 'tr', 'mr', 'br'].indexOf(this.nav_pos) >= 0;
             },
-            nav_field_color(key, fallback) {
-                var raw = String((this.roll && this.roll[key]) || '').trim();
-                if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw) || /^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%/]+\)$/.test(raw)) {
-                    return raw;
-                }
-                return fallback;
-            },
             nav_fraction_style() {
                 var size = this.nav_px('nav_font_size', 10) || '12px';
                 var pad = this.nav_px('nav_pad', 0) || '6px';
@@ -262,6 +255,13 @@
                     }
                     self.go_index(next, restart);
                 }, parseInt(this.interval, 10) || 3000);
+            },
+            nav_field_color(key, fallback) {
+                var raw = String((this.roll && this.roll[key]) || '').trim();
+                if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw) || /^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%/]+\)$/.test(raw)) {
+                    return raw;
+                }
+                return fallback;
             },
             nav_px(key, min) {
                 var n = parseInt(this.roll && this.roll[key], 10);
