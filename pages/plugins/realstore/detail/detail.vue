@@ -420,7 +420,7 @@
                                 <text class="cp" @tap="text_copy_event" :data-value="info.service_data.service_qq">{{ info.service_data.service_qq }}</text>
                             </view>
                             <view v-if="(info.service_data.service_tel || null) != null" class="item padding-main br-t-f9 single-text">
-                                <text>{{$t('common.order_phone')}}</text>
+                                <text>{{$t('common.order_phone')}}：</text>
                                 <text class="cp" @tap="tel_event" :data-value="info.service_data.service_tel">{{ info.service_data.service_tel }}</text>
                             </view>
                             <view v-if="(info.service_data.service_weixin_qrcode || null) != null || (info.service_data.service_line_qrcode || null) != null" class="oh qrcode tc br-t-f9 padding-top-main">
