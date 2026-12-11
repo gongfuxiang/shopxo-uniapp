@@ -471,7 +471,7 @@
                 if (!el || !el.querySelectorAll || typeof window === 'undefined' || !window.getComputedStyle) {
                     return;
                 }
-                var nodes = el.querySelectorAll('.item-bottom');
+                var nodes = el.querySelectorAll('.item-info');
                 var max = 0;
                 var i;
                 for (i = 0; i < nodes.length; i++) {
