@@ -91,12 +91,6 @@
         onPullDownRefresh() {
             this.reload();
         },
-        // #ifdef MP-WEIXIN || MP-BAIDU || MP-QQ || MP-TOUTIAO || MP-KUAISHOU
-        // 分享
-        onShareAppMessage() {
-            return app.globalData.share_content_handle(this.share_info || {});
-        },
-        // #endif
         methods: {
             // 初始化
             init() {

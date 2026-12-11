@@ -136,11 +136,6 @@
         onPageScroll(e) {
             this.page_scroll_top = (e && e.scrollTop) || 0;
         },
-        // #ifdef MP-WEIXIN || MP-BAIDU || MP-QQ || MP-TOUTIAO || MP-KUAISHOU
-        onShareAppMessage() {
-            return app.globalData.share_content_handle(this.share_info || {});
-        },
-        // #endif
         methods: {
             init() {
                 if (this.topic_id <= 0) {

@@ -126,10 +126,6 @@
         onPullDownRefresh() {
             this.reload();
         },
-        // 自定义分享
-        onShareAppMessage() {
-            return app.globalData.share_content_handle(this.share_info || {});
-        },
         methods: {
             // 初始化
             init() {
