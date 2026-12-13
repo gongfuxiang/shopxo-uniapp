@@ -1,9 +1,9 @@
 <template>
     <view :class="theme_view">
         <block v-if="(data || null) != null">
-            <!-- 搜索（白底页用浅灰底+2rpx边框，避免小程序行内1px边框几乎看不见） -->
+            <!-- 搜索：左右/上保留间距，底贴紧下方装修模块，避免与文章等模块之间多出一条白缝 -->
             <block v-if="parseInt(data.is_header || 0) == 1">
-                <view class="padding-main bg-white">
+                <view class="bg-white design-header-search">
                     <component-search
                         :propIsEnterSearchStart="true"
                         :propIsBtn="true"
@@ -197,5 +197,13 @@
         }
     };
 </script>
-<style>
+<style scoped>
+.design-header-search {
+    padding: 24rpx 24rpx 0;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    /* 下压 1px 盖住与下方装修区交界的半像素缝 */
+    margin-bottom: -1px;
+}
 </style>

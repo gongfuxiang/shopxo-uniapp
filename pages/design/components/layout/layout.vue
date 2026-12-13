@@ -56,7 +56,7 @@
                                                     </block>
                                                     <block v-else-if="vss.config.view_list_show_style == 'list'">
                                                         <!-- 列表 -->
-                                                        <view :class="'module-list-content ' + vss.config.frontend_config.list_ent">
+                                                        <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                             <view v-for="(item, index2dtl) in vss.config.data_list" :key="index2dtl" class="item">
                                                                 <view class="module-item" :style="layout_item_card_style(vss.config)">
                                                                     <view
@@ -129,7 +129,7 @@
                                                             <view
                                                                 v-for="(item, index2twg) in vss.config.data_list"
                                                                 :key="index2twg"
-                                                                class="module-item layout-rolling-item"
+                                                                :class="layout_module_item_class(vss.config, 'layout-rolling-item')"
                                                                 :style="layout_rolling_item_style(vss.config)"
                                                                 @tap="layout_url_event"
                                                                 :data-value="item.url || ''">
@@ -153,9 +153,9 @@
                                                     </block>
                                                     <block v-if="vss.config.view_list_show_style == 'leftright'">
                                                         <!-- 左图右文 -->
-                                                        <view :class="'module-list-content ' + vss.config.frontend_config.list_ent">
+                                                        <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                             <view v-for="(item, index2twzy) in vss.config.data_list" :key="index2twzy" class="item">
-                                                                <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
+                                                                <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
                                                                     <view v-if="(item.images || null) != null" class="fl">
                                                                         <view
                                                                         :class="vss.config.frontend_config.media_fixed.media_container_ent"
@@ -179,9 +179,9 @@
                                                     </block>
                                                     <block v-if="vss.config.view_list_show_style == 'updown'">
                                                         <!-- 默认上图下文 -->
-                                                        <view :class="'module-list-content ' + vss.config.frontend_config.list_ent">
+                                                        <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                             <view v-for="(item, index2twsx) in vss.config.data_list" :key="index2twsx" class="item">
-                                                                <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
+                                                                <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
                                                                     <view v-if="(item.images || null) != null"
                                                                     :class="vss.config.frontend_config.media_fixed.media_container_ent"
                                                                     :style="vss.config.frontend_config.media_fixed.media_container_style">
@@ -572,7 +572,7 @@
                                                                             :roll="layout_rolling_value(layout_data_magic_list_config(item, 'article'))"
                                                                             :nav-dot-ent="layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'nav_dot_ent', '')"
                                                                             :count="(item.article_list || item.article_items || []).length">
-                                                                            <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="module-item layout-rolling-item" :style="layout_dmc_roll_item_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                            <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" :class="layout_module_item_class(layout_data_magic_list_config(item, 'article'), 'layout-rolling-item')" :style="layout_dmc_roll_item_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
                                                                                 <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="dmc-roll-photo" :style="layout_dmc_roll_image_style()">
                                                                                     <image :src="a.cover || a.images" mode="aspectFill" class="dmc-photo-img" :style="layout_dmc_roll_image_style()"></image>
                                                                                 </view>
@@ -592,9 +592,9 @@
                                                                         </layout-rolling>
                                                                     </block>
                                                                     <scroll-view v-else scroll-y :show-scrollbar="false" class="data-magic-list-scroll" style="flex:1 1 auto;width:100%;height:0;min-height:0;">
-                                                                    <view v-if="layout_data_magic_list_config(item, 'article').view_list_show_style == 'leftright'" :class="'module-article-content module-list-content is-leftright ' + ((layout_data_magic_list_config(item, 'article').frontend_config || {}).list_ent || 'module-list-sm-1')">
+                                                                    <view v-if="layout_data_magic_list_config(item, 'article').view_list_show_style == 'leftright'" :class="'module-article-content module-list-content is-leftright ' + layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'list_ent', 'module-list-sm-1')" :style="layout_list_content_style(layout_data_magic_list_config(item, 'article'))">
                                                                         <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="item">
-                                                                            <view class="module-item" :style="layout_item_card_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                            <view :class="layout_module_item_class(layout_data_magic_list_config(item, 'article'))" :style="layout_item_card_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
                                                                                 <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="fl" :style="layout_data_magic_media_style(item, vss.config) || 'width:72px;height:72px;'">
                                                                                     <image :src="a.cover || a.images" mode="aspectFill" class="image" :style="layout_data_magic_media_style(item, vss.config) || 'width:72px;height:72px;'"></image>
                                                                                 </view>
@@ -613,9 +613,9 @@
                                                                             </view>
                                                                         </view>
                                                                     </view>
-                                                                    <view v-else :class="'module-article-content module-list-content ' + ((layout_data_magic_list_config(item, 'article').frontend_config || {}).list_ent || 'module-list-sm-1 module-list-md-2 module-list-lg-2')">
+                                                                    <view v-else :class="'module-article-content module-list-content ' + layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'list_ent', 'module-list-sm-1 module-list-md-2 module-list-lg-2')" :style="layout_list_content_style(layout_data_magic_list_config(item, 'article'))">
                                                                         <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="item">
-                                                                            <view class="module-item" :style="layout_item_card_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                            <view :class="layout_module_item_class(layout_data_magic_list_config(item, 'article'))" :style="layout_item_card_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
                                                                                 <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="dmc-list-photo" :data-cell="mci" :style="layout_dmc_list_box_style(mci)">
                                                                                     <image :src="a.cover || a.images" mode="aspectFill" class="dmc-photo-img" :style="layout_dmc_list_img_style(mci)"></image>
                                                                                 </view>
@@ -693,7 +693,7 @@
                                                             :roll="layout_rolling_value(vss.config)"
                                                                     :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
                                                                         :count="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length">
-                                                                        <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="module-item layout-rolling-item" :style="layout_rolling_item_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                        <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" :class="layout_module_item_class(vss.config, 'layout-rolling-item')" :style="layout_rolling_item_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                             <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
                                                                                 <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
                                                                         </view>
@@ -718,9 +718,9 @@
                                                             </view>
                                                         </block>
                                                         <block v-else-if="vss.config.view_list_show_style == 'leftright'">
-                                                                <view :class="'module-goods-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')">
+                                                                <view :class="'module-goods-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                                     <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="item">
-                                                                        <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                        <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                         <view class="fl">
                                                                                 <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
                                                                                     <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
@@ -747,9 +747,9 @@
                                                             </view>
                                                         </block>
                                                         <block v-else>
-                                                                <view :class="'module-goods-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')">
+                                                                <view :class="'module-goods-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                                     <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="item">
-                                                                        <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                        <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                             <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
                                                                                 <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
                                                                             </view>
@@ -803,7 +803,7 @@
                                                                     <view
                                                                         v-for="(item, index2spa) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)"
                                                                         :key="index2spa"
-                                                                        class="module-item layout-rolling-item"
+                                                                        :class="layout_module_item_class(vss.config, 'layout-rolling-item')"
                                                                         :style="layout_rolling_item_style(vss.config)"
                                                                         @tap="layout_url_event"
                                                                         :data-value="item.article_url || item.url || ''">
@@ -830,9 +830,9 @@
                                                     </block>
                                                         <block v-else-if="vss.config.view_list_show_style == 'leftright'">
                                                             <!-- 左图右文 -->
-                                                            <view :class="'module-article-content module-list-content is-leftright ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
+                                                            <view :class="'module-article-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                                 <view v-for="(item, index2stal) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="index2stal" class="item">
-                                                                    <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
                                                                         <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)" class="fl">
                                                                             <view
                                                                             :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
@@ -858,9 +858,9 @@
                                                         </block>
                                                         <block v-else>
                                                             <!-- 默认列表 -->
-                                                            <view :class="'module-article-content module-list-content ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
+                                                            <view :class="'module-article-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                                 <view v-for="(item, index2sam) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="index2sam" class="item">
-                                                                    <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
                                                                         <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)"
                                                                         :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
                                                                         :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
@@ -904,7 +904,7 @@
                                                                     <view
                                                                         v-for="(item, index2spa) in vss.config.data_list"
                                                                         :key="index2spa"
-                                                                        class="module-item layout-rolling-item"
+                                                                        :class="layout_module_item_class(vss.config, 'layout-rolling-item')"
                                                                         :style="layout_rolling_item_style(vss.config)"
                                                                         @tap="layout_url_event"
                                                                         :data-value="item.article_url || item.url || ''">
@@ -931,9 +931,9 @@
                                                         </block>
                                                         <block v-else-if="vss.config.view_list_show_style == 'leftright'">
                                                             <!-- 左图右文 -->
-                                                            <view :class="'module-article-content module-list-content is-leftright ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
+                                                            <view :class="'module-article-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                                 <view v-for="(item, index2stal) in vss.config.data_list" :key="index2stal" class="item">
-                                                                    <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
                                                                         <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)" class="fl">
                                                                             <view
                                                                             :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
@@ -959,9 +959,9 @@
                                                         </block>
                                                         <block v-else>
                                                             <!-- 默认列表 -->
-                                                            <view :class="'module-article-content module-list-content ' + (((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.list_ent || ''))">
+                                                            <view :class="'module-article-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                                 <view v-for="(item, index2sam) in vss.config.data_list" :key="index2sam" class="item">
-                                                                    <view class="module-item" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
                                                                         <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)"
                                                                         :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
                                                                         :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
@@ -2170,16 +2170,98 @@
                 config = config || {};
                 var fc = config.frontend_config;
                 if (fc == null || typeof fc !== 'object') {
+                    if (key === 'list_ent') {
+                        return this.layout_list_ent_normalize(config, def || '');
+                    }
                     return def;
                 }
                 var v = fc[key];
                 if (v === undefined || v === null || v === '') {
+                    if (key === 'list_ent') {
+                        return this.layout_list_ent_normalize(config, def || '');
+                    }
                     return def;
                 }
-                if (['style', 'item_style', 'item_info_style', 'button_style', 'item_right_style'].indexOf(key) >= 0) {
+                if (key === 'list_ent') {
+                    return this.layout_list_ent_normalize(config, v);
+                }
+                if (key === 'item_style') {
+                    return this.layout_style_strip_incomplete_border(this.layout_item_style_normalize(config, v));
+                }
+                if (['style', 'item_info_style', 'button_style', 'item_right_style'].indexOf(key) >= 0) {
                     return this.layout_style_strip_incomplete_border(v);
                 }
                 return v;
+            },
+
+            // 列表项间距：优先 style_gap；兼容旧外边距左/上、list_ent avg-N；未配置为 0
+            layout_list_item_gap(config) {
+                config = config || {};
+                if (config.style_gap !== undefined && config.style_gap !== null && String(config.style_gap) !== '') {
+                    var g = parseInt(config.style_gap, 10);
+                    return isNaN(g) ? 0 : Math.max(0, Math.min(100, g));
+                }
+                var sides = ['top', 'right', 'bottom', 'left'];
+                var has_side = false;
+                for (var i = 0; i < sides.length; i++) {
+                    var raw = config['style_margin_' + sides[i]];
+                    if (raw !== undefined && raw !== null && String(raw) !== '') {
+                        has_side = true;
+                        break;
+                    }
+                }
+                if (has_side) {
+                    var left = parseInt(config.style_margin_left, 10);
+                    var top = parseInt(config.style_margin_top, 10);
+                    var l = isNaN(left) ? 0 : Math.max(0, left);
+                    var t = isNaN(top) ? 0 : Math.max(0, top);
+                    return Math.max(l, t);
+                }
+                if (config.style_margin !== undefined && config.style_margin !== null && String(config.style_margin) !== '') {
+                    var m = parseInt(config.style_margin, 10);
+                    return isNaN(m) ? 0 : Math.max(0, m);
+                }
+                // 后台 FormBack 会把间距写进 frontend_config.list_ent 的 avg-N
+                var fc = config.frontend_config;
+                if (fc != null && typeof fc === 'object') {
+                    var am = String(fc.list_ent || '').match(/module-list-content-avg-(\d+)/);
+                    if (am) {
+                        var ag = parseInt(am[1], 10);
+                        return isNaN(ag) ? 0 : Math.max(0, ag);
+                    }
+                }
+                return 0;
+            },
+
+            // 手机端列表用 grid gap，不再挂 avg-N（float 抵消在 grid 上无效）；无间距仍加 gapless 盖缝
+            layout_list_ent_normalize(config, list_ent) {
+                var ent = String(list_ent || '')
+                    .replace(/module-list-content-avg-\d+\s*/g, '')
+                    .replace(/module-list-gapless\s*/g, '');
+                if (this.layout_list_item_gap(config) <= 0) {
+                    ent = 'module-list-gapless ' + ent;
+                }
+                return ent.replace(/\s+/g, ' ').trim();
+            },
+
+            // 卡片外边距按真实四边保留；项间距已改走容器 gap（style_gap）
+            layout_item_style_normalize(config, style) {
+                return String(style || '').replace(/;;+/g, ';').replace(/^\s*;\s*/, '');
+            },
+
+            // 有间距：只用 grid gap 做项间距（四周留白由内容样式配置，不在此加 padding）；无间距：容器铺卡片同色底盖缝
+            layout_list_content_style(config) {
+                var gap = this.layout_list_item_gap(config);
+                if (gap > 0) {
+                    return 'gap:' + gap + 'px;box-sizing:border-box;';
+                }
+                var style = String(this.layout_frontend_cfg(config, 'item_style', '') || '');
+                var m = style.match(/background-color\s*:\s*([^;]+)/i);
+                var bg = m ? String(m[1]).trim() : '#ffffff';
+                if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') {
+                    bg = '#ffffff';
+                }
+                return 'background-color:' + bg + ';';
             },
 
             // 仅有 border-style、无有效粗细时去掉边线声明（手机端会落到 medium 默认边框）
@@ -2206,9 +2288,42 @@
                 style = style.replace(/border\s*:[^;]+;?/gi, '');
                 return style;
             },
+            // 信息区上浮：仅上下/常规/滚动；左图右文无效
+            layout_item_info_float_enabled(config) {
+                var fc = (config && config.frontend_config) || {};
+                var on = fc.item_info_is_float != null ? fc.item_info_is_float : (config || {}).item_info_is_float;
+                if (parseInt(on || 0, 10) !== 1) {
+                    return false;
+                }
+                return String((config || {}).view_list_show_style || 'routine') !== 'leftright';
+            },
+            layout_item_info_float_px(config) {
+                var fc = (config && config.frontend_config) || {};
+                var n = parseInt(fc.item_info_float != null ? fc.item_info_float : (config || {}).item_info_float, 10);
+                if (isNaN(n) || n < 0) {
+                    n = 20;
+                }
+                if (n > 200) {
+                    n = 200;
+                }
+                return n;
+            },
+            layout_module_item_class(config, extra) {
+                var cls = 'module-item';
+                if (this.layout_item_info_float_enabled(config)) {
+                    cls += ' is-info-float';
+                }
+                if (extra) {
+                    cls += ' ' + extra;
+                }
+                return cls;
+            },
             // 信息区样式：色/边距 + 背景图（小程序 absolute+负z-index 不可靠，图直接叠到同一节点，在背景色之上）
             layout_item_info_style(config, extra) {
                 var style = String(extra || '') + this.layout_frontend_cfg(config, 'item_info_style', '');
+                if (this.layout_item_info_float_enabled(config) && !/margin-top\s*:\s*-/i.test(style)) {
+                    style += 'margin-top:-' + this.layout_item_info_float_px(config) + 'px;position:relative;z-index:2;';
+                }
                 var bg = String(this.layout_frontend_cfg(config, 'item_info_bg_image_style', '') || '');
                 if (!bg) {
                     return this.layout_style_strip_incomplete_border(style);
@@ -3006,12 +3121,17 @@
             },
             // 滚动每项间距，默认 20
             layout_rolling_item_margin(config) {
+                // 与网格共用 style_gap；旧滚动弹窗 item_margin 仅作兼容
+                var gap = this.layout_list_item_gap(config);
+                if (gap > 0 || (config && config.style_gap !== undefined && config.style_gap !== null && String(config.style_gap) !== '')) {
+                    return gap;
+                }
                 var m = this.layout_rolling_value(config).item_margin;
                 if (m === undefined || m === null || m === '') {
-                    return 20;
+                    return 10;
                 }
                 var n = parseInt(m, 10);
-                return isNaN(n) ? 20 : n;
+                return isNaN(n) ? 10 : n;
             },
             // 与 PC 一致：配置宽/间距 + frontend_config.item_style（内边距/外边距/边线/背景图等）
             layout_rolling_item_style(config) {
@@ -3544,7 +3664,7 @@
                 return this.layout_bg_image_style(config);
             },
 
-            // 文章标题行 class（开关开=与标题同行靠右，关=独立一行）
+            // 文章标题行 class（开关开=与标题同行靠右，关=独立一行；info_top=数据在标题上方）
             article_meta_class(config) {
                 config = config || {};
                 var show_time = parseInt(config.article_is_show_time || 0, 10) === 1;
@@ -3553,7 +3673,8 @@
                     return 'module-article-meta';
                 }
                 var show_info = parseInt(config.article_is_show_info || 0, 10) === 1;
-                return 'module-article-meta ' + (show_info ? 'module-article-meta-with-info' : 'module-article-meta-info-alone');
+                var info_top = parseInt(config.article_is_info_top || 0, 10) === 1;
+                return 'module-article-meta ' + (show_info ? 'module-article-meta-with-info' : 'module-article-meta-info-alone') + (info_top ? ' module-article-meta-info-top' : '');
             },
             // 文章标题：默认 1 行，可选 2 行
             article_title_class(config) {
@@ -3659,8 +3780,14 @@
     /**
      * 模块类型样式 - 数据列表
      */
-    .module-list-content{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
-    .module-list-content .item{float:none;box-sizing:border-box;min-width:0;flex-grow:0;flex-shrink:0}
+    /* 列表用 grid 分列；奇数屏宽下 1fr 仍可能落到 .5px，无间距时再用 gapless 重叠 1px 盖缝 */
+    .module-list-content{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+    .module-list-content .item{float:none;box-sizing:border-box;min-width:0;width:auto;max-width:none;margin:0;padding:0}
+    /* width:auto：外边距挤占可用宽，避免 width:100% + margin 往右撑出 */
+    .module-list-content .item > .module-item{width:auto;max-width:100%;box-sizing:border-box;display:block}
+    /* 无间距：容器铺默认卡片白底 + 卡片外扩 1px，双保险盖住半像素缝 */
+    .module-list-gapless{overflow:hidden;background-color:#fff}
+    .module-list-gapless .item > .module-item{width:calc(100% + 1px);margin-bottom:-1px;position:relative;z-index:1}
     .module-list-content-avg-1{width:calc(100% + 1px);margin-left:-1px;margin-top:-1px;}
     .module-list-content-avg-2{width:calc(100% + 2px);margin-left:-2px;margin-top:-2px;}
     .module-list-content-avg-3{width:calc(100% + 3px);margin-left:-3px;margin-top:-3px;}
@@ -3691,18 +3818,18 @@
     .module-list-content-avg-28{width:calc(100% + 28px);margin-left:-28px;margin-top:-28px;}
     .module-list-content-avg-29{width:calc(100% + 29px);margin-left:-29px;margin-top:-29px;}
     .module-list-content-avg-30{width:calc(100% + 30px);margin-left:-30px;margin-top:-30px;}
-    .module-list-sm-1 .item{width:100%;max-width:100%;flex-basis:100%;}
-    .module-list-sm-2 .item{width:50%;max-width:50%;flex-basis:50%;}
-    .module-list-sm-3 .item{width:33.33%;max-width:33.33%;flex-basis:33.33%;}
-    .module-list-sm-4 .item{width:25%;max-width:25%;flex-basis:25%;}
-    .module-list-sm-5 .item{width:20%;max-width:20%;flex-basis:20%;}
-    .module-list-sm-6 .item{width:16.66%;max-width:16.66%;flex-basis:16.66%;}
-    .module-list-sm-7 .item{width:14.28%;max-width:14.28%;flex-basis:14.28%;}
-    .module-list-sm-8 .item{width:12.5%;max-width:12.5%;flex-basis:12.5%;}
-    .module-list-sm-9 .item{width:11.11%;max-width:11.11%;flex-basis:11.11%;}
-    .module-list-sm-10 .item{width:10%;max-width:10%;flex-basis:10%;}
-    .module-list-sm-11 .item{width:9.09%;max-width:9.09%;flex-basis:9.09%;}
-    .module-list-sm-12 .item{width:8.33%;max-width:8.33%;flex-basis:8.33%;}
+    .module-list-sm-1{grid-template-columns:minmax(0,1fr);}
+    .module-list-sm-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .module-list-sm-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .module-list-sm-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+    .module-list-sm-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+    .module-list-sm-6{grid-template-columns:repeat(6,minmax(0,1fr));}
+    .module-list-sm-7{grid-template-columns:repeat(7,minmax(0,1fr));}
+    .module-list-sm-8{grid-template-columns:repeat(8,minmax(0,1fr));}
+    .module-list-sm-9{grid-template-columns:repeat(9,minmax(0,1fr));}
+    .module-list-sm-10{grid-template-columns:repeat(10,minmax(0,1fr));}
+    .module-list-sm-11{grid-template-columns:repeat(11,minmax(0,1fr));}
+    .module-list-sm-12{grid-template-columns:repeat(12,minmax(0,1fr));}
     
     /**
      * 商品列表
@@ -3725,6 +3852,8 @@
     .module-goods-tabs-segment .module-goods-tabs-item{flex:1;text-align:center;border-radius:0}
     .module-goods-tabs-segment .module-goods-tabs-item.active{background:var(--goods-tabs-bg-active, #fff);color:var(--goods-tabs-active, #e22c08);border-radius:var(--goods-tabs-radius, 4px);box-shadow:inset 0 -2px 0 var(--goods-tabs-decor-active, transparent)}
     .module-goods-content .module-item{position:relative;z-index:0;background-color:#fff}
+    .module-item.is-info-float{overflow:visible}
+    .module-item.is-info-float .item-info{position:relative;z-index:2}
     .module-goods-content .module-item .item-info{position:relative;z-index:0}
     .module-goods-content .module-item .module-title{margin-bottom:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px;height:40px;line-height:20px;font-size:12px;white-space:initial}
     .module-goods-content .module-item .module-title.module-title-line-1{-webkit-line-clamp:1;min-height:20px;height:20px}
@@ -3751,16 +3880,20 @@
     .module-item .item-info .images-text-btn .layout-bg-image-layer{z-index:0}
     .module-item .item-info .images-text-btn text{position:relative;z-index:1}
     .module-article-content .module-article-meta{min-width:0}
-    .module-article-content .module-article-meta-with-info{display:flex;align-items:center}
+    .module-article-content .module-article-meta-with-info{display:flex;align-items:center;min-width:0}
     .module-article-content .module-article-title{margin:0;line-height:20px;font-size:14px;color:var(--text-color, #333)}
     .module-article-content .module-article-title.module-article-title-line-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:initial;line-height:20px;height:40px}
     .module-article-content .module-article-title.module-article-title-custom-size{line-height:1.4;height:auto}
     .module-article-content .module-article-title.module-article-title-custom-size.module-article-title-line-2{height:2.8em;line-height:1.4}
     .module-article-content .module-article-meta-with-info .module-article-title{flex:1 1 auto;min-width:0;margin-right:8px}
-    .module-article-content .module-article-meta-row{display:flex;align-items:center;white-space:nowrap;line-height:normal;font-size:12px;color:var(--text-weak-color, #999)}
-    .module-article-content .module-article-meta-with-info .module-article-meta-row{flex:0 0 auto;justify-content:flex-end;margin-left:auto}
-    .module-article-content .module-article-meta-info-alone .module-article-meta-row{justify-content:space-between;margin-top:2px}
-    .module-article-content .module-article-time{margin:0;min-width:0;line-height:1.4}
+    .module-article-content .module-article-meta-row{display:flex;align-items:center;white-space:nowrap;line-height:normal;font-size:12px;color:var(--text-weak-color, #999);min-width:0}
+    .module-article-content .module-article-meta-with-info .module-article-meta-row{flex:0 1 auto;max-width:45%;justify-content:flex-end;margin-left:auto;overflow:hidden}
+    .module-article-content .module-article-meta-info-alone .module-article-meta-row{justify-content:space-between;margin-top:2px;max-width:none}
+    .module-article-content .module-article-meta-info-top{display:flex;flex-direction:column-reverse;align-items:stretch}
+    .module-article-content .module-article-meta-info-top.module-article-meta-with-info .module-article-title{margin-right:0}
+    .module-article-content .module-article-meta-info-top.module-article-meta-with-info .module-article-meta-row{margin-left:0;justify-content:space-between;width:100%;max-width:none;overflow:visible}
+    .module-article-content .module-article-meta-info-top.module-article-meta-info-alone .module-article-meta-row{margin-top:0;margin-bottom:2px}
+    .module-article-content .module-article-time{margin:0;min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis}
     .module-article-content .module-article-access{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:8px;line-height:1.4}
     .module-article-content .module-article-meta-info-alone .module-article-access{margin-left:0}
     .module-article-content .module-article-access-num{margin-left:2px}

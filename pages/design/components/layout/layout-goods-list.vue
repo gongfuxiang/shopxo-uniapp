@@ -14,7 +14,7 @@
                                                                     <view
                                                                         v-for="(item, index2spg) in rows"
                                                                         :key="index2spg"
-                                                                        class="module-item layout-rolling-item"
+                                                                        :class="layout_module_item_class(config, 'layout-rolling-item')"
                                                                         :style="layout_fit_item_style(config)"
                                                                         @tap="layout_url_event"
                                                                         :data-value="item.goods_url || ''">
@@ -40,9 +40,9 @@
                                                                     </view>
                                                                 </layout-rolling>
                                                             </view>
-                                                            <view v-else-if="config.view_list_show_style == 'leftright'" :class="'module-goods-content module-list-content is-leftright ' + frontend.list_ent" :style="layout_list_wrap_style()">
+                                                            <view v-else-if="config.view_list_show_style == 'leftright'" :class="'module-goods-content module-list-content is-leftright ' + layout_list_ent()" :style="layout_list_wrap_style()">
                                                                 <view v-for="(item, index2stwzy) in rows" :key="index2stwzy" class="item" :style="layout_dmc_col_style(config)">
-                                                                    <view class="module-item" :style="layout_item_card_style(config, fitView ? 'display:flex;align-items:flex-start;width:auto;max-width:100%;overflow:hidden;box-sizing:border-box;' : '')" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                    <view :class="layout_module_item_class(config)" :style="layout_item_card_style(config, fitView ? 'display:flex;align-items:flex-start;width:auto;max-width:100%;overflow:hidden;box-sizing:border-box;' : '')" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                         <view v-if="fitView" :style="layout_leftright_box(config)">
                                                                             <image :src="item.images" mode="aspectFill" style="width:100%;height:100%;display:block;"></image>
                                                                         </view>
@@ -72,9 +72,9 @@
                                                                     </view>
                                                                 </view>
                                                             </view>
-                                                            <view v-else :class="'module-goods-content module-list-content ' + frontend.list_ent" :style="layout_list_wrap_style()">
+                                                            <view v-else :class="'module-goods-content module-list-content ' + layout_list_ent()" :style="layout_list_wrap_style()">
                                                                 <view v-for="(item, index2spm) in rows" :key="index2spm" class="item" :style="layout_dmc_col_style(config)">
-                                                                    <view class="module-item" :style="layout_item_card_style(config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                    <view :class="layout_module_item_class(config)" :style="layout_item_card_style(config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
                                                                         <view class="goods-photo" :style="goods_photo_box_style()">
                                                                             <image :src="item.images" mode="aspectFill" class="goods-photo-img" :style="goods_photo_img_style()"></image>
                                                                         </view>
@@ -124,8 +124,40 @@
                 }
             },
 
+            layout_item_info_float_enabled(config) {
+                var fc = (config && config.frontend_config) || {};
+                var on = fc.item_info_is_float != null ? fc.item_info_is_float : (config || {}).item_info_is_float;
+                if (parseInt(on || 0, 10) !== 1) {
+                    return false;
+                }
+                return String((config || {}).view_list_show_style || 'routine') !== 'leftright';
+            },
+            layout_item_info_float_px(config) {
+                var fc = (config && config.frontend_config) || {};
+                var n = parseInt(fc.item_info_float != null ? fc.item_info_float : (config || {}).item_info_float, 10);
+                if (isNaN(n) || n < 0) {
+                    n = 20;
+                }
+                if (n > 200) {
+                    n = 200;
+                }
+                return n;
+            },
+            layout_module_item_class(config, extra) {
+                var cls = 'module-item';
+                if (this.layout_item_info_float_enabled(config)) {
+                    cls += ' is-info-float';
+                }
+                if (extra) {
+                    cls += ' ' + extra;
+                }
+                return cls;
+            },
             layout_item_info_style(config, extra) {
                 var style = String(extra || '') + this.layout_frontend_cfg(config, 'item_info_style', '');
+                if (this.layout_item_info_float_enabled(config) && !/margin-top\s*:\s*-/i.test(style)) {
+                    style += 'margin-top:-' + this.layout_item_info_float_px(config) + 'px;position:relative;z-index:2;';
+                }
                 var bg = String(this.layout_frontend_cfg(config, 'item_info_bg_image_style', '') || '');
                 if (!bg) {
                     return style;
@@ -142,7 +174,7 @@
             layout_item_info_bg_style(config) {
                 return '';
             },
-            // 商品卡片：item_style + style_background_images
+            // 商品卡片：item_style + style_background_images（手机端去掉列表 gutter margin，间距改走容器 gap）
             layout_item_card_style(config, extra) {
                 var style = String(extra || '') + String(this.layout_frontend_cfg(config, 'item_style', '') || '');
                 var url = String((config || {}).style_background_images || '').trim();
@@ -179,6 +211,10 @@
                 }
                 return pos + 'background-image:url(' + url + ');';
             },
+            // 卡片外边距按真实四边保留；项间距走容器 gap（style_gap）
+            layout_item_style_normalize(style) {
+                return String(style || '').replace(/;;+/g, ';').replace(/^\s*;\s*/, '');
+            },
             layout_frontend_cfg(config, key, def) {
                 config = config || {};
                 var fc = config.frontend_config;
@@ -189,7 +225,62 @@
                 if (v === undefined || v === null || v === '') {
                     return def;
                 }
+                if (key === 'item_style') {
+                    return this.layout_item_style_normalize(v);
+                }
                 return v;
+            },
+            // 列表项间距：优先 style_gap；兼容旧外边距左/上、list_ent avg-N
+            layout_list_item_gap(config) {
+                config = config || {};
+                if (config.style_gap !== undefined && config.style_gap !== null && String(config.style_gap) !== '') {
+                    var g = parseInt(config.style_gap, 10);
+                    return isNaN(g) ? 0 : Math.max(0, Math.min(100, g));
+                }
+                // 数据魔方商品前缀
+                if (config.style_dmc_gitem_gap !== undefined && config.style_dmc_gitem_gap !== null && String(config.style_dmc_gitem_gap) !== '') {
+                    var dg = parseInt(config.style_dmc_gitem_gap, 10);
+                    return isNaN(dg) ? 0 : Math.max(0, Math.min(100, dg));
+                }
+                var sides = ['top', 'right', 'bottom', 'left'];
+                var has_side = false;
+                for (var i = 0; i < sides.length; i++) {
+                    var raw = config['style_margin_' + sides[i]];
+                    if (raw !== undefined && raw !== null && String(raw) !== '') {
+                        has_side = true;
+                        break;
+                    }
+                }
+                if (has_side) {
+                    var left = parseInt(config.style_margin_left, 10);
+                    var top = parseInt(config.style_margin_top, 10);
+                    var l = isNaN(left) ? 0 : Math.max(0, left);
+                    var t = isNaN(top) ? 0 : Math.max(0, top);
+                    return Math.max(l, t);
+                }
+                if (config.style_margin !== undefined && config.style_margin !== null && String(config.style_margin) !== '') {
+                    var m = parseInt(config.style_margin, 10);
+                    return isNaN(m) ? 0 : Math.max(0, m);
+                }
+                var fc = config.frontend_config;
+                if (fc != null && typeof fc === 'object') {
+                    var am = String(fc.list_ent || '').match(/module-list-content-avg-(\d+)/);
+                    if (am) {
+                        var ag = parseInt(am[1], 10);
+                        return isNaN(ag) ? 0 : Math.max(0, ag);
+                    }
+                }
+                return 0;
+            },
+            // 去掉 avg 负 margin（float 抵消在 grid 上无效）；无间距加 gapless
+            layout_list_ent() {
+                var ent = String((this.frontend && this.frontend.list_ent) || '')
+                    .replace(/module-list-content-avg-\d+\s*/g, '')
+                    .replace(/module-list-gapless\s*/g, '');
+                if (this.layout_list_item_gap(this.config) <= 0) {
+                    ent = 'module-list-gapless ' + ent;
+                }
+                return ent.replace(/\s+/g, ' ').trim();
             },
             dmc_col_count(config) {
                 var n = 0;
@@ -208,15 +299,18 @@
                 }
                 return n;
             },
+            // 与 layout.vue 一致：grid + gap，不再用 item margin-left 做间距（避免左侧空一截）
             layout_list_wrap_style() {
-                var ent = String((this.frontend && this.frontend.list_ent) || '');
-                var width = /module-list-content-avg-/.test(ent) ? '' : 'width:100%;';
-                return 'display:flex;flex-direction:row;flex-wrap:wrap;' + width;
+                var n = this.dmc_col_count(this.config);
+                var gap = this.layout_list_item_gap(this.config);
+                var style = 'display:grid;grid-template-columns:repeat(' + n + ',minmax(0,1fr));width:100%;box-sizing:border-box;align-items:start;';
+                if (gap > 0) {
+                    style += 'gap:' + gap + 'px;';
+                }
+                return style;
             },
             layout_dmc_col_style(config) {
-                var n = this.dmc_col_count(config);
-                var w = (100 / n) + '%';
-                return 'width:' + w + ';max-width:' + w + ';flex:0 0 ' + w + ';box-sizing:border-box;float:none;min-width:0;';
+                return 'min-width:0;width:auto;max-width:none;box-sizing:border-box;float:none;margin:0;padding:0;';
             },
             layout_leftright_box(config) {
                 var style = String((this.frontend.media_fixed && this.frontend.media_fixed.media_container_style) || '');
@@ -462,12 +556,19 @@
                 return parseInt(this.layout_rolling_value(config).item_width || 200, 10) || 200;
             },
             layout_rolling_item_margin(config) {
+                var gap = this.layout_list_item_gap(config);
+                if (gap > 0 || (config && (
+                    (config.style_gap !== undefined && config.style_gap !== null && String(config.style_gap) !== '') ||
+                    (config.style_dmc_gitem_gap !== undefined && config.style_dmc_gitem_gap !== null && String(config.style_dmc_gitem_gap) !== '')
+                ))) {
+                    return gap;
+                }
                 var m = this.layout_rolling_value(config).item_margin;
                 if (m === undefined || m === null || m === '') {
-                    return 20;
+                    return 10;
                 }
                 var n = parseInt(m, 10);
-                return isNaN(n) ? 20 : n;
+                return isNaN(n) ? 10 : n;
             },
             layout_rolling_item_style(config) {
                 var w = this.layout_rolling_item_width(config);
