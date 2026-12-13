@@ -692,11 +692,35 @@
                         media_container_style: '',
                         media_ent: ''
                     };
+                } else {
+                    media = Object.assign({}, media);
+                }
+                var right = String(fc.item_right_style || '');
+                if (String((this.config || {}).view_list_show_style || '') === 'leftright') {
+                    media.media_ent = String(media.media_ent || '')
+                        .replace(/module-fixed-doc-ent-width\s*/g, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    var st = String(media.media_container_style || '');
+                    if (!/(?:^|;)\s*width\s*:\s*[0-9.]+px/i.test(st)) {
+                        st += (st && st.slice(-1) !== ';' ? ';' : '') + 'width:100px;';
+                    }
+                    if (!/(?:^|;)\s*height\s*:\s*[0-9.]+px/i.test(st) && !/--mf-h-(?:sm|md|lg)\s*:/.test(st)) {
+                        st += (st && st.slice(-1) !== ';' ? ';' : '') + 'height:100px;';
+                    }
+                    media.media_container_style = st;
+                    right = right.replace(/(?:^|;)\s*width\s*:\s*calc\([^;]+\)\s*;?/gi, ';')
+                        .replace(/(?:^|;)\s*width\s*:\s*[^;]+;?/gi, ';');
+                    if (!/margin-left\s*:/i.test(right)) {
+                        right += 'margin-left:10px;';
+                    }
+                    right += 'min-width:0;';
+                    right = right.replace(/;;+/g, ';').replace(/^\s*;\s*/, '');
                 }
                 return {
                     list_ent: fc.list_ent || '',
                     item_style: fc.item_style || '',
-                    item_right_style: fc.item_right_style || '',
+                    item_right_style: right,
                     nav_dot_ent: fc.nav_dot_ent || '',
                     media_fixed: media
                 };

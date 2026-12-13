@@ -21,9 +21,19 @@
                                                 <!-- 单图 -->
                                                 <block v-if="vss.value == 'images'">
                                                     <view
-                                                    :class="'module-images-content ' + vss.config.frontend_config.media_fixed.media_container_ent"
+                                                    :class="'module-images-content module-images-overlay-host ' + vss.config.frontend_config.media_fixed.media_container_ent"
                                                     :style="vss.config.frontend_config.media_fixed.media_container_style">
                                                         <image @tap="layout_url_event" :data-value="vss.config.url || ''" :src="vss.config.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                        <view v-if="layout_images_overlay_has(vss.config)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                            <view v-if="(vss.config.content_title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ vss.config.content_title }}</view>
+                                                            <view v-if="(vss.config.content_desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ vss.config.content_desc }}</view>
+                                                            <view v-if="(vss.config.content_button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="vss.config.url || ''">
+                                                                    <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                    <text>{{ vss.config.content_button }}</text>
+                                                                </view>
+                                                            </view>
+                                                        </view>
                                                     </view>
                                                 </block>
                                                 <!-- 多图 -->
@@ -47,9 +57,19 @@
                                                                 @tap="layout_url_event"
                                                                 :data-value="item.url || ''">
                                                                 <view
-                                                                :class="vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                :class="'module-images-overlay-host ' + vss.config.frontend_config.media_fixed.media_container_ent"
                                                                 :style="vss.config.frontend_config.media_fixed.media_container_style">
                                                                     <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                                    <view v-if="layout_images_overlay_item_has(item)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                                        <view v-if="(item.title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ item.title }}</view>
+                                                                        <view v-if="(item.desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ item.desc }}</view>
+                                                                        <view v-if="(item.button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                            <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="item.url || ''">
+                                                                                <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                <text>{{ item.button }}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
                                                                 </view>
                                                             </view>
                                                         </layout-rolling>
@@ -60,9 +80,19 @@
                                                             <view v-for="(item, index2dtl) in vss.config.data_list" :key="index2dtl" class="item">
                                                                 <view class="module-item" :style="layout_item_card_style(vss.config)">
                                                                     <view
-                                                                    :class="vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                    :class="'module-images-overlay-host ' + vss.config.frontend_config.media_fixed.media_container_ent"
                                                                     :style="vss.config.frontend_config.media_fixed.media_container_style" @tap="layout_url_event" :data-value="item.url || ''">
                                                                         <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                                        <view v-if="layout_images_overlay_item_has(item)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                                            <view v-if="(item.title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ item.title }}</view>
+                                                                            <view v-if="(item.desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ item.desc }}</view>
+                                                                            <view v-if="(item.button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                                <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="item.url || ''">
+                                                                                    <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                    <text>{{ item.button }}</text>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
                                                                     </view>
                                                                 </view>
                                                             </view>
@@ -86,8 +116,20 @@
                                                             :style="layout_banner_box_style(vss.config)">
                                                                 <block v-for="(item, index2dtm) in vss.config.data_list" :key="index2dtm">
                                                                     <swiper-item>
-                                                                        <image :src="item.images" mode="aspectFill" class="layout-banner-image" :style="layout_banner_image_style(vss.config)"
-                                                                        @tap="layout_url_event" :data-value="item.url || ''"></image>
+                                                                        <view class="module-images-overlay-host layout-banner-slide-host">
+                                                                            <image :src="item.images" mode="aspectFill" class="layout-banner-image" :style="layout_banner_image_style(vss.config)"
+                                                                            @tap="layout_url_event" :data-value="item.url || ''"></image>
+                                                                            <view v-if="layout_images_overlay_item_has(item)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                                                <view v-if="(item.title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ item.title }}</view>
+                                                                                <view v-if="(item.desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ item.desc }}</view>
+                                                                                <view v-if="(item.button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                                    <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="item.url || ''">
+                                                                                        <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                        <text>{{ item.button }}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
                                                                     </swiper-item>
                                                                 </block>
                                                             </swiper>
@@ -2188,18 +2230,50 @@
                 if (key === 'item_style') {
                     return this.layout_style_strip_incomplete_border(this.layout_item_style_normalize(config, v));
                 }
-                if (['style', 'item_info_style', 'button_style', 'item_right_style'].indexOf(key) >= 0) {
+                if (['style', 'item_info_style', 'button_style', 'item_right_style', 'title_style', 'desc_style'].indexOf(key) >= 0) {
                     return this.layout_style_strip_incomplete_border(v);
                 }
                 return v;
             },
 
-            // 列表项间距：优先 style_gap；兼容旧外边距左/上、list_ent avg-N；未配置为 0
+            // 单图/多图叠加文案
+            layout_images_overlay_pos(config) {
+                var pos = this.layout_frontend_cfg(config, 'overlay_position', '') || (config && config.style_overlay_position) || 'bottom';
+                var legacy = {
+                    tl: 'top', tc: 'top', tr: 'top',
+                    ml: 'middle', mr: 'middle',
+                    bl: 'bottom', bc: 'bottom', br: 'bottom'
+                };
+                if (legacy[pos]) {
+                    pos = legacy[pos];
+                }
+                if (['top', 'middle', 'bottom'].indexOf(pos) === -1) {
+                    pos = 'bottom';
+                }
+                return pos;
+            },
+            layout_images_overlay_has(config) {
+                config = config || {};
+                return (config.content_title || '') !== '' || (config.content_desc || '') !== '' || (config.content_button || '') !== '';
+            },
+            layout_images_overlay_item_has(item) {
+                item = item || {};
+                return (item.title || '') !== '' || (item.desc || '') !== '' || (item.button || '') !== '';
+            },
+
+            // 列表项间距：优先 style_gap；兼容滚动 item_margin、旧外边距、list_ent avg-N；未配置为 0
             layout_list_item_gap(config) {
                 config = config || {};
                 if (config.style_gap !== undefined && config.style_gap !== null && String(config.style_gap) !== '') {
                     var g = parseInt(config.style_gap, 10);
                     return isNaN(g) ? 0 : Math.max(0, Math.min(100, g));
+                }
+                var rv = this.layout_rolling_value(config);
+                if (rv && rv.item_margin !== undefined && rv.item_margin !== null && String(rv.item_margin) !== '') {
+                    var im = parseInt(rv.item_margin, 10);
+                    if (!isNaN(im)) {
+                        return Math.max(0, Math.min(100, im));
+                    }
                 }
                 var sides = ['top', 'right', 'bottom', 'left'];
                 var has_side = false;
@@ -2320,7 +2394,7 @@
             },
             // 信息区样式：色/边距 + 背景图（小程序 absolute+负z-index 不可靠，图直接叠到同一节点，在背景色之上）
             layout_item_info_style(config, extra) {
-                var style = String(extra || '') + this.layout_frontend_cfg(config, 'item_info_style', '');
+                var style = this.layout_leftright_info_extra(config, extra) + this.layout_frontend_cfg(config, 'item_info_style', '');
                 if (this.layout_item_info_float_enabled(config) && !/margin-top\s*:\s*-/i.test(style)) {
                     style += 'margin-top:-' + this.layout_item_info_float_px(config) + 'px;position:relative;z-index:2;';
                 }
@@ -2360,10 +2434,26 @@
                 }
                 return this.layout_style_strip_incomplete_border(style + bg);
             },
-            // 已保存的图片宽高、铺满配置
+            // 已保存的图片宽高、铺满配置（左图右文去掉 width:100%，避免图占满一行）
             layout_media_fixed(config) {
                 var mf = this.layout_frontend_cfg(config, 'media_fixed', null);
-                return (mf != null && typeof mf === 'object') ? mf : {};
+                mf = (mf != null && typeof mf === 'object') ? Object.assign({}, mf) : {};
+                if (String((config || {}).view_list_show_style || '') === 'leftright') {
+                    mf.media_ent = String(mf.media_ent || '')
+                        .replace(/module-fixed-doc-ent-width\s*/g, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    var st = String(mf.media_container_style || '');
+                    // 没有像素宽时补默认，避免弹性布局里被撑满
+                    if (!/(?:^|;)\s*width\s*:\s*[0-9.]+px/i.test(st)) {
+                        st += (st && st.slice(-1) !== ';' ? ';' : '') + 'width:100px;';
+                    }
+                    if (!/(?:^|;)\s*height\s*:\s*[0-9.]+px/i.test(st) && !/--mf-h-(?:sm|md|lg)\s*:/.test(st)) {
+                        st += (st && st.slice(-1) !== ';' ? ';' : '') + 'height:100px;';
+                    }
+                    mf.media_container_style = st;
+                }
+                return mf;
             },
             // 图片配置里的单个字段
             layout_media_fixed_cfg(config, key, def) {
@@ -2373,6 +2463,19 @@
                     return def;
                 }
                 return v;
+            },
+            // 左图右文右侧文案：去掉旧的 calc 宽度，交给 flex
+            layout_leftright_info_extra(config, extra) {
+                var style = String(extra || '');
+                if (String((config || {}).view_list_show_style || '') === 'leftright') {
+                    style = style.replace(/(?:^|;)\s*width\s*:\s*calc\([^;]+\)\s*;?/gi, ';');
+                    style = style.replace(/(?:^|;)\s*width\s*:\s*[^;]+;?/gi, ';');
+                    if (!/margin-left\s*:/i.test(style)) {
+                        style += 'margin-left:10px;';
+                    }
+                    style += 'min-width:0;';
+                }
+                return style.replace(/;;+/g, ';').replace(/^\s*;\s*/, '');
             },
             // 商品配置取值（兼容 config / frontend_config）
             layout_goods_cfg(config, key, def) {
@@ -3133,16 +3236,16 @@
                 var n = parseInt(m, 10);
                 return isNaN(n) ? 10 : n;
             },
-            // 与 PC 一致：配置宽/间距 + frontend_config.item_style（内边距/外边距/边线/背景图等）
+            // 与 PC 一致：配置宽 + item_style，项间距 margin-right 放最后避免被卡片 margin 简写盖掉
             layout_rolling_item_style(config) {
                 var w = this.layout_rolling_item_width(config);
                 var m = this.layout_rolling_item_margin(config);
-                return 'width:' + w + 'px;margin-right:' + m + 'px;flex-shrink:0;box-sizing:border-box;' + this.layout_item_card_style(config);
+                return 'width:' + w + 'px;flex-shrink:0;box-sizing:border-box;' + this.layout_item_card_style(config) + 'margin-right:' + m + 'px;';
             },
             // 数据魔方滚动：宽不超过格子，尺寸由滚动容器上的变量给出
             layout_dmc_roll_item_style(config) {
                 var m = this.layout_rolling_item_margin(config);
-                return 'width:var(--dmc-roll-w) !important;max-width:100%;margin-right:' + m + 'px;flex-shrink:0;box-sizing:border-box;' + this.layout_item_card_style(config);
+                return 'width:var(--dmc-roll-w) !important;max-width:100%;flex-shrink:0;box-sizing:border-box;' + this.layout_item_card_style(config) + 'margin-right:' + m + 'px;';
             },
             // 数据魔方文章滚动图，高度跟格子算出的边长
             layout_dmc_roll_image_style() {
@@ -3785,6 +3888,12 @@
     .module-list-content .item{float:none;box-sizing:border-box;min-width:0;width:auto;max-width:none;margin:0;padding:0}
     /* width:auto：外边距挤占可用宽，避免 width:100% + margin 往右撑出 */
     .module-list-content .item > .module-item{width:auto;max-width:100%;box-sizing:border-box;display:block}
+    /* 左图右文：flex 横排；勿依赖 float，否则图 width:100% 时文案会掉到下一行 */
+    .module-list-content.is-leftright .item > .module-item{display:flex;align-items:flex-start;overflow:hidden}
+    .module-list-content.is-leftright .module-item > .fl{float:none}
+    .module-list-content.is-leftright .module-item > .fl:first-child{flex:0 0 auto;max-width:46%;overflow:hidden}
+    .module-list-content.is-leftright .module-item > .item-info.fl,
+    .module-list-content.is-leftright .module-item > .fl:last-child{flex:1 1 auto;min-width:0;width:auto !important;max-width:none}
     /* 无间距：容器铺默认卡片白底 + 卡片外扩 1px，双保险盖住半像素缝 */
     .module-list-gapless{overflow:hidden;background-color:#fff}
     .module-list-gapless .item > .module-item{width:calc(100% + 1px);margin-bottom:-1px;position:relative;z-index:1}
@@ -3855,7 +3964,7 @@
     .module-item.is-info-float{overflow:visible}
     .module-item.is-info-float .item-info{position:relative;z-index:2}
     .module-goods-content .module-item .item-info{position:relative;z-index:0}
-    .module-goods-content .module-item .module-title{margin-bottom:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px;height:40px;line-height:20px;font-size:12px;white-space:initial}
+    .module-goods-content .module-item .module-title{margin-bottom:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px;height:40px;line-height:20px;font-size:12px;white-space:initial;word-break:break-word}
     .module-goods-content .module-item .module-title.module-title-line-1{-webkit-line-clamp:1;min-height:20px;height:20px}
     .module-goods-content .module-item .module-title.module-title-line-2{-webkit-line-clamp:2;min-height:40px;height:40px}
     .module-goods-content .module-item .module-title.module-title-custom-size{line-height:1.4;min-height:0;height:2.8em}
@@ -3881,8 +3990,9 @@
     .module-item .item-info .images-text-btn text{position:relative;z-index:1}
     .module-article-content .module-article-meta{min-width:0}
     .module-article-content .module-article-meta-with-info{display:flex;align-items:center;min-width:0}
-    .module-article-content .module-article-title{margin:0;line-height:20px;font-size:14px;color:var(--text-color, #333)}
-    .module-article-content .module-article-title.module-article-title-line-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:initial;line-height:20px;height:40px}
+    .module-article-content .module-article-title{margin:0;line-height:20px;font-size:14px;color:var(--text-color, #333);max-width:100%;overflow:hidden}
+    .module-article-content .module-article-title.single-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .module-article-content .module-article-title.module-article-title-line-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:initial;line-height:20px;height:40px;word-break:break-word}
     .module-article-content .module-article-title.module-article-title-custom-size{line-height:1.4;height:auto}
     .module-article-content .module-article-title.module-article-title-custom-size.module-article-title-line-2{height:2.8em;line-height:1.4}
     .module-article-content .module-article-meta-with-info .module-article-title{flex:1 1 auto;min-width:0;margin-right:8px}
@@ -3925,6 +4035,26 @@
     /**
      * 模块基础样式
      */
+    .module-images-overlay-host{position:relative;display:block;overflow:hidden;width:100%;height:100%}
+    .layout-banner-slide-host{width:100%;height:100%}
+    /* 叠加层铺满图片左右可用宽度（扣边距），长文案横排换行；位置只分上/中/下，左右由各文案对齐控制 */
+    .module-images-overlay{position:absolute;z-index:2;box-sizing:border-box;left:var(--overlay-inset, 10px);right:var(--overlay-inset, 10px);width:auto;max-width:none;pointer-events:none}
+    .module-images-overlay .images-overlay-title,
+    .module-images-overlay .images-overlay-desc{display:block;margin:0;word-break:break-word}
+    .module-images-overlay .images-text-btn-wrap,
+    .module-images-overlay .images-text-btn{pointer-events:auto}
+    .layout-overlay-pos-top,
+    .layout-overlay-pos-tl,
+    .layout-overlay-pos-tc,
+    .layout-overlay-pos-tr{top:var(--overlay-inset, 10px);bottom:auto;transform:none}
+    .layout-overlay-pos-middle,
+    .layout-overlay-pos-ml,
+    .layout-overlay-pos-mr{top:50%;bottom:auto;transform:translateY(-50%)}
+    .layout-overlay-pos-bottom,
+    .layout-overlay-pos-bl,
+    .layout-overlay-pos-bc,
+    .layout-overlay-pos-br{bottom:var(--overlay-inset, 10px);top:auto;transform:none}
+
     .module-content,
     .module-images-container,
     .module-slider-container,
