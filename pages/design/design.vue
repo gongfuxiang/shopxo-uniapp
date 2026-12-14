@@ -18,7 +18,10 @@
             </block>
 
             <!-- 拖拽模式、引入拖拽数据模块 -->
-            <component-layout :propData="layout_data"></component-layout>
+            <view class="layout-area-shell" :style="layout_area_padding_style">
+                <view v-if="layout_area_bg_style" class="layout-bg-image-layer layout-area-bg-layer" :style="layout_area_bg_style"></view>
+                <component-layout :propData="layout_data"></component-layout>
+            </view>
 
             <!-- 结尾 -->
             <block v-if="parseInt(data.is_footer || 0) == 1">
@@ -51,6 +54,9 @@
                 params: null,
                 data: null,
                 layout_data: [],
+                layout_common: null,
+                layout_area_bg_style: '',
+                layout_area_padding_style: '',
                 // 自定义分享信息
                 share_info: {}
             };
@@ -130,9 +136,15 @@
                         uni.stopPullDownRefresh();
                         if (res.data.code == 0) {
                             var data = res.data.data;
+                            var common = data.layout_common || null;
+                            var common_fc = (common && common.frontend_config) ? common.frontend_config : {};
+                            // 色/图必须同一节点，否则渐变合并后 size/repeat 落空会变成平铺
                             var upd_data = {
                                 data: (data.data || null) != null && data.data.length != 0 ? data.data : null,
                                 layout_data: data.layout_data || [],
+                                layout_common: common,
+                                layout_area_bg_style: (common_fc.area_bg_color_style || '') + (common_fc.area_bg_image_style || ''),
+                                layout_area_padding_style: common_fc.area_padding_style || '',
                                 data_list_loding_msg: '',
                                 data_list_loding_status: 0,
                                 data_bottom_line_status: true
@@ -198,6 +210,10 @@
     };
 </script>
 <style scoped>
+/* flex 列：拦住子级上下外边距，避免塌到设计区外壳外 */
+.layout-area-shell{position:relative;isolation:isolate;z-index:0;display:flex;flex-direction:column;width:100%;box-sizing:border-box}
+.layout-area-shell .layout-area-bg-layer{z-index:0}
+.layout-bg-image-layer{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;box-sizing:border-box;background-color:transparent;pointer-events:none;z-index:-1;border-radius:inherit}
 .design-header-search {
     padding: 24rpx 24rpx 0;
     box-sizing: border-box;

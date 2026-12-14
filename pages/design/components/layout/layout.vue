@@ -1,5 +1,5 @@
 <template>
-    <view :class="theme_view">
+    <view :class="theme_view + ' layout-list'">
         <block v-if="(propData || null) != null && propData.length > 0">
             <block v-for="(v, index) in propData" :key="index">
                 <view v-if="(v.value || null) != null && (v.children || null) != null && v.children.length > 0 && (v.value_arr || null) != null && v.value_arr.length > 0 && v.children.length == v.value_arr.length && (v.status || 0) == 1"
@@ -175,9 +175,7 @@
                                                                 :style="layout_rolling_item_style(vss.config)"
                                                                 @tap="layout_url_event"
                                                                 :data-value="item.url || ''">
-                                                                <view v-if="(item.images || null) != null"
-                                                                :class="vss.config.frontend_config.media_fixed.media_container_ent"
-                                                                :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                                <view v-if="(item.images || null) != null" class="module-images-overlay-host" :class="vss.config.frontend_config.media_fixed.media_container_ent" :style="vss.config.frontend_config.media_fixed.media_container_style">
                                                                     <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
                                                                 </view>
                                                                 <view v-if="(item.title || null) != null || (item.desc || null) != null || (item.button || null) != null" class="item-info" :style="layout_item_info_style(vss.config)">
@@ -198,12 +196,8 @@
                                                         <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                             <view v-for="(item, index2twzy) in vss.config.data_list" :key="index2twzy" class="item">
                                                                 <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
-                                                                    <view v-if="(item.images || null) != null" class="fl">
-                                                                        <view
-                                                                        :class="vss.config.frontend_config.media_fixed.media_container_ent"
-                                                                        :style="vss.config.frontend_config.media_fixed.media_container_style">
-                                                                            <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
-                                                                        </view>
+                                                                    <view v-if="(item.images || null) != null" class="fl module-images-overlay-host" :class="vss.config.frontend_config.media_fixed.media_container_ent" :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                                        <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
                                                                     </view>
                                                                     <view v-if="(item.title || null) != null || (item.desc || null) != null || (item.button || null) != null" class="item-info fl" :style="layout_item_info_style(vss.config, layout_frontend_cfg(vss.config, 'item_right_style', ''))">
                                                                         <view v-if="(item.title || null) != null" class="images-text-title" :style="((vss.config.frontend_config.item_field_style || null) != null && (vss.config.frontend_config.item_field_style[index2twzy] || null) != null && (vss.config.frontend_config.item_field_style[index2twzy]['title'] || null) != null) ? vss.config.frontend_config.item_field_style[index2twzy]['title'] : ''">{{item.title}}</view>
@@ -224,9 +218,7 @@
                                                         <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
                                                             <view v-for="(item, index2twsx) in vss.config.data_list" :key="index2twsx" class="item">
                                                                 <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
-                                                                    <view v-if="(item.images || null) != null"
-                                                                    :class="vss.config.frontend_config.media_fixed.media_container_ent"
-                                                                    :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                                    <view v-if="(item.images || null) != null" class="module-images-overlay-host" :class="vss.config.frontend_config.media_fixed.media_container_ent" :style="vss.config.frontend_config.media_fixed.media_container_style">
                                                                         <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
                                                                     </view>
                                                                     <view v-if="(item.title || null) != null || (item.desc || null) != null || (item.button || null) != null" class="item-info" :style="layout_item_info_style(vss.config)">
@@ -249,7 +241,7 @@
                                                     <view v-if="layout_magic_cube_is_grid(vss.config)" class="layout-module-images-magic-cube layout-module-images-magic-cube-grid" :class="'layout-module-images-magic-cube-' + (vss.config.view_list_show_style || '')" :style="layout_magic_cube_grid_style(vss.config)">
                                                         <block v-for="(item, mci) in (vss.config.data_list || [])" :key="mci">
                                                             <view v-if="item && item.images && item.start && item.end" class="item-module-magic-cube" :style="layout_magic_cube_item_style(item)">
-                                                                <view class="item-module-magic-cube-link" :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')" :data-value="item.url || ''" @tap="layout_url_event">
+                                                                <view class="item-module-magic-cube-link module-images-overlay-host" :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')" :data-value="item.url || ''" @tap="layout_url_event">
                                                                     <image :src="item.images" :mode="layout_magic_cube_image_mode(layout_media_fixed(vss.config))" :class="layout_magic_cube_image_class(layout_media_fixed(vss.config))" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')" class="image"></image>
                                                                 </view>
                                                             </view>
@@ -681,7 +673,7 @@
                                                                 <view v-else-if="item.data_type == 'rich-text' || item.data_type == 'custom'" class="data-magic-html">
                                                                     <mp-html :content="item.content || ''" />
                                                                 </view>
-                                                                <view v-else class="item-module-magic-cube-link" :class="(layout_data_magic_media(item, vss.config) || {}).media_container_ent || ''" :style="layout_data_magic_media_style(item, vss.config)" :data-value="item.url || ''" @tap="layout_url_event">
+                                                                <view v-else class="item-module-magic-cube-link module-images-overlay-host" :class="(layout_data_magic_media(item, vss.config) || {}).media_container_ent || ''" :style="layout_data_magic_media_style(item, vss.config)" :data-value="item.url || ''" @tap="layout_url_event">
                                                                     <image v-if="item.images" :src="item.images" :mode="layout_magic_cube_image_mode(layout_data_magic_media(item, vss.config))" :class="layout_magic_cube_image_class(layout_data_magic_media(item, vss.config))" :style="layout_data_magic_media_style(item, vss.config)" class="image"></image>
                                                                 </view>
                                                             </view>
@@ -3591,10 +3583,11 @@
             // 布局外层 style（圆角/边线色/边距变量）
             layout_outer_style(config) {
                 var style = this.layout_fc_str(config, 'outer_style');
-                if (style.indexOf('--l-') !== -1) {
-                    return style;
+                if (style.indexOf('--l-') === -1) {
+                    style += this.layout_screen_style_vars(config) + this.layout_screen_radius_style(config, style);
                 }
-                return style + this.layout_screen_style_vars(config) + this.layout_screen_radius_style(config, style);
+                // 手机端 CSS 只读 --l-sm-*；未配小屏时把中屏变量补成小屏，避免嵌套 var 回退在 H5 里告警/失效
+                return this.layout_fill_sm_vars_from_md(style);
             },
 
             // 布局内层 style
@@ -3605,10 +3598,27 @@
             // 容积内容样式
             layout_content_style(config) {
                 var style = this.layout_style_strip_incomplete_border(this.layout_fc_str(config, 'style'));
-                if (style.indexOf('--l-') !== -1) {
-                    return style;
+                if (style.indexOf('--l-') === -1) {
+                    style += this.layout_screen_style_vars(config) + this.layout_screen_radius_style(config, style);
                 }
-                return style + this.layout_screen_style_vars(config) + this.layout_screen_radius_style(config, style);
+                return this.layout_fill_sm_vars_from_md(style);
+            },
+
+            // 小屏缺变量时用中屏顶上
+            layout_fill_sm_vars_from_md(style) {
+                style = String(style || '');
+                var keys = ['mt', 'mr', 'mb', 'ml', 'pt', 'pr', 'pb', 'pl', 'bt', 'br', 'bb', 'bl', 'st', 'sr', 'sb', 'sl'];
+                for (var i = 0; i < keys.length; i++) {
+                    var k = keys[i];
+                    if (new RegExp('--l-sm-' + k + '\\s*:').test(style)) {
+                        continue;
+                    }
+                    var m = style.match(new RegExp('--l-md-' + k + '\\s*:\\s*([^;]+);'));
+                    if (m) {
+                        style += '--l-sm-' + k + ':' + String(m[1]).trim() + ';';
+                    }
+                }
+                return style;
             },
 
             // 边距、边线按配置数值拼成 CSS 变量，手机端样式只取小屏
@@ -3844,6 +3854,15 @@
      * border-box：内边距计入宽度
      * width:auto：外边距在块级下自动挤占宽度，避免 width:100% + margin 往右侧溢出
      */
+    /* 列表壳：列布局，避免首尾行上下外边距塌到外层设计容器 */
+    .layout-list{
+        display:flex;
+        flex-direction:column;
+        width:100%;
+        box-sizing:border-box;
+        position:relative;
+        z-index:0;
+    }
     .layout-view,
     .layout-content-children,
     .layout-content-container,
@@ -4009,23 +4028,23 @@
     .module-article-content .module-article-access-num{margin-left:2px}
 
     /**
-     * 布局边距、边线，手机端使用小屏数值
+     * 布局边距、边线：手机只读小屏变量（缺省已在 JS 里用中屏补齐，避免嵌套 var 告警）
      */
     .layout-view,
     .layout-content-container,
     .layout-container .layout-content-container.am-container {
-        margin-top: var(--l-sm-mt, 0);
-        margin-right: var(--l-sm-mr, 0);
-        margin-bottom: var(--l-sm-mb, 0);
-        margin-left: var(--l-sm-ml, 0);
-        padding-top: var(--l-sm-pt, 0);
-        padding-right: var(--l-sm-pr, 0);
-        padding-bottom: var(--l-sm-pb, 0);
-        padding-left: var(--l-sm-pl, 0);
-        border-top-width: var(--l-sm-bt, 0);
-        border-right-width: var(--l-sm-br, 0);
-        border-bottom-width: var(--l-sm-bb, 0);
-        border-left-width: var(--l-sm-bl, 0);
+        margin-top: var(--l-sm-mt, 0px);
+        margin-right: var(--l-sm-mr, 0px);
+        margin-bottom: var(--l-sm-mb, 0px);
+        margin-left: var(--l-sm-ml, 0px);
+        padding-top: var(--l-sm-pt, 0px);
+        padding-right: var(--l-sm-pr, 0px);
+        padding-bottom: var(--l-sm-pb, 0px);
+        padding-left: var(--l-sm-pl, 0px);
+        border-top-width: var(--l-sm-bt, 0px);
+        border-right-width: var(--l-sm-br, 0px);
+        border-bottom-width: var(--l-sm-bb, 0px);
+        border-left-width: var(--l-sm-bl, 0px);
         border-top-style: var(--l-sm-st, none);
         border-right-style: var(--l-sm-sr, none);
         border-bottom-style: var(--l-sm-sb, none);

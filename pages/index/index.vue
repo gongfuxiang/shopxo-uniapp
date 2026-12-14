@@ -244,7 +244,10 @@
                             <!-- 数据模式0,1自动+手动、2拖拽 -->
                             <block v-if="data_mode == 2">
                                 <!-- 引入拖拽数据模块 -->
-                                <component-layout :propData="data_list"></component-layout>
+                                <view class="layout-area-shell" :style="layout_area_padding_style">
+                                    <view v-if="layout_area_bg_style" class="layout-bg-image-layer" :style="layout_area_bg_style"></view>
+                                    <component-layout :propData="data_list"></component-layout>
+                                </view>
                             </block>
                             <block v-else>
                                 <!-- 自动+手动 -->
@@ -411,6 +414,8 @@
                 right_icon_list: [],
                 // 首页数据模式
                 data_mode: 0,
+                layout_area_bg_style: '',
+                layout_area_padding_style: '',
                 // 增加随机数，避免无法监听数据列表内部数据更新
                 random_value: 0,
                 // 基础配置
@@ -621,6 +626,7 @@
                         var data = res.data.data;
                         if (res.data.code == 0) {
                             var data_list = data.data_list || null;
+                            var common_fc = ((data.layout_common || null) != null && (data.layout_common.frontend_config || null) != null) ? data.layout_common.frontend_config : {};
                             var upd_data = {
                                 random_value: Math.random(),
                                 page_load_status: 1,
@@ -630,6 +636,8 @@
                                 article_list: data.article_list || [],
                                 data_mode: data.data_mode || 0,
                                 data_list: data_list,
+                                layout_area_bg_style: (common_fc.area_bg_color_style || '') + (common_fc.area_bg_image_style || ''),
+                                layout_area_padding_style: common_fc.area_padding_style || '',
                                 cart_total: data.cart_total.buy_number || 0,
                                 message_total: parseInt(data.message_total || 0),
                                 right_icon_list: data.right_icon_list || [],
@@ -799,4 +807,6 @@
 </script>
 <style>
     @import './index.css';
+    .layout-area-shell{position:relative;isolation:isolate;z-index:0;display:flex;flex-direction:column;width:100%;box-sizing:border-box}
+    .layout-bg-image-layer{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;box-sizing:border-box;background-color:transparent;pointer-events:none;z-index:-1;border-radius:inherit}
 </style>
