@@ -670,7 +670,7 @@
                                                                     </view>
                                                                     </scroll-view>
                                                                 </view>
-                                                                <view v-else-if="item.data_type == 'rich-text' || item.data_type == 'custom'" class="data-magic-html">
+                                                                <view v-else-if="item.data_type == 'rich-text' || item.data_type == 'html' || item.data_type == 'custom'" class="data-magic-html">
                                                                     <mp-html :content="item.content || ''" />
                                                                 </view>
                                                                 <view v-else class="item-module-magic-cube-link module-images-overlay-host" :class="(layout_data_magic_media(item, vss.config) || {}).media_container_ent || ''" :style="layout_data_magic_media_style(item, vss.config)" :data-value="item.url || ''" @tap="layout_url_event">
@@ -1258,9 +1258,52 @@
                                                 <block v-else-if="vss.value == 'rich-text' && (vss.config.html || null) != null">
                                                     <mp-html :content="vss.config.html" />
                                                 </block>
-                                                <!-- 自定义html -->
-                                                <block v-else-if="vss.value == 'custom' && (vss.config.custom || null) != null">
-                                                    <mp-html :content="vss.config.custom" />
+                                                <!-- HTML -->
+                                                <block v-else-if="vss.value == 'html' && (vss.config.html || null) != null">
+                                                    <mp-html :content="vss.config.html" />
+                                                </block>
+                                                <!-- 自定义画布（按屏宽选 sm/md/lg） -->
+                                                <block v-else-if="vss.value == 'custom'">
+                                                    <view class="module-custom-canvas" :style="layout_custom_canvas_style(layout_custom_active_config(vss.config))">
+                                                        <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
+                                                            <view
+                                                                v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0"
+                                                                class="module-custom-el"
+                                                                :class="layout_custom_el_class(cel)"
+                                                                :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
+                                                                :data-value="layout_custom_el_url(cel)"
+                                                                @tap="layout_url_event">
+                                                                <view
+                                                                    v-if="cel.key == 'img' && layout_custom_el_img(cel)"
+                                                                    class="module-custom-el-img-wrap"
+                                                                    :style="layout_custom_el_img_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                    <image
+                                                                        :src="layout_custom_el_img(cel)"
+                                                                        mode="aspectFill"
+                                                                        class="module-custom-el-img"
+                                                                        :style="layout_custom_el_img_radius_style(cel, layout_custom_active_config(vss.config))"></image>
+                                                                </view>
+                                                                <view
+                                                                    v-else-if="cel.key == 'line'"
+                                                                    class="module-custom-el-line"
+                                                                    :style="layout_custom_el_line_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                <view
+                                                                    v-else-if="cel.key == 'icon'"
+                                                                    class="module-custom-el-icon"
+                                                                    :style="layout_custom_el_icon_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                    <iconfont :name="'icon-' + layout_custom_el_icon_name(cel)" :size="layout_custom_el_icon_size(cel, layout_custom_active_config(vss.config))" :color="layout_custom_el_icon_color(cel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                </view>
+                                                                <view
+                                                                    v-else-if="cel.key == 'panel'"
+                                                                    class="module-custom-el-panel"
+                                                                    :style="layout_custom_el_panel_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                <view
+                                                                    v-else
+                                                                    class="module-custom-el-text"
+                                                                    :style="layout_custom_el_text_style(cel, layout_custom_active_config(vss.config))">{{ (cel.com_data && cel.com_data.text_title) || '' }}</view>
+                                                            </view>
+                                                        </block>
+                                                    </view>
                                                 </block>
                                             </view>
                                         </view>
@@ -3393,6 +3436,297 @@
                 return 'grid-column:' + sx + ' / ' + ex + ';grid-row:' + sy + ' / ' + ey + ';';
             },
 
+            layout_custom_bp_width(bp) {
+                return bp === 'lg' ? 1200 : (bp === 'md' ? 768 : 390);
+            },
+            layout_custom_window_width() {
+                try {
+                    var info = uni.getSystemInfoSync() || {};
+                    return parseInt(info.windowWidth, 10) || parseInt(info.screenWidth, 10) || 390;
+                } catch (e) {
+                    return 390;
+                }
+            },
+            layout_custom_window_bp() {
+                var w = this.layout_custom_window_width();
+                if (w >= 1200) { return 'lg'; }
+                if (w >= 768) { return 'md'; }
+                return 'sm';
+            },
+            // 设计像素按「实际窗宽 / 设计宽」等比，与 aspect-ratio 盒子同步，避免字号固定导致只露一行
+            layout_custom_unit(px, design_w) {
+                var n = parseFloat(px);
+                if (isNaN(n) || n === 0) { return '0px'; }
+                var dw = parseFloat(design_w) || 390;
+                if (dw <= 0) { dw = 390; }
+                var scale = this.layout_custom_window_width() / dw;
+                return (Math.round(n * scale * 100) / 100) + 'px';
+            },
+            layout_custom_screen_has_content(screen) {
+                var list = (screen && screen.custom_list) || [];
+                if (!list.length) { return false; }
+                for (var i = 0; i < list.length; i++) {
+                    var it = list[i];
+                    if (it && it.key && it.is_enable != '0' && it.is_enable !== 0) {
+                        return true;
+                    }
+                }
+                return false;
+            },
+            layout_custom_resolve_screen(config) {
+                config = config || {};
+                var screens = config.screens;
+                var bp = this.layout_custom_window_bp();
+                if (!screens || typeof screens !== 'object') {
+                    var legacy_w = parseInt(config.canvas_width, 10) || 390;
+                    if (legacy_w <= 0) { legacy_w = 390; }
+                    return {
+                        bp: bp,
+                        canvas_width: legacy_w,
+                        canvas_height: parseInt(config.canvas_height, 10) || 100,
+                        custom_list: config.custom_list || []
+                    };
+                }
+                var order = bp === 'sm' ? ['sm', 'md', 'lg'] : (bp === 'md' ? ['md', 'lg', 'sm'] : ['lg', 'md', 'sm']);
+                var key = bp;
+                for (var i = 0; i < order.length; i++) {
+                    if (this.layout_custom_screen_has_content(screens[order[i]])) {
+                        key = order[i];
+                        break;
+                    }
+                }
+                var screen = screens[key] || {};
+                return {
+                    bp: key,
+                    canvas_width: this.layout_custom_bp_width(key),
+                    canvas_height: parseInt(screen.canvas_height, 10) || 100,
+                    custom_list: screen.custom_list || []
+                };
+            },
+            layout_custom_active_config(config) {
+                var resolved = this.layout_custom_resolve_screen(config);
+                return {
+                    canvas_width: resolved.canvas_width,
+                    canvas_height: resolved.canvas_height,
+                    custom_list: resolved.custom_list
+                };
+            },
+            layout_custom_active_list(config) {
+                return this.layout_custom_resolve_screen(config).custom_list || [];
+            },
+            layout_custom_canvas_style(config) {
+                config = config || {};
+                var w = parseInt(config.canvas_width, 10) || 390;
+                var h = parseInt(config.canvas_height, 10) || 200;
+                if (w <= 0) { w = 390; }
+                if (h < 40) { h = 40; }
+                return 'position:relative;width:100%;aspect-ratio:' + w + ' / ' + h + ';overflow:hidden;';
+            },
+
+            layout_custom_el_class(cel) {
+                cel = cel || {};
+                var cd = cel.com_data || {};
+                var key = cel.key || 'text';
+                var anim = String(cd.animation || '').replace(/[^a-z0-9\-]/gi, '');
+                // 与 DIY 一致：无限循环用 xxx-infinite 类名
+                if (anim && String(cd.animation_count || '') === 'infinite') {
+                    anim = anim + '-infinite';
+                }
+                return 'module-custom-el-' + key + (anim ? (' ' + anim) : '');
+            },
+
+            layout_custom_el_style(cel, config, index) {
+                cel = cel || {};
+                config = config || {};
+                var w = parseInt(config.canvas_width, 10) || 390;
+                var h = parseInt(config.canvas_height, 10) || 200;
+                var cd = cel.com_data || {};
+                var loc = cel.location || {};
+                var x = parseFloat(loc.x) || 0;
+                var y = parseFloat(loc.y) || 0;
+                var ew = parseFloat(cd.com_width) || (cel.key == 'img' ? 50 : 150);
+                var eh = parseFloat(cd.com_height) || (cel.key == 'img' ? 50 : 24);
+                var list = config.custom_list || [];
+                var z = Math.max(0, list.length - 1 - (index || 0));
+                return 'position:absolute;left:' + ((x / w) * 100) + '%;top:' + ((y / h) * 100) + '%;width:' + ((ew / w) * 100) + '%;height:' + ((eh / h) * 100) + '%;z-index:' + z + ';box-sizing:border-box;';
+            },
+
+            layout_custom_el_img(cel) {
+                var cd = (cel && cel.com_data) || {};
+                if (cd.img && cd.img[0] && cd.img[0].url) {
+                    return cd.img[0].url;
+                }
+                return cd.images || '';
+            },
+
+            layout_custom_el_img_wrap_style(cel, config) {
+                var cd = (cel && cel.com_data) || {};
+                var dw = (config && config.canvas_width) || 390;
+                var radius = parseInt(cd.img_radius, 10) || 0;
+                var rotate = parseInt(cd.img_rotate, 10) || 0;
+                var css = 'box-sizing:border-box;width:100%;height:100%;overflow:hidden;';
+                if (rotate) {
+                    css += 'transform:rotate(' + rotate + 'deg);transform-origin:center center;';
+                }
+                if (cd.img_border_show == '1' || cd.img_border_show === 1) {
+                    var br = (cd.img_border_radius == null) ? radius : (parseInt(cd.img_border_radius, 10) || 0);
+                    css += 'border:' + this.layout_custom_unit(Math.max(1, parseInt(cd.img_border_width, 10) || 1), dw) + ' ' + (cd.img_border_style || 'solid') + ' ' + (cd.img_border_color || '#333') + ';border-radius:' + this.layout_custom_unit(br, dw) + ';';
+                } else if (radius > 0) {
+                    css += 'border-radius:' + this.layout_custom_unit(radius, dw) + ';';
+                }
+                return css;
+            },
+
+            layout_custom_el_img_radius_style(cel, config) {
+                var cd = (cel && cel.com_data) || {};
+                var dw = (config && config.canvas_width) || 390;
+                var radius = parseInt(cd.img_radius, 10) || 0;
+                return 'border-radius:' + this.layout_custom_unit(radius, dw) + ';';
+            },
+
+            layout_custom_el_text_style(cel, config) {
+                var cd = (cel && cel.com_data) || {};
+                var dw = (config && config.canvas_width) || 390;
+                var size = parseInt(cd.text_size, 10) || 14;
+                var color = cd.text_color || '#333333';
+                var style = cd.text_style || ((cd.text_weight == '1' || cd.text_weight === 1) ? 'bold' : 'normal');
+                var weight = (style === 'bold') ? '700' : '400';
+                var italic = (style === 'italic') ? 'italic' : 'normal';
+                var lh = parseInt(cd.text_line_height, 10) || size;
+                var align = cd.text_align || 'left';
+                var pad = parseInt(cd.text_padding, 10) || 0;
+                var rotate = parseInt(cd.text_rotate, 10) || 0;
+                var clamp = parseInt(cd.text_clamp, 10) || 0;
+                var css = 'display:block;box-sizing:border-box;width:100%;height:100%;font-size:' + this.layout_custom_unit(size, dw) + ';color:' + color + ';font-weight:' + weight + ';font-style:' + italic + ';line-height:' + this.layout_custom_unit(lh, dw) + ';text-align:' + align + ';padding:' + this.layout_custom_unit(pad, dw) + ';';
+                if (cd.text_bg) {
+                    css += 'background:' + cd.text_bg + ';';
+                }
+                if (parseInt(cd.text_radius, 10) > 0) {
+                    css += 'border-radius:' + this.layout_custom_unit(parseInt(cd.text_radius, 10) || 0, dw) + ';';
+                }
+                if (rotate) {
+                    css += 'transform:rotate(' + rotate + 'deg);transform-origin:center center;';
+                }
+                if (cd.text_border_show == '1' || cd.text_border_show === 1) {
+                    css += 'border:' + this.layout_custom_unit(Math.max(1, parseInt(cd.text_border_width, 10) || 1), dw) + ' ' + (cd.text_border_style || 'solid') + ' ' + (cd.text_border_color || '#333') + ';';
+                }
+                if (clamp > 0) {
+                    css += 'overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + clamp + ';word-break:break-word;';
+                } else {
+                    css += 'overflow:hidden;word-break:break-word;';
+                }
+                return css;
+            },
+
+            layout_custom_el_line_style(cel, config) {
+                var cd = (cel && cel.com_data) || {};
+                var dw = (config && config.canvas_width) || 390;
+                var color = cd.line_color || '#333333';
+                var style = cd.line_style || 'solid';
+                var dir = (cd.line_dir === 'v') ? 'v' : 'h';
+                var thick = parseInt(cd.line_thick, 10);
+                if (!thick || thick <= 0) {
+                    thick = dir === 'v' ? (parseInt(cd.com_width, 10) || 2) : (parseInt(cd.com_height, 10) || 2);
+                }
+                if (style === 'solid') {
+                    return 'width:100%;height:100%;background:' + color + ';';
+                }
+                if (dir === 'v') {
+                    return 'width:0;height:100%;border-left:' + this.layout_custom_unit(thick, dw) + ' ' + style + ' ' + color + ';background:transparent;box-sizing:border-box;';
+                }
+                return 'width:100%;height:0;border-top:' + this.layout_custom_unit(thick, dw) + ' ' + style + ' ' + color + ';background:transparent;box-sizing:border-box;';
+            },
+
+            layout_custom_el_icon_name(cel) {
+                var cd = (cel && cel.com_data) || {};
+                return String(cd.icon || 'star').replace(/^icon-/, '');
+            },
+
+            layout_custom_el_icon_color(cel) {
+                var cd = (cel && cel.com_data) || {};
+                return cd.icon_color || '#333333';
+            },
+
+            layout_custom_el_icon_size(cel, config) {
+                var cd = (cel && cel.com_data) || {};
+                var dw = (config && config.canvas_width) || 390;
+                var size = parseInt(cd.icon_size, 10);
+                if (!size || size <= 0) {
+                    var w = parseFloat(cd.com_width) || 40;
+                    var h = parseFloat(cd.com_height) || 40;
+                    size = Math.max(12, Math.min(w, h) - 4);
+                }
+                return this.layout_custom_unit(size, dw);
+            },
+
+            layout_custom_el_icon_wrap_style(cel, config) {
+                var cd = (cel && cel.com_data) || {};
+                var dw = (config && config.canvas_width) || 390;
+                var align = cd.icon_align || 'center';
+                var justify = (align === 'left') ? 'flex-start' : ((align === 'right') ? 'flex-end' : 'center');
+                var pad = parseInt(cd.icon_padding, 10) || 0;
+                var rotate = parseInt(cd.icon_rotate, 10) || 0;
+                var css = 'box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:' + justify + ';padding:' + this.layout_custom_unit(pad, dw) + ';';
+                if (cd.icon_bg) {
+                    css += 'background:' + cd.icon_bg + ';';
+                }
+                if (parseInt(cd.icon_radius, 10) > 0) {
+                    css += 'border-radius:' + this.layout_custom_unit(parseInt(cd.icon_radius, 10) || 0, dw) + ';';
+                }
+                if (rotate) {
+                    css += 'transform:rotate(' + rotate + 'deg);transform-origin:center center;';
+                }
+                if (cd.icon_border_show == '1' || cd.icon_border_show === 1) {
+                    css += 'border:' + this.layout_custom_unit(Math.max(1, parseInt(cd.icon_border_width, 10) || 1), dw) + ' ' + (cd.icon_border_style || 'solid') + ' ' + (cd.icon_border_color || '#333') + ';';
+                }
+                return css;
+            },
+
+            layout_custom_el_panel_style(cel, config) {
+                var cd = (cel && cel.com_data) || {};
+                var dw = (config && config.canvas_width) || 390;
+                var css = 'width:100%;height:100%;box-sizing:border-box;';
+                if (cd.panel_bg) {
+                    css += 'background-color:' + cd.panel_bg + ';';
+                }
+                if (cd.panel_bg_img) {
+                    css += 'background-image:url(' + cd.panel_bg_img + ');';
+                    var mode_map = { cover: '4', contain: '2', stretch: '0', repeat: '3', center: '2', top: '0', bottom: '1' };
+                    var mode = String(cd.panel_bg_mode == null ? '4' : cd.panel_bg_mode);
+                    if (mode_map[mode] != null) { mode = mode_map[mode]; }
+                    if (['0', '1', '2', '3', '4'].indexOf(mode) === -1) { mode = '4'; }
+                    if (mode === '1') {
+                        css += 'background-repeat:no-repeat;background-position:bottom;background-size:100% auto;';
+                    } else if (mode === '2') {
+                        css += 'background-repeat:no-repeat;background-position:center;background-size:100% auto;';
+                    } else if (mode === '3') {
+                        css += 'background-repeat:repeat;background-position:0 0;background-size:auto;';
+                    } else if (mode === '4') {
+                        css += 'background-repeat:no-repeat;background-size:cover;background-position:center;';
+                    } else {
+                        css += 'background-repeat:no-repeat;background-position:top;background-size:100% auto;';
+                    }
+                }
+                if (parseInt(cd.panel_radius, 10) > 0) {
+                    css += 'border-radius:' + this.layout_custom_unit(parseInt(cd.panel_radius, 10) || 0, dw) + ';';
+                }
+                if (parseInt(cd.panel_rotate, 10)) {
+                    css += 'transform:rotate(' + (parseInt(cd.panel_rotate, 10) || 0) + 'deg);transform-origin:center center;';
+                }
+                if (cd.panel_border_show == '1' || cd.panel_border_show === 1) {
+                    css += 'border:' + this.layout_custom_unit(Math.max(1, parseInt(cd.panel_border_width, 10) || 1), dw) + ' ' + (cd.panel_border_style || 'solid') + ' ' + (cd.panel_border_color || '#333') + ';';
+                }
+                return css;
+            },
+
+            layout_custom_el_url(cel) {
+                var cd = (cel && cel.com_data) || {};
+                if (cd.link && typeof cd.link === 'object') {
+                    return cd.link.url || cd.link.value || '';
+                }
+                return cd.url || '';
+            },
+
             // 魔方格子本身有尺寸：铺满→aspectFill，否则 aspectFit（对齐 Web object-fit）
             layout_magic_cube_image_mode(media_fixed) {
                 var f = this.layout_media_flags(media_fixed);
@@ -4243,6 +4577,13 @@
     .data-magic-card-title{display:block;font-size:26rpx;line-height:1.4;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .data-magic-card-price{display:block;margin-top:4rpx;color:#e22c08;font-size:26rpx}
     .data-magic-html{height:100%;overflow:auto;box-sizing:border-box;padding:16rpx;font-size:26rpx;line-height:1.6}
+    .module-custom-canvas{position:relative;width:100%;overflow:hidden}
+    .module-custom-el{position:absolute;box-sizing:border-box}
+    .module-custom-el-img-wrap{width:100%;height:100%;overflow:hidden}
+    .module-custom-el-img{display:block;width:100%;height:100%}
+    .module-custom-el-text{width:100%;height:100%;overflow:hidden}
+    .module-custom-el-line,.module-custom-el-panel{width:100%;height:100%}
+    .module-custom-el-icon{width:100%;height:100%}
     .item-data-magic .data-magic-module{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
     .item-data-magic .data-magic-module.is-list{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;display:flex;flex-direction:column;overflow:hidden}
     .item-data-magic .data-magic-list-scroll{flex:1 1 auto;width:100%;height:0;min-height:0}
