@@ -1267,6 +1267,7 @@
                                                     <view class="module-custom-ds-content" :style="layout_custom_ds_content_style(vss.config)">
                                                         <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).content_bg_image_style" :style="layout_custom_fc(vss.config).content_bg_image_style"></view>
                                                     <block v-if="layout_custom_is_scroll(vss.config)">
+                                                        <view class="module-custom-ds-roll-wrap">
                                                         <swiper
                                                             class="module-custom-ds-roll"
                                                             :class="'is-' + (vss.config.data_source_direction || 'horizontal')"
@@ -1274,15 +1275,15 @@
                                                             :circular="true"
                                                             :autoplay="layout_custom_is_roll(vss.config)"
                                                             :interval="layout_custom_roll_interval(vss.config)"
-                                                            :indicator-dots="layout_custom_indicator_show(vss.config)"
-                                                            indicator-color="rgba(0,0,0,.2)"
-                                                            indicator-active-color="#1677ff"
+                                                            :indicator-dots="false"
                                                             :display-multiple-items="layout_custom_roll_display(vss.config)"
-                                                            style="width:100%;">
+                                                            :next-margin="layout_custom_roll_next_margin(vss.config)"
+                                                            :style="layout_custom_roll_style(vss.config)"
+                                                            @change="layout_custom_roll_change(index, indexchn, indexlay, vss.config, $event)">
                                                             <swiper-item
                                                                 v-for="(dsrow, dsri) in layout_custom_ds_rows(vss.config)"
                                                                 :key="'croll-' + dsri">
-                                                                <view class="module-custom-ds-cell" :style="'width:100%;' + layout_custom_ds_item_style(vss.config)">
+                                                                <view class="module-custom-ds-cell" :style="layout_custom_roll_cell_style(vss.config)">
                                                                     <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).item_bg_image_style" :style="layout_custom_fc(vss.config).item_bg_image_style"></view>
                                                                         <view class="module-custom-canvas" :style="layout_custom_canvas_style(layout_custom_active_config(vss.config))">
                                                                             <view class="module-custom-canvas-inner">
@@ -1371,6 +1372,43 @@
                                                                 </view>
                                                             </swiper-item>
                                                         </swiper>
+                                                        <view
+                                                            v-if="layout_custom_indicator_show(vss.config) && layout_custom_nav_style(vss.config) === 'number'"
+                                                            class="module-custom-ds-indicator is-number"
+                                                            :class="'is-pos-' + layout_custom_nav_pos(vss.config)"
+                                                            :style="layout_custom_nav_box_style(vss.config) + layout_banner_fraction_style(vss.config)">
+                                                            <text class="num-line">
+                                                                <text class="cur" :style="layout_banner_fraction_cur_style(vss.config)">{{ layout_custom_roll_at(index, indexchn, indexlay) + 1 }}</text>
+                                                                <text class="sep">/</text>
+                                                                <text class="total">{{ layout_custom_roll_page_count(vss.config) }}</text>
+                                                            </text>
+                                                        </view>
+                                                        <view
+                                                            v-else-if="layout_custom_indicator_show(vss.config) && layout_custom_nav_style(vss.config) === 'progress'"
+                                                            class="module-custom-ds-indicator is-progress"
+                                                            :class="'is-pos-' + layout_custom_nav_pos(vss.config) + (layout_custom_nav_side(vss.config) ? ' is-side' : '')"
+                                                            :style="layout_custom_progress_style(vss.config)">
+                                                            <view
+                                                                v-for="pi in layout_custom_roll_pages(vss.config)"
+                                                                :key="'cind-p-' + pi"
+                                                                class="seg"
+                                                                :class="pi < layout_custom_roll_at(index, indexchn, indexlay) ? 'is-done' : (pi === layout_custom_roll_at(index, indexchn, indexlay) ? 'is-on' : '')">
+                                                                <view class="fill" :class="pi === layout_custom_roll_at(index, indexchn, indexlay) && layout_custom_is_roll(vss.config) ? 'is-run' : ''"></view>
+                                                            </view>
+                                                        </view>
+                                                        <view
+                                                            v-else-if="layout_custom_indicator_show(vss.config)"
+                                                            class="module-custom-ds-indicator"
+                                                            :class="'is-' + layout_custom_nav_style(vss.config) + ' is-pos-' + layout_custom_nav_pos(vss.config) + (layout_custom_nav_side(vss.config) ? ' is-side' : '')"
+                                                            :style="layout_custom_nav_box_style(vss.config)">
+                                                            <view
+                                                                v-for="pi in layout_custom_roll_pages(vss.config)"
+                                                                :key="'cind-' + pi"
+                                                                class="module-custom-ds-indicator-dot"
+                                                                :class="layout_custom_roll_at(index, indexchn, indexlay) === pi ? 'is-active' : ''"
+                                                                :style="layout_banner_dot_style(vss.config, layout_custom_roll_at(index, indexchn, indexlay) === pi)"></view>
+                                                        </view>
+                                                        </view>
                                                     </block>
                                                     <view v-else class="module-custom-ds-grid" :style="layout_custom_ds_grid_style(vss.config)">
                                                         <view
@@ -1518,7 +1556,9 @@
                 banner_clock: {},
                 banner_leave: {},
                 // 自定义画布实际渲染宽度（避免 H5 整窗 windowWidth 与窄画布不一致导致档位/高度错乱）
-                layout_custom_view_width: 0
+                layout_custom_view_width: 0,
+                // 自定义滑动指示器当前页（key: a-b-c）
+                custom_roll_pos: {}
             };
         },
 
@@ -3720,12 +3760,13 @@
             layout_custom_active_config(config) {
                 var resolved = this.layout_custom_resolve_screen(config);
                 var w = resolved.canvas_width;
-                // 循环多列时与 DIY/编辑器一致：设计坐标按「断点宽/列数」
+                // 循环多列时与 DIY/编辑器一致：设计坐标按「断点宽/列数」；纵向滑动是行数，不缩宽
                 var loop = !(String((config || {}).data_source_is_loop) === '0');
                 var is_custom = String((config || {}).is_custom_data || '0') === '1';
                 var ds = (config || {}).data_source || '';
+                var dir = String((config || {}).data_source_direction || 'vertical');
                 var col = this.layout_custom_ds_col(config);
-                if (loop && is_custom && ds && col > 1) {
+                if (loop && is_custom && ds && col > 1 && dir !== 'vertical-scroll') {
                     w = Math.max(1, Math.floor(w / col));
                 }
                 return {
@@ -3851,13 +3892,209 @@
                 }
                 return n * 1000;
             },
+            layout_custom_nav_style(config) {
+                var nav = config && config.carousel_nav_style;
+                if (['none', 'dot', 'number', 'line', 'progress'].indexOf(nav) === -1) {
+                    nav = (config && (config.indicator_is_show === 1 || config.indicator_is_show === '1')) ? 'dot' : 'none';
+                }
+                return nav;
+            },
+            layout_custom_nav_pos(config) {
+                var pos = config && config.carousel_nav_position;
+                if (['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'].indexOf(pos) === -1) {
+                    return this.layout_custom_nav_style(config) === 'number' ? 'br' : 'bc';
+                }
+                return pos;
+            },
+            layout_custom_nav_side(config) {
+                return ['tl', 'ml', 'bl', 'tr', 'mr', 'br'].indexOf(this.layout_custom_nav_pos(config)) >= 0;
+            },
+            layout_custom_nav_box_style(config) {
+                return this.layout_banner_inset_style(config);
+            },
+            // 进度条：用 interval_time 作为 --roll-wait，并带上激活色等变量
+            layout_custom_progress_style(config) {
+                var css = this.layout_custom_nav_box_style(config);
+                var n = parseInt(config && config.interval_time, 10);
+                if (!(n >= 1 && n <= 30)) {
+                    n = 3;
+                }
+                css += '--roll-wait:' + (n * 1000) + 'ms;';
+                css += '--roll-nav-color:' + this.layout_banner_field_color(config, 'carousel_nav_color', 'rgba(0,0,0,.15)') + ';';
+                css += '--roll-nav-active:' + this.layout_banner_field_color(config, 'carousel_nav_active_color', '#1677ff') + ';';
+                var radius = parseInt(config && config.carousel_nav_radius, 10);
+                var width = parseInt(config && config.carousel_nav_width, 10);
+                var height = parseInt(config && config.carousel_nav_height, 10);
+                if (radius > 0) {
+                    css += '--roll-nav-radius:' + radius + 'px;';
+                }
+                if (width > 0) {
+                    css += '--roll-nav-w:' + width + 'px;';
+                }
+                if (height > 0) {
+                    css += '--roll-nav-h:' + height + 'px;';
+                }
+                return css;
+            },
             layout_custom_indicator_show(config) {
-                var rows = this.layout_custom_ds_rows(config);
-                return !!(config && (config.indicator_is_show === 1 || config.indicator_is_show === '1') && rows.length > 1);
+                return !!(this.layout_custom_nav_style(config) !== 'none' && this.layout_custom_roll_page_count(config) > 1);
             },
             layout_custom_roll_display(config) {
-                // 每屏显示：横向=列数，纵向滑动=行数（平移/切屏都按每屏数量）
+                // 每屏显示：平移按列/行数；切屏每次一页（对齐 DIY）
+                if ((config && config.rolling_fashion) === 'cut-screen') {
+                    return 1;
+                }
                 return this.layout_custom_ds_col(config);
+            },
+            layout_custom_roll_page_count(config) {
+                var rows = this.layout_custom_ds_rows(config);
+                var display = Math.max(1, this.layout_custom_roll_display(config));
+                return Math.max(1, Math.ceil(rows.length / display));
+            },
+            layout_custom_roll_pages(config) {
+                var n = this.layout_custom_roll_page_count(config);
+                var arr = [];
+                for (var i = 0; i < n; i++) {
+                    arr.push(i);
+                }
+                return arr;
+            },
+            layout_custom_roll_key(a, b, c) {
+                return String(a) + '-' + String(b) + '-' + String(c);
+            },
+            layout_custom_roll_at(a, b, c) {
+                var v = this.custom_roll_pos[this.layout_custom_roll_key(a, b, c)];
+                return (typeof v === 'number' && v >= 0) ? v : 0;
+            },
+            layout_custom_roll_change(a, b, c, config, e) {
+                var cur = (e && e.detail && typeof e.detail.current === 'number') ? e.detail.current : 0;
+                var display = Math.max(1, this.layout_custom_roll_display(config));
+                var pages = this.layout_custom_roll_page_count(config);
+                var page = Math.floor(cur / display) % pages;
+                if (page < 0) {
+                    page = 0;
+                }
+                var key = this.layout_custom_roll_key(a, b, c);
+                this.$set(this.custom_roll_pos, key, page);
+            },
+            // 纵向平移：负 next-margin 做行间距；横向改用 cell margin，避免小程序 next-margin 无效
+            layout_custom_roll_next_margin(config) {
+                config = config || {};
+                if (config.rolling_fashion === 'cut-screen') {
+                    return '0px';
+                }
+                var dir = String(config.data_source_direction || '');
+                if (dir === 'horizontal') {
+                    return '0px';
+                }
+                var gap = this.layout_custom_gap(config, 'row');
+                if (!(gap > 0)) {
+                    return '0px';
+                }
+                return '-' + gap + 'px';
+            },
+            layout_custom_roll_cell_style(config) {
+                config = config || {};
+                var item = this.layout_custom_ds_item_style(config);
+                var dir = String(config.data_source_direction || '');
+                // 横向：用右边距做出列间距（对齐 DIY 视觉间距）
+                if (dir === 'horizontal' && config.rolling_fashion !== 'cut-screen') {
+                    var gap = this.layout_custom_gap(config, 'column');
+                    if (gap > 0) {
+                        return 'width:calc(100% - ' + gap + 'px);margin-right:' + gap + 'px;box-sizing:border-box;' + item;
+                    }
+                }
+                return 'width:100%;box-sizing:border-box;' + item;
+            },
+            // 从数据样式 CSS 解析上下内边距/外边距/边框，计入一屏高度（对齐 DIY）
+            layout_custom_css_vert_space(css) {
+                css = String(css || '');
+                var pick = function (shorthand, top_key, bottom_key) {
+                    var t = 0;
+                    var b = 0;
+                    var re_t = new RegExp(top_key + '\\s*:\\s*([\\d.]+)px', 'i');
+                    var re_b = new RegExp(bottom_key + '\\s*:\\s*([\\d.]+)px', 'i');
+                    var mt = css.match(re_t);
+                    var mb = css.match(re_b);
+                    if (mt) { t = parseFloat(mt[1]) || 0; }
+                    if (mb) { b = parseFloat(mb[1]) || 0; }
+                    if (!mt && !mb) {
+                        var re = new RegExp(shorthand + '\\s*:\\s*([^;]+)', 'i');
+                        var m = css.match(re);
+                        if (m) {
+                            var parts = String(m[1]).trim().split(/\s+/);
+                            var nums = [];
+                            for (var i = 0; i < parts.length; i++) {
+                                var n = parseFloat(parts[i]);
+                                nums.push(isNaN(n) ? 0 : n);
+                            }
+                            if (nums.length === 1) {
+                                t = b = nums[0];
+                            } else if (nums.length === 2 || nums.length === 3) {
+                                t = nums[0];
+                                b = nums[0];
+                            } else if (nums.length >= 4) {
+                                t = nums[0];
+                                b = nums[2];
+                            }
+                        }
+                    }
+                    return t + b;
+                };
+                return pick('padding', 'padding-top', 'padding-bottom')
+                    + pick('margin', 'margin-top', 'margin-bottom')
+                    + pick('border-width', 'border-top-width', 'border-bottom-width');
+            },
+            layout_custom_item_vert_space(config) {
+                config = config || {};
+                // 优先原始字段，其次 frontend_config.item_style
+                var keys = [
+                    ['style_data_padding_top', 'style_data_padding_bottom'],
+                    ['style_data_margin_top', 'style_data_margin_bottom'],
+                    ['style_data_border_width_top', 'style_data_border_width_bottom']
+                ];
+                var sum = 0;
+                var has_raw = false;
+                for (var i = 0; i < keys.length; i++) {
+                    var a = config[keys[i][0]];
+                    var b = config[keys[i][1]];
+                    if (a !== undefined && a !== null && a !== '') {
+                        sum += parseFloat(a) || 0;
+                        has_raw = true;
+                    }
+                    if (b !== undefined && b !== null && b !== '') {
+                        sum += parseFloat(b) || 0;
+                        has_raw = true;
+                    }
+                }
+                if (has_raw) {
+                    return Math.max(0, sum);
+                }
+                var fc = this.layout_custom_fc(config);
+                return Math.max(0, this.layout_custom_css_vert_space((fc.item_bg_color_style || '') + (fc.item_style || '')));
+            },
+            // 滑动容器高度：纵向 = (画布高+数据上下间距)×行数 + 行间距；横向 = 单条高度
+            layout_custom_roll_style(config) {
+                config = config || {};
+                var dir = String(config.data_source_direction || '');
+                var active = this.layout_custom_active_config(config);
+                var w = parseInt(active.canvas_width, 10) || 390;
+                var h = parseInt(active.canvas_height, 10);
+                if (w <= 0) { w = 390; }
+                if (isNaN(h) || h < 0) { h = 100; }
+                var scale = this.layout_custom_render_width() / w;
+                var canvas_h = Math.max(0, Math.round(h * scale * 100) / 100);
+                var item_h = canvas_h + this.layout_custom_item_vert_space(config);
+                if (dir === 'horizontal') {
+                    return 'width:100%;height:' + item_h + 'px;';
+                }
+                var col = this.layout_custom_ds_col(config);
+                var rows = this.layout_custom_ds_rows(config);
+                var show = Math.min(col, Math.max(1, rows.length));
+                var gap = this.layout_custom_gap(config, 'row');
+                // 对齐 DIY：一屏刚好放下 show 条（含行间距）
+                var swiper_h = item_h * show + gap * Math.max(0, show - 1);
+                return 'width:100%;height:' + swiper_h + 'px;';
             },
             layout_custom_ds_item_style(config) {
                 var fc = this.layout_custom_fc(config);
@@ -5054,7 +5291,41 @@
     .module-custom-canvas{position:relative;width:100%;overflow:hidden}
     .module-custom-canvas-inner{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%}
     .module-custom-ds-cell,.module-custom-ds-content{position:relative;box-sizing:border-box}
+    .module-custom-ds-roll-wrap{position:relative;width:100%}
     .module-custom-ds-roll{width:100%}
+    .module-custom-ds-indicator{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:var(--roll-nav-gap, 6px);pointer-events:none;box-sizing:border-box}
+    .module-custom-ds-indicator.is-pos-tl{top:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-pos-tc{top:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .module-custom-ds-indicator.is-pos-tr{top:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-pos-ml{top:50%;left:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .module-custom-ds-indicator.is-pos-mr{top:50%;right:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .module-custom-ds-indicator.is-pos-bl{bottom:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-pos-bc{bottom:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .module-custom-ds-indicator.is-pos-br{bottom:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-side{flex-direction:column}
+    .module-custom-ds-indicator-dot{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.2)}
+    /* 数字指示器：不要用外层 gap（那是圆点间距），否则 1 / 3 会被拉开 */
+    .module-custom-ds-indicator.is-number{display:inline-flex;flex-direction:row;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:0 !important}
+    .module-custom-ds-indicator.is-number.is-side{flex-direction:row}
+    .module-custom-ds-indicator.is-number .num-line{display:inline;white-space:nowrap;line-height:1}
+    .module-custom-ds-indicator.is-number .cur,
+    .module-custom-ds-indicator.is-number .sep,
+    .module-custom-ds-indicator.is-number .total{display:inline;white-space:nowrap;margin:0;padding:0}
+    .module-custom-ds-indicator.is-number .sep{margin:0}
+    .module-custom-ds-indicator.is-progress{width:var(--roll-nav-w, 120px);max-width:calc(100% - var(--roll-nav-inset, 10px) * 2);height:var(--roll-nav-h, 3px);gap:0;overflow:hidden;border-radius:var(--roll-nav-radius, 2px);background:var(--roll-nav-color, rgba(0,0,0,.15));align-items:stretch}
+    .module-custom-ds-indicator.is-progress.is-side{width:var(--roll-nav-h, 3px);max-width:none;height:var(--roll-nav-w, 120px);max-height:calc(100% - var(--roll-nav-inset, 10px) * 2);min-width:0;min-height:0}
+    .module-custom-ds-indicator.is-progress .seg{position:relative;flex:1 1 0;min-width:0;min-height:0;height:100%;overflow:hidden}
+    .module-custom-ds-indicator.is-progress.is-side .seg{width:100%;height:auto}
+    .module-custom-ds-indicator.is-progress .seg .fill{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--roll-nav-active, #1677ff);transform:scaleX(0);transform-origin:left center}
+    .module-custom-ds-indicator.is-progress.is-side .seg .fill{transform:scaleY(0);transform-origin:center top}
+    .module-custom-ds-indicator.is-progress .seg.is-done .fill{transform:scaleX(1)}
+    .module-custom-ds-indicator.is-progress.is-side .seg.is-done .fill{transform:scaleY(1)}
+    .module-custom-ds-indicator.is-progress .seg.is-on .fill:not(.is-run){transform:scaleX(1)}
+    .module-custom-ds-indicator.is-progress.is-side .seg.is-on .fill:not(.is-run){transform:scaleY(1)}
+    .module-custom-ds-indicator.is-progress .seg.is-on .fill.is-run{animation:layout-custom-progress-x var(--roll-wait, 3000ms) linear forwards}
+    .module-custom-ds-indicator.is-progress.is-side .seg.is-on .fill.is-run{animation-name:layout-custom-progress-y}
+    @keyframes layout-custom-progress-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes layout-custom-progress-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
     .module-custom-el{position:absolute;box-sizing:border-box}
     .module-custom-el-img-wrap{width:100%;height:100%;overflow:hidden}
     .module-custom-el-img{display:block;width:100%;height:100%}
