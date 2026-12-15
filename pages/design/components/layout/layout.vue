@@ -1262,49 +1262,209 @@
                                                 <block v-else-if="vss.value == 'html' && (vss.config.html || null) != null">
                                                     <mp-html :content="vss.config.html" />
                                                 </block>
-                                                <!-- 自定义画布（按屏宽选 sm/md/lg） -->
+                                                <!-- 自定义画布：对齐 DIY 通用→内容(整区)→数据(每条)→画布 -->
                                                 <block v-else-if="vss.value == 'custom'">
-                                                    <view class="module-custom-canvas" :style="layout_custom_canvas_style(layout_custom_active_config(vss.config))">
-                                                        <view class="module-custom-canvas-inner">
-                                                            <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
-                                                                <view
-                                                                    v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0"
-                                                                    class="module-custom-el"
-                                                                    :class="layout_custom_el_class(cel)"
-                                                                    :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
-                                                                    :data-value="layout_custom_el_url(cel)"
-                                                                    @tap="layout_url_event">
-                                                                    <view
-                                                                        v-if="cel.key == 'img' && layout_custom_el_img(cel)"
-                                                                        class="module-custom-el-img-wrap"
-                                                                        :style="layout_custom_el_img_wrap_style(cel, layout_custom_active_config(vss.config))">
-                                                                        <image
-                                                                            :src="layout_custom_el_img(cel)"
-                                                                            mode="aspectFill"
-                                                                            class="module-custom-el-img"
-                                                                            :style="layout_custom_el_img_radius_style(cel, layout_custom_active_config(vss.config))"></image>
-                                                                    </view>
-                                                                    <view
-                                                                        v-else-if="cel.key == 'line'"
-                                                                        class="module-custom-el-line"
-                                                                        :style="layout_custom_el_line_style(cel, layout_custom_active_config(vss.config))"></view>
-                                                                    <view
-                                                                        v-else-if="cel.key == 'icon'"
-                                                                        class="module-custom-el-icon"
-                                                                        :style="layout_custom_el_icon_wrap_style(cel, layout_custom_active_config(vss.config))">
-                                                                        <iconfont :name="'icon-' + layout_custom_el_icon_name(cel)" :size="layout_custom_el_icon_size(cel, layout_custom_active_config(vss.config))" :color="layout_custom_el_icon_color(cel)" propContainerDisplay="inline-flex"></iconfont>
-                                                                    </view>
-                                                                    <view
-                                                                        v-else-if="cel.key == 'panel'"
-                                                                        class="module-custom-el-panel"
-                                                                        :style="layout_custom_el_panel_style(cel, layout_custom_active_config(vss.config))"></view>
-                                                                    <view
-                                                                        v-else
-                                                                        class="module-custom-el-text"
-                                                                        :style="layout_custom_el_text_style(cel, layout_custom_active_config(vss.config))">{{ (cel.com_data && cel.com_data.text_title) || '' }}</view>
+                                                    <view class="module-custom-ds-content" :style="layout_custom_ds_content_style(vss.config)">
+                                                        <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).content_bg_image_style" :style="layout_custom_fc(vss.config).content_bg_image_style"></view>
+                                                    <block v-if="layout_custom_is_scroll(vss.config)">
+                                                        <swiper
+                                                            class="module-custom-ds-roll"
+                                                            :class="'is-' + (vss.config.data_source_direction || 'horizontal')"
+                                                            :vertical="String(vss.config.data_source_direction || '') === 'vertical-scroll'"
+                                                            :circular="true"
+                                                            :autoplay="layout_custom_is_roll(vss.config)"
+                                                            :interval="layout_custom_roll_interval(vss.config)"
+                                                            :indicator-dots="layout_custom_indicator_show(vss.config)"
+                                                            indicator-color="rgba(0,0,0,.2)"
+                                                            indicator-active-color="#1677ff"
+                                                            :display-multiple-items="layout_custom_roll_display(vss.config)"
+                                                            style="width:100%;">
+                                                            <swiper-item
+                                                                v-for="(dsrow, dsri) in layout_custom_ds_rows(vss.config)"
+                                                                :key="'croll-' + dsri">
+                                                                <view class="module-custom-ds-cell" :style="'width:100%;' + layout_custom_ds_item_style(vss.config)">
+                                                                    <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).item_bg_image_style" :style="layout_custom_fc(vss.config).item_bg_image_style"></view>
+                                                                        <view class="module-custom-canvas" :style="layout_custom_canvas_style(layout_custom_active_config(vss.config))">
+                                                                            <view class="module-custom-canvas-inner">
+                                                                                <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
+                                                                                    <view
+                                                                                        v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0"
+                                                                                        class="module-custom-el"
+                                                                                        :class="layout_custom_el_class(cel)"
+                                                                                        :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
+                                                                                        :data-value="layout_custom_el_url(cel, dsrow, vss.config)"
+                                                                                        @tap="layout_url_event">
+                                                                                        <view
+                                                                                            v-if="cel.key == 'img' && layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                            class="module-custom-el-img-wrap"
+                                                                                            :style="layout_custom_el_img_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                            <image
+                                                                                                :src="layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                                mode="aspectFill"
+                                                                                                class="module-custom-el-img"
+                                                                                                :style="layout_custom_el_img_radius_style(cel, layout_custom_active_config(vss.config))"></image>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'line'"
+                                                                                            class="module-custom-el-line"
+                                                                                            :style="layout_custom_el_line_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'icon'"
+                                                                                            class="module-custom-el-icon"
+                                                                                            :style="layout_custom_el_icon_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                            <iconfont :name="'icon-' + layout_custom_el_icon_name(cel)" :size="layout_custom_el_icon_size(cel, layout_custom_active_config(vss.config))" :color="layout_custom_el_icon_color(cel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'panel'"
+                                                                                            class="module-custom-el-panel"
+                                                                                            :style="layout_custom_el_panel_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'group'"
+                                                                                            class="module-custom-el-group-inner">
+                                                                                            <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
+                                                                                                <view
+                                                                                                    v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group'"
+                                                                                                    class="module-custom-el"
+                                                                                                    :class="layout_custom_el_class(gcel)"
+                                                                                                    :style="layout_custom_group_child_style(gcel, cel, gcei)"
+                                                                                                    :data-value="layout_custom_el_url(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config)"
+                                                                                                    @tap.stop="layout_url_event">
+                                                                                                    <view
+                                                                                                        v-if="gcel.key == 'img' && layout_custom_el_img(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config)"
+                                                                                                        class="module-custom-el-img-wrap"
+                                                                                                        :style="layout_custom_el_img_wrap_style(gcel, layout_custom_group_config(cel))">
+                                                                                                        <image
+                                                                                                            :src="layout_custom_el_img(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config)"
+                                                                                                            mode="aspectFill"
+                                                                                                            class="module-custom-el-img"
+                                                                                                            :style="layout_custom_el_img_radius_style(gcel, layout_custom_group_config(cel))"></image>
+                                                                                                    </view>
+                                                                                                    <view
+                                                                                                        v-else-if="gcel.key == 'line'"
+                                                                                                        class="module-custom-el-line"
+                                                                                                        :style="layout_custom_el_line_style(gcel, layout_custom_group_config(cel))"></view>
+                                                                                                    <view
+                                                                                                        v-else-if="gcel.key == 'icon'"
+                                                                                                        class="module-custom-el-icon"
+                                                                                                        :style="layout_custom_el_icon_wrap_style(gcel, layout_custom_group_config(cel))">
+                                                                                                        <iconfont :name="'icon-' + layout_custom_el_icon_name(gcel)" :size="layout_custom_el_icon_size(gcel, layout_custom_group_config(cel))" :color="layout_custom_el_icon_color(gcel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                    </view>
+                                                                                                    <view
+                                                                                                        v-else-if="gcel.key == 'panel'"
+                                                                                                        class="module-custom-el-panel"
+                                                                                                        :style="layout_custom_el_panel_style(gcel, layout_custom_group_config(cel))"></view>
+                                                                                                    <view
+                                                                                                        v-else
+                                                                                                        class="module-custom-el-text"
+                                                                                                        :style="layout_custom_el_text_style(gcel, layout_custom_group_config(cel))">{{ layout_custom_el_text(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config) }}</view>
+                                                                                                </view>
+                                                                                            </block>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else
+                                                                                            class="module-custom-el-text"
+                                                                                            :style="layout_custom_el_text_style(cel, layout_custom_active_config(vss.config))">{{ layout_custom_el_text(cel, dsrow, vss.config) }}</view>
+                                                                                    </view>
+                                                                                </block>
+                                                                            </view>
+                                                                        </view>
                                                                 </view>
-                                                            </block>
+                                                            </swiper-item>
+                                                        </swiper>
+                                                    </block>
+                                                    <view v-else class="module-custom-ds-grid" :style="layout_custom_ds_grid_style(vss.config)">
+                                                        <view
+                                                            v-for="(dsrow, dsri) in layout_custom_ds_rows(vss.config)"
+                                                            :key="dsri"
+                                                            class="module-custom-ds-cell"
+                                                            :style="layout_custom_ds_cell_style(vss.config)">
+                                                            <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).item_bg_image_style" :style="layout_custom_fc(vss.config).item_bg_image_style"></view>
+                                                                <view class="module-custom-canvas" :style="layout_custom_canvas_style(layout_custom_active_config(vss.config))">
+                                                                    <view class="module-custom-canvas-inner">
+                                                                        <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
+                                                                            <view
+                                                                                v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0"
+                                                                                class="module-custom-el"
+                                                                                :class="layout_custom_el_class(cel)"
+                                                                                :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
+                                                                                :data-value="layout_custom_el_url(cel, dsrow, vss.config)"
+                                                                                @tap="layout_url_event">
+                                                                                <view
+                                                                                    v-if="cel.key == 'img' && layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                    class="module-custom-el-img-wrap"
+                                                                                    :style="layout_custom_el_img_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                    <image
+                                                                                        :src="layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                        mode="aspectFill"
+                                                                                        class="module-custom-el-img"
+                                                                                        :style="layout_custom_el_img_radius_style(cel, layout_custom_active_config(vss.config))"></image>
+                                                                                </view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'line'"
+                                                                                    class="module-custom-el-line"
+                                                                                    :style="layout_custom_el_line_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'icon'"
+                                                                                    class="module-custom-el-icon"
+                                                                                    :style="layout_custom_el_icon_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                    <iconfont :name="'icon-' + layout_custom_el_icon_name(cel)" :size="layout_custom_el_icon_size(cel, layout_custom_active_config(vss.config))" :color="layout_custom_el_icon_color(cel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                </view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'panel'"
+                                                                                    class="module-custom-el-panel"
+                                                                                    :style="layout_custom_el_panel_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'group'"
+                                                                                    class="module-custom-el-group-inner">
+                                                                                    <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
+                                                                                        <view
+                                                                                            v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group'"
+                                                                                            class="module-custom-el"
+                                                                                            :class="layout_custom_el_class(gcel)"
+                                                                                            :style="layout_custom_group_child_style(gcel, cel, gcei)"
+                                                                                            :data-value="layout_custom_el_url(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config)"
+                                                                                            @tap.stop="layout_url_event">
+                                                                                            <view
+                                                                                                v-if="gcel.key == 'img' && layout_custom_el_img(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config)"
+                                                                                                class="module-custom-el-img-wrap"
+                                                                                                :style="layout_custom_el_img_wrap_style(gcel, layout_custom_group_config(cel))">
+                                                                                                <image
+                                                                                                    :src="layout_custom_el_img(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config)"
+                                                                                                    mode="aspectFill"
+                                                                                                    class="module-custom-el-img"
+                                                                                                    :style="layout_custom_el_img_radius_style(gcel, layout_custom_group_config(cel))"></image>
+                                                                                            </view>
+                                                                                            <view
+                                                                                                v-else-if="gcel.key == 'line'"
+                                                                                                class="module-custom-el-line"
+                                                                                                :style="layout_custom_el_line_style(gcel, layout_custom_group_config(cel))"></view>
+                                                                                            <view
+                                                                                                v-else-if="gcel.key == 'icon'"
+                                                                                                class="module-custom-el-icon"
+                                                                                                :style="layout_custom_el_icon_wrap_style(gcel, layout_custom_group_config(cel))">
+                                                                                                <iconfont :name="'icon-' + layout_custom_el_icon_name(gcel)" :size="layout_custom_el_icon_size(gcel, layout_custom_group_config(cel))" :color="layout_custom_el_icon_color(gcel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                            </view>
+                                                                                            <view
+                                                                                                v-else-if="gcel.key == 'panel'"
+                                                                                                class="module-custom-el-panel"
+                                                                                                :style="layout_custom_el_panel_style(gcel, layout_custom_group_config(cel))"></view>
+                                                                                            <view
+                                                                                                v-else
+                                                                                                class="module-custom-el-text"
+                                                                                                :style="layout_custom_el_text_style(gcel, layout_custom_group_config(cel))">{{ layout_custom_el_text(gcel, layout_custom_group_source_row(cel, dsrow, vss.config), vss.config) }}</view>
+                                                                                        </view>
+                                                                                    </block>
+                                                                                </view>
+                                                                                <view
+                                                                                    v-else
+                                                                                    class="module-custom-el-text"
+                                                                                    :style="layout_custom_el_text_style(cel, layout_custom_active_config(vss.config))">{{ layout_custom_el_text(cel, dsrow, vss.config) }}</view>
+                                                                            </view>
+                                                                        </block>
+                                                                    </view>
+                                                                </view>
                                                         </view>
+                                                    </view>
                                                     </view>
                                                 </block>
                                             </view>
@@ -3559,14 +3719,228 @@
             },
             layout_custom_active_config(config) {
                 var resolved = this.layout_custom_resolve_screen(config);
+                var w = resolved.canvas_width;
+                // 循环多列时与 DIY/编辑器一致：设计坐标按「断点宽/列数」
+                var loop = !(String((config || {}).data_source_is_loop) === '0');
+                var is_custom = String((config || {}).is_custom_data || '0') === '1';
+                var ds = (config || {}).data_source || '';
+                var col = this.layout_custom_ds_col(config);
+                if (loop && is_custom && ds && col > 1) {
+                    w = Math.max(1, Math.floor(w / col));
+                }
                 return {
-                    canvas_width: resolved.canvas_width,
+                    canvas_width: w,
                     canvas_height: resolved.canvas_height,
                     custom_list: resolved.custom_list
                 };
             },
             layout_custom_active_list(config) {
                 return this.layout_custom_resolve_screen(config).custom_list || [];
+            },
+            layout_custom_ds_rows(config) {
+                config = config || {};
+                var ds = config.data_source || '';
+                var loop = !(String(config.data_source_is_loop) === '0');
+                var dsc = config.data_source_content || {};
+                var rows = [];
+                if (ds) {
+                    var dtype = parseInt(dsc.data_type, 10) || 0;
+                    if (dtype === 1 && Array.isArray(dsc.data_auto_list) && dsc.data_auto_list.length) {
+                        rows = dsc.data_auto_list.map(function (it) {
+                            return { data: it, id: (it && it.id) || '' };
+                        });
+                    } else if (Array.isArray(dsc.data_list) && dsc.data_list.length) {
+                        rows = dsc.data_list;
+                    }
+                }
+                if (!loop || !ds || !rows.length) {
+                    return [{}];
+                }
+                return rows;
+            },
+            layout_custom_ds_row_data(row, config) {
+                row = row || {};
+                config = config || {};
+                var data = {};
+                // 指定商品/文章/筛选结果在 row.data；无 data 时用行自身
+                if (row.data && typeof row.data === 'object' && !Array.isArray(row.data)) {
+                    data = Object.assign({}, row.data);
+                } else if (row && typeof row === 'object') {
+                    data = Object.assign({}, row);
+                    delete data.new_title;
+                    delete data.new_cover;
+                    delete data.data_id;
+                }
+                // 对齐 DIY：指定数据可覆盖封面/标题
+                var cover = '';
+                if (row.new_cover != null && row.new_cover !== '') {
+                    if (Array.isArray(row.new_cover) && row.new_cover[0] && row.new_cover[0].url) {
+                        cover = String(row.new_cover[0].url);
+                    } else if (typeof row.new_cover === 'object' && row.new_cover.url) {
+                        cover = String(row.new_cover.url);
+                    } else if (typeof row.new_cover !== 'object') {
+                        cover = String(row.new_cover);
+                    }
+                }
+                if (cover) {
+                    data.images = cover;
+                    data.cover = cover;
+                }
+                if (row.new_title) {
+                    data.title = String(row.new_title);
+                }
+                return data;
+            },
+            layout_custom_nested_get(obj, path) {
+                if (!obj || path == null || path === '') {
+                    return '';
+                }
+                var keys = String(path).split('.');
+                var cur = obj;
+                for (var i = 0; i < keys.length; i++) {
+                    if (cur == null || typeof cur !== 'object' || cur[keys[i]] == null) {
+                        return '';
+                    }
+                    cur = cur[keys[i]];
+                }
+                if (typeof cur === 'object') {
+                    return '';
+                }
+                return String(cur);
+            },
+            layout_custom_field_id(field) {
+                if (field == null || field === '') {
+                    return '';
+                }
+                if (typeof field === 'object') {
+                    return field.id == null ? '' : field.id;
+                }
+                return field;
+            },
+            layout_custom_fc(config) {
+                return (config && config.frontend_config) || {};
+            },
+            layout_custom_gap(config, which) {
+                config = config || {};
+                var fc = this.layout_custom_fc(config);
+                var key = which === 'row' ? 'row_gap' : 'column_gap';
+                var style_key = which === 'row' ? 'style_row_gap' : 'style_column_gap';
+                var n = parseInt(fc[key] != null ? fc[key] : config[style_key], 10);
+                if (isNaN(n)) {
+                    n = 8;
+                }
+                return Math.max(0, n);
+            },
+            layout_custom_is_scroll(config) {
+                var dir = String((config && config.data_source_direction) || '');
+                if (dir !== 'vertical-scroll' && dir !== 'horizontal') {
+                    return false;
+                }
+                var rows = this.layout_custom_ds_rows(config);
+                var ds = config && config.data_source;
+                var loop = !(String(config && config.data_source_is_loop) === '0');
+                return !!(ds && loop && rows.length > 0);
+            },
+            layout_custom_is_roll(config) {
+                return !(config && (config.is_roll === 0 || config.is_roll === '0' || config.is_roll === false));
+            },
+            layout_custom_roll_interval(config) {
+                var n = parseInt(config && config.interval_time, 10);
+                if (!(n >= 1 && n <= 30)) {
+                    n = 3;
+                }
+                return n * 1000;
+            },
+            layout_custom_indicator_show(config) {
+                var rows = this.layout_custom_ds_rows(config);
+                return !!(config && (config.indicator_is_show === 1 || config.indicator_is_show === '1') && rows.length > 1);
+            },
+            layout_custom_roll_display(config) {
+                // 每屏显示：横向=列数，纵向滑动=行数（平移/切屏都按每屏数量）
+                return this.layout_custom_ds_col(config);
+            },
+            layout_custom_ds_item_style(config) {
+                var fc = this.layout_custom_fc(config);
+                // 不加 width，避免覆盖网格多列的 calc 宽度
+                return 'position:relative;box-sizing:border-box;' + (fc.item_bg_color_style || '') + (fc.item_style || '');
+            },
+            layout_custom_ds_content_style(config) {
+                var fc = this.layout_custom_fc(config);
+                return 'position:relative;box-sizing:border-box;' + (fc.content_bg_color_style || '') + (fc.content_style || '');
+            },
+            layout_custom_ds_grid_style(config) {
+                var rows = this.layout_custom_ds_rows(config);
+                if (rows.length <= 1 && !(config && config.data_source && String(config.data_source_is_loop) !== '0' && rows[0] && (rows[0].data || rows[0].id))) {
+                    return 'width:100%;';
+                }
+                var col_gap = this.layout_custom_gap(config, 'column');
+                var row_gap = this.layout_custom_gap(config, 'row');
+                var dir = String((config && config.data_source_direction) || 'vertical');
+                var gap_css = 'gap:' + row_gap + 'px ' + col_gap + 'px;';
+                if (dir === 'vertical-scroll') {
+                    gap_css = 'row-gap:' + row_gap + 'px;';
+                } else if (dir === 'horizontal') {
+                    gap_css = 'column-gap:' + col_gap + 'px;';
+                }
+                return 'display:flex;flex-wrap:wrap;' + gap_css + 'width:100%;box-sizing:border-box;';
+            },
+            layout_custom_ds_col(config) {
+                config = config || {};
+                // 纵向展示/横向滑动=列；纵向滑动=行；uniapp 按小屏；兼容旧单字段
+                var col = parseInt(config.data_source_carousel_col_sm, 10);
+                if (!(col >= 1 && col <= 4)) {
+                    col = parseInt(config.data_source_carousel_col, 10) || 1;
+                }
+                return Math.max(1, Math.min(4, col));
+            },
+            layout_custom_ds_cell_style(config) {
+                config = config || {};
+                var ds = config.data_source || '';
+                var loop = !(String(config.data_source_is_loop) === '0');
+                var col = this.layout_custom_ds_col(config);
+                var rows = this.layout_custom_ds_rows(config);
+                var item = this.layout_custom_ds_item_style(config);
+                if (!ds || !loop || rows.length <= 1) {
+                    return 'width:100%;' + item;
+                }
+                var gap = this.layout_custom_gap(config, 'column');
+                // width 放最后，避免被其它样式覆盖
+                return item + 'width:calc((100% - ' + ((col - 1) * gap) + 'px) / ' + col + ');';
+            },
+            layout_custom_group_source_row(cel, dsrow, config) {
+                var src = this.layout_custom_ds_row_data(dsrow, config);
+                var cd = (cel && cel.com_data) || {};
+                var fid = this.layout_custom_field_id(cd.data_source_field);
+                if (fid && src && Array.isArray(src[fid]) && src[fid][0]) {
+                    return src[fid][0];
+                }
+                return src;
+            },
+            layout_custom_el_text(cel, dsrow, config) {
+                var cd = (cel && cel.com_data) || {};
+                var txt = cd.text_title || '';
+                var src = this.layout_custom_ds_row_data(dsrow, config);
+                var field = cd.data_source_field;
+                var ids = [];
+                if (field && typeof field === 'object' && Array.isArray(field.id)) {
+                    ids = field.id;
+                } else {
+                    var one = this.layout_custom_field_id(field);
+                    if (one) {
+                        ids = [one];
+                    }
+                }
+                if (src && ids.length) {
+                    var parts = [];
+                    for (var i = 0; i < ids.length; i++) {
+                        parts.push(this.layout_custom_nested_get(src, ids[i]));
+                    }
+                    var bound = parts.join('');
+                    if (bound) {
+                        return bound;
+                    }
+                }
+                return txt;
             },
             layout_custom_canvas_style(config) {
                 config = config || {};
@@ -3592,6 +3966,24 @@
                 return 'module-custom-el-' + key + (anim ? (' ' + anim) : '');
             },
 
+            layout_custom_group_list(cel) {
+                var cd = (cel && cel.com_data) || {};
+                return Array.isArray(cd.custom_list) ? cd.custom_list : [];
+            },
+
+            layout_custom_group_config(cel) {
+                var cd = (cel && cel.com_data) || {};
+                return {
+                    canvas_width: Math.max(1, parseFloat(cd.com_width) || 200),
+                    canvas_height: Math.max(1, parseFloat(cd.com_height) || 160),
+                    custom_list: Array.isArray(cd.custom_list) ? cd.custom_list : []
+                };
+            },
+
+            layout_custom_group_child_style(gcel, groupCel, index) {
+                return this.layout_custom_el_style(gcel, this.layout_custom_group_config(groupCel), index);
+            },
+
             layout_custom_el_style(cel, config, index) {
                 cel = cel || {};
                 config = config || {};
@@ -3613,12 +4005,22 @@
                 return 'position:absolute;left:' + ((x / w) * 100) + '%;top:' + ((y / h) * 100) + '%;width:' + ((ew / w) * 100) + '%;height:' + ((eh / h) * 100) + '%;z-index:' + z + ';box-sizing:border-box;';
             },
 
-            layout_custom_el_img(cel) {
+            layout_custom_el_img(cel, dsrow, config) {
                 var cd = (cel && cel.com_data) || {};
+                var img = '';
                 if (cd.img && cd.img[0] && cd.img[0].url) {
-                    return cd.img[0].url;
+                    img = cd.img[0].url;
+                } else {
+                    img = cd.images || '';
                 }
-                return cd.images || '';
+                if (!img) {
+                    var src = this.layout_custom_ds_row_data(dsrow, config);
+                    var fid = this.layout_custom_field_id(cd.data_source_field);
+                    if (fid) {
+                        img = this.layout_custom_nested_get(src, fid);
+                    }
+                }
+                return img;
             },
 
             layout_custom_el_img_wrap_style(cel, config) {
@@ -3781,12 +4183,22 @@
                 return css;
             },
 
-            layout_custom_el_url(cel) {
+            layout_custom_el_url(cel, dsrow, config) {
                 var cd = (cel && cel.com_data) || {};
+                var url = '';
                 if (cd.link && typeof cd.link === 'object') {
-                    return cd.link.url || cd.link.value || '';
+                    url = cd.link.url || cd.link.value || '';
+                } else {
+                    url = cd.url || '';
                 }
-                return cd.url || '';
+                if (!url) {
+                    var src = this.layout_custom_ds_row_data(dsrow, config);
+                    var fid = this.layout_custom_field_id(cd.data_source_link_field);
+                    if (fid) {
+                        url = this.layout_custom_nested_get(src, fid);
+                    }
+                }
+                return url;
             },
 
             // 魔方格子本身有尺寸：铺满→aspectFill，否则 aspectFit（对齐 Web object-fit）
@@ -4641,12 +5053,17 @@
     .data-magic-html{height:100%;overflow:auto;box-sizing:border-box;padding:16rpx;font-size:26rpx;line-height:1.6}
     .module-custom-canvas{position:relative;width:100%;overflow:hidden}
     .module-custom-canvas-inner{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%}
+    .module-custom-ds-cell,.module-custom-ds-content{position:relative;box-sizing:border-box}
+    .module-custom-ds-roll{width:100%}
     .module-custom-el{position:absolute;box-sizing:border-box}
     .module-custom-el-img-wrap{width:100%;height:100%;overflow:hidden}
     .module-custom-el-img{display:block;width:100%;height:100%}
     .module-custom-el-text{width:100%;height:100%;overflow:hidden}
     .module-custom-el-line,.module-custom-el-panel{width:100%;height:100%}
     .module-custom-el-icon{width:100%;height:100%}
+    .module-custom-el-group-inner{position:relative;width:100%;height:100%;overflow:hidden;box-sizing:border-box}
+    .module-custom-ds-grid{width:100%}
+    .module-custom-ds-cell{box-sizing:border-box}
     .item-data-magic .data-magic-module{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
     .item-data-magic .data-magic-module.is-list{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;display:flex;flex-direction:column;overflow:hidden}
     .item-data-magic .data-magic-list-scroll{flex:1 1 auto;width:100%;height:0;min-height:0}
