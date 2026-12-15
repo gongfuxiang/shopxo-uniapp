@@ -3530,10 +3530,12 @@
                 if (!screens || typeof screens !== 'object') {
                     var legacy_w = parseInt(config.canvas_width, 10) || 390;
                     if (legacy_w <= 0) { legacy_w = 390; }
+                    var legacy_h = parseInt(config.canvas_height, 10);
+                    if (isNaN(legacy_h) || legacy_h < 0) { legacy_h = 100; }
                     return {
                         bp: bp,
                         canvas_width: legacy_w,
-                        canvas_height: parseInt(config.canvas_height, 10) || 100,
+                        canvas_height: legacy_h,
                         custom_list: config.custom_list || []
                     };
                 }
@@ -3546,10 +3548,12 @@
                     }
                 }
                 var screen = screens[key] || {};
+                var sh = parseInt(screen.canvas_height, 10);
+                if (isNaN(sh) || sh < 0) { sh = 100; }
                 return {
                     bp: key,
                     canvas_width: this.layout_custom_bp_width(key),
-                    canvas_height: parseInt(screen.canvas_height, 10) || 100,
+                    canvas_height: sh,
                     custom_list: screen.custom_list || []
                 };
             },
@@ -3567,12 +3571,12 @@
             layout_custom_canvas_style(config) {
                 config = config || {};
                 var w = parseInt(config.canvas_width, 10) || 390;
-                var h = parseInt(config.canvas_height, 10) || 200;
+                var h = parseInt(config.canvas_height, 10);
                 if (w <= 0) { w = 390; }
-                if (h < 40) { h = 40; }
-                // 按画布实测宽显式算高度（不依赖 aspect-ratio / padding-bottom 在各端表现）
+                if (isNaN(h) || h < 0) { h = 100; }
+                // 按画布实测宽显式算高度；允许设计高为 0
                 var scale = this.layout_custom_render_width() / w;
-                var real_h = Math.max(1, Math.round(h * scale * 100) / 100);
+                var real_h = Math.max(0, Math.round(h * scale * 100) / 100);
                 return 'position:relative;width:100%;height:' + real_h + 'px;overflow:hidden;';
             },
 
@@ -3592,7 +3596,8 @@
                 cel = cel || {};
                 config = config || {};
                 var w = parseInt(config.canvas_width, 10) || 390;
-                var h = parseInt(config.canvas_height, 10) || 200;
+                var h = parseInt(config.canvas_height, 10);
+                if (isNaN(h) || h < 0) { h = 100; }
                 var cd = cel.com_data || {};
                 var loc = cel.location || {};
                 var x = parseFloat(loc.x) || 0;
@@ -3601,6 +3606,10 @@
                 var eh = parseFloat(cd.com_height) || (cel.key == 'img' ? 50 : 24);
                 var list = config.custom_list || [];
                 var z = Math.max(0, list.length - 1 - (index || 0));
+                // 高度为 0 时避免除零，元素收拢到顶部不可见区域
+                if (h <= 0) {
+                    return 'position:absolute;left:' + ((x / w) * 100) + '%;top:0;width:' + ((ew / w) * 100) + '%;height:0;z-index:' + z + ';box-sizing:border-box;overflow:hidden;';
+                }
                 return 'position:absolute;left:' + ((x / w) * 100) + '%;top:' + ((y / h) * 100) + '%;width:' + ((ew / w) * 100) + '%;height:' + ((eh / h) * 100) + '%;z-index:' + z + ';box-sizing:border-box;';
             },
 
