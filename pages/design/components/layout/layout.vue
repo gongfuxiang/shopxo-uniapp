@@ -1294,7 +1294,7 @@
                                                                             <view class="module-custom-canvas-inner">
                                                                                 <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
                                                                                     <view
-                                                                                        v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0"
+                                                                                        v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0 && layout_custom_el_condition_pass(cel, dsrow, vss.config)"
                                                                                         class="module-custom-el"
                                                                                         :class="layout_custom_el_class(cel)"
                                                                                         :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
@@ -1356,7 +1356,7 @@
                                                                                                             <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
                                                                                                                 <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
                                                                                                                     <view
-                                                                                                                        v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group'"
+                                                                                                                        v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
                                                                                                                         class="module-custom-el"
                                                                                                                         :class="layout_custom_el_class(gcel)"
                                                                                                                         :style="layout_custom_group_child_style(gcel, cel, gcei)"
@@ -1450,7 +1450,7 @@
                                                                                                         <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
                                                                                                             <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
                                                                                                                 <view
-                                                                                                                    v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group'"
+                                                                                                                    v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
                                                                                                                     class="module-custom-el"
                                                                                                                     :class="layout_custom_el_class(gcel)"
                                                                                                                     :style="layout_custom_group_child_style(gcel, cel, gcei)"
@@ -1558,7 +1558,7 @@
                                                                     <view class="module-custom-canvas-inner">
                                                                         <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
                                                                             <view
-                                                                                v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0"
+                                                                                v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0 && layout_custom_el_condition_pass(cel, dsrow, vss.config)"
                                                                                 class="module-custom-el"
                                                                                 :class="layout_custom_el_class(cel)"
                                                                                 :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
@@ -1620,7 +1620,7 @@
                                                                                                     <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
                                                                                                         <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
                                                                                                             <view
-                                                                                                                v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group'"
+                                                                                                                v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
                                                                                                                 class="module-custom-el"
                                                                                                                 :class="layout_custom_el_class(gcel)"
                                                                                                                 :style="layout_custom_group_child_style(gcel, cel, gcei)"
@@ -1714,7 +1714,7 @@
                                                                                                 <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
                                                                                                     <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
                                                                                                         <view
-                                                                                                            v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group'"
+                                                                                                            v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
                                                                                                             class="module-custom-el"
                                                                                                             :class="layout_custom_el_class(gcel)"
                                                                                                             :style="layout_custom_group_child_style(gcel, cel, gcei)"
@@ -4125,6 +4125,112 @@
                     return field.id == null ? '' : field.id;
                 }
                 return field;
+            },
+            // 条件显示（对齐 DIY com_data.condition）
+            layout_custom_nested_get_raw(obj, path) {
+                if (!obj || path == null || path === '') {
+                    return undefined;
+                }
+                var keys = String(path).split('.');
+                var cur = obj;
+                for (var i = 0; i < keys.length; i++) {
+                    if (cur == null || typeof cur !== 'object' || cur[keys[i]] == null) {
+                        return undefined;
+                    }
+                    cur = cur[keys[i]];
+                }
+                return cur;
+            },
+            layout_custom_condition_normalize(cond) {
+                cond = cond || {};
+                var field = String(cond.field == null ? '' : cond.field);
+                if (field.indexOf('{|}') >= 0) {
+                    field = field.split('{|}')[0];
+                }
+                var type = String(cond.type == null ? '' : cond.type);
+                var allow = ['is-empty', 'is-not-empty', 'greater-than', 'less-than', 'equal', 'contains', 'does-not-contain'];
+                if (allow.indexOf(type) < 0) {
+                    type = '';
+                }
+                return { field: field, type: type, value: (cond.value == null ? '' : cond.value) };
+            },
+            layout_custom_condition_match(val, type, expect) {
+                var s = (val == null) ? '' : String(val);
+                var es = (expect == null) ? '' : String(expect);
+                var en = Number(expect);
+                var is_num_like = function (v) {
+                    if (typeof v === 'number' && isFinite(v)) {
+                        return true;
+                    }
+                    if (typeof v !== 'string') {
+                        return false;
+                    }
+                    var t = String(v).trim();
+                    return t !== '' && isFinite(Number(t));
+                };
+                switch (type) {
+                    case 'contains':
+                    case 'does-not-contain':
+                        if (es === '') {
+                            return true;
+                        }
+                        var hit = s.indexOf(es) >= 0;
+                        return type === 'contains' ? hit : !hit;
+                    case 'is-empty':
+                    case 'is-not-empty': {
+                        var empty = false;
+                        if (Array.isArray(val)) {
+                            empty = val.length === 0;
+                        } else if (val && typeof val === 'object') {
+                            empty = Object.keys(val).length === 0;
+                        } else {
+                            var ts = String(s).trim();
+                            empty = (ts === '' || ts === '{}' || ts === '[]');
+                        }
+                        return type === 'is-empty' ? empty : !empty;
+                    }
+                    case 'greater-than':
+                    case 'less-than':
+                    case 'equal': {
+                        var num;
+                        if (is_num_like(val)) {
+                            num = Number(val);
+                        } else if (Array.isArray(val)) {
+                            num = val.length;
+                        } else if (typeof val === 'string') {
+                            num = s.length;
+                        } else if (val && typeof val === 'object') {
+                            num = Object.keys(val).length;
+                        } else {
+                            return true;
+                        }
+                        if (type === 'greater-than') {
+                            return num > en;
+                        }
+                        if (type === 'less-than') {
+                            return num < en;
+                        }
+                        return num === en;
+                    }
+                    default:
+                        return true;
+                }
+            },
+            layout_custom_el_condition_pass(cel, dsrow, config) {
+                var cd = (cel && cel.com_data) || {};
+                var c = this.layout_custom_condition_normalize(cd.condition);
+                if (!c.field || !c.type) {
+                    return true;
+                }
+                var src = this.layout_custom_ds_row_data(dsrow, config);
+                var raw = this.layout_custom_nested_get_raw(src, c.field);
+                if (raw === undefined && dsrow && dsrow.data) {
+                    raw = this.layout_custom_nested_get_raw(dsrow.data, c.field);
+                }
+                if (raw === undefined || raw === null) {
+                    return true;
+                }
+                return this.layout_custom_condition_match(raw, c.type, c.value);
             },
             layout_custom_fc(config) {
                 return (config && config.frontend_config) || {};
