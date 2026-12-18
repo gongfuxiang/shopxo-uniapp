@@ -1,17 +1,3 @@
-<template>
-    <view class="notice-marquee" :style="color_style || ''">
-        <view class="notice-marquee-inner">
-            <text class="notice-marquee-measure" :style="color_style">{{ show_text }}</text>
-            <view
-                class="notice-marquee-track"
-                :style="'transform:translateX(' + offset + 'px);'"
-            >
-                <text class="notice-marquee-text" :style="color_style">{{ show_text }}</text>
-                <text class="notice-marquee-text" :style="color_style">{{ show_text }}</text>
-            </view>
-        </view>
-    </view>
-</template>
 <script>
     export default {
         props: {
@@ -88,12 +74,14 @@
             this.clear_timer();
         },
         methods: {
+            // 清除定时器
             clear_timer() {
                 if (this.timer) {
                     clearInterval(this.timer);
                     this.timer = null;
                 }
             },
+            // 估算文案宽度
             estimate_width(text) {
                 var px = 0;
                 var font_size = 14;
@@ -106,6 +94,7 @@
                 }
                 return Math.max(px + 24, 40);
             },
+            // 测量宽度并开始滚动
             measure_and_start() {
                 var self = this;
                 this.clear_timer();
@@ -128,6 +117,7 @@
                     })
                     .exec();
             },
+            // 启动滚动定时器
             start_timer() {
                 var self = this;
                 this.clear_timer();
@@ -147,47 +137,3 @@
         }
     };
 </script>
-<style scoped>
-    .notice-marquee {
-        flex: 1;
-        min-width: 0;
-        height: 1.8em;
-        min-height: 56rpx;
-        line-height: 1.4;
-        overflow: hidden;
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-    .notice-marquee-inner {
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-    .notice-marquee-measure {
-        position: absolute;
-        left: 0;
-        top: 0;
-        opacity: 0;
-        pointer-events: none;
-        white-space: nowrap;
-        padding-right: 48rpx;
-        line-height: 1.4;
-    }
-    .notice-marquee-track {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        align-items: center;
-        white-space: nowrap;
-    }
-    .notice-marquee-text {
-        flex-shrink: 0;
-        padding-right: 48rpx;
-        line-height: 1.4;
-        white-space: nowrap;
-    }
-</style>

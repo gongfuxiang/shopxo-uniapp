@@ -1,40 +1,3 @@
-<template>
-    <view :class="'module-list-rolling ' + (navDotEnt || '') + ' is-pos-' + nav_pos" :style="roll_style">
-        <scroll-view
-            class="module-list-rolling-scroll"
-            scroll-x
-            :scroll-left="scroll_left"
-            :scroll-with-animation="animate_scroll"
-            :show-scrollbar="false"
-            :enhanced="rolling_enhanced"
-            enable-flex
-            @scroll="scroll_event"
-            @touchstart="touch_start"
-            @touchend="touch_end">
-            <view class="module-list-rolling-track">
-                <slot></slot>
-            </view>
-        </scroll-view>
-        <view v-if="nav_on && page_count > 1 && nav_kind === 'number'" class="module-list-rolling-fraction" :style="nav_fraction_style" @tap.stop="go_index((current + 1) % page_count)">
-            <text class="cur" :style="nav_fraction_cur_style">{{ current + 1 }}</text>
-            <text>/{{ page_count }}</text>
-        </view>
-        <view v-else-if="nav_on && page_count > 1 && nav_kind === 'progress'" class="module-list-rolling-progress" :class="nav_side ? 'is-vertical' : ''" :style="nav_progress_track_style">
-            <view v-for="(d, i) in page_count" :key="i" class="module-list-rolling-progress-seg" :class="i < current ? 'is-done' : (i === current ? 'is-on' : '')" @tap.stop="go_index(i)">
-                <view class="module-list-rolling-progress-fill" :class="(i === current && autoplay ? 'is-run' : '') + (i === current && pause ? ' is-hold' : '')"></view>
-            </view>
-        </view>
-        <view v-else-if="nav_on && page_count > 1" class="module-list-rolling-dots" :class="'is-' + nav_kind + (nav_side && nav_kind === 'line' ? ' is-vertical' : '')" :style="nav_box_style">
-            <view
-                v-for="(d, i) in page_count"
-                :key="i"
-                :class="'module-list-rolling-dot ' + (current === i ? 'active' : '')"
-                :style="nav_item_style(i)"
-                @tap.stop="go_index(i)">
-            </view>
-        </view>
-    </view>
-</template>
 <script>
     export default {
         props: {
@@ -231,12 +194,14 @@
         },
         // #endif
         methods: {
+            // 清除定时器
             clear_timer() {
                 if (this.timer) {
                     clearInterval(this.timer);
                     this.timer = null;
                 }
             },
+            // 重新绑定定时器
             rebind_timer() {
                 this.clear_timer();
                 if (!this.autoplay || this.page_count <= 1 || this.step <= 0) {
@@ -256,6 +221,7 @@
                     self.go_index(next, restart);
                 }, parseInt(this.interval, 10) || 3000);
             },
+            // 指示器字段颜色
             nav_field_color(key, fallback) {
                 var raw = String((this.roll && this.roll[key]) || '').trim();
                 if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw) || /^(rgb|rgba|hsl|hsla)\([0-9a-zA-Z\s.,%/]+\)$/.test(raw)) {
@@ -263,6 +229,7 @@
                 }
                 return fallback;
             },
+            // 指示器尺寸像素
             nav_px(key, min) {
                 var n = parseInt(this.roll && this.roll[key], 10);
                 if (isNaN(n) || n <= 0) {
@@ -273,6 +240,7 @@
                 }
                 return n + 'px';
             },
+            // 指示器颜色
             nav_color(active) {
                 var raw = this.roll ? (active ? this.roll.nav_active_color : this.roll.nav_color) : '';
                 raw = String(raw || '').trim();
@@ -281,6 +249,7 @@
                 }
                 return active ? this.theme_color : '';
             },
+            // 指示器项样式
             nav_item_style(i) {
                 var on = this.current === i;
                 var size = this.nav_px('nav_size', 4);
@@ -314,6 +283,7 @@
                 }
                 return css;
             },
+            // 居中标记当前项
             mark_center() {
                 if (!this.motion_center || !this.$el || !this.$el.querySelectorAll) {
                     return;
@@ -326,6 +296,7 @@
                     }
                 }
             },
+            // 进度条推进
             progress_go(e) {
                 var pages = this.page_count;
                 if (pages < 2) {
@@ -360,6 +331,7 @@
                     self.go_index(idx);
                 }).exec();
             },
+            // 推进索引
             go_index(idx, instant) {
                 this.current = idx;
                 this.$nextTick(this.mark_center);
@@ -395,6 +367,7 @@
                     release();
                 }
             },
+            // 滚动事件
             scroll_event(e) {
                 if (this.ignore_scroll) {
                     return;
@@ -412,15 +385,19 @@
                     this.$nextTick(this.mark_center);
                 }
             },
+            // 触摸开始（暂停自动播）
             touch_start() {
                 this.pause = true;
             },
+            // 触摸结束（恢复自动播）
             touch_end() {
                 var self = this;
+                // setTimeout
                 setTimeout(function () {
                     self.pause = false;
                 }, 800);
             },
+            // 清除测量定时器
             clear_measure() {
                 if (this.measure_timer) {
                     clearTimeout(this.measure_timer);
@@ -431,6 +408,7 @@
                     this._on_resize = null;
                 }
             },
+            // 向上查找祖先节点
             find_up(el, className) {
                 var node = el;
                 while (node) {
@@ -466,6 +444,7 @@
                     this.box_height = height;
                 }
             },
+            // 读取展示文案
             read_text() {
                 var el = this.$el;
                 if (!el || !el.querySelectorAll || typeof window === 'undefined' || !window.getComputedStyle) {
@@ -494,6 +473,7 @@
                 }
                 this.item_extra = extra;
             },
+            // 测量容器尺寸
             measure_box() {
                 if (!this.fitView) {
                     return;
@@ -514,146 +494,3 @@
         }
     };
 </script>
-<style scoped>
-    .module-list-rolling {
-        position: relative;
-        width: 100%;
-        box-sizing: border-box;
-        overflow: hidden;
-    }
-    .module-list-rolling-scroll {
-        width: 100%;
-        overflow: hidden;
-    }
-    .module-list-rolling-track {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        width: max-content;
-    }
-    .module-list-rolling-dots,
-    .module-list-rolling-fraction,
-    .module-list-rolling-progress {
-        position: absolute;
-        z-index: 5;
-    }
-    .is-pos-tl .module-list-rolling-dots,
-    .is-pos-tl .module-list-rolling-fraction,
-    .is-pos-tl .module-list-rolling-progress { top: var(--roll-nav-inset, 10px); left: var(--roll-nav-inset, 10px); }
-    .is-pos-tc .module-list-rolling-dots,
-    .is-pos-tc .module-list-rolling-fraction,
-    .is-pos-tc .module-list-rolling-progress { top: var(--roll-nav-inset, 10px); left: 50%; transform: translateX(-50%); }
-    .is-pos-tr .module-list-rolling-dots,
-    .is-pos-tr .module-list-rolling-fraction,
-    .is-pos-tr .module-list-rolling-progress { top: var(--roll-nav-inset, 10px); right: var(--roll-nav-inset, 10px); }
-    .is-pos-ml .module-list-rolling-dots,
-    .is-pos-ml .module-list-rolling-fraction,
-    .is-pos-ml .module-list-rolling-progress { top: 50%; left: var(--roll-nav-inset, 10px); transform: translateY(-50%); }
-    .is-pos-mr .module-list-rolling-dots,
-    .is-pos-mr .module-list-rolling-fraction,
-    .is-pos-mr .module-list-rolling-progress { top: 50%; right: var(--roll-nav-inset, 10px); transform: translateY(-50%); }
-    .is-pos-bl .module-list-rolling-dots,
-    .is-pos-bl .module-list-rolling-fraction,
-    .is-pos-bl .module-list-rolling-progress { bottom: var(--roll-nav-inset, 10px); left: var(--roll-nav-inset, 10px); }
-    .is-pos-bc .module-list-rolling-dots,
-    .is-pos-bc .module-list-rolling-fraction,
-    .is-pos-bc .module-list-rolling-progress { bottom: var(--roll-nav-inset, 10px); left: 50%; transform: translateX(-50%); }
-    .is-pos-br .module-list-rolling-dots,
-    .is-pos-br .module-list-rolling-fraction,
-    .is-pos-br .module-list-rolling-progress { bottom: var(--roll-nav-inset, 10px); right: var(--roll-nav-inset, 10px); }
-    .module-list-rolling-dots {
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-    }
-    .module-list-rolling-dots.is-vertical {
-        flex-direction: column;
-    }
-    .module-list-rolling-dots.is-vertical .module-list-rolling-dot {
-        margin: 6rpx 0;
-    }
-    .module-list-rolling-progress {
-        width: var(--roll-nav-w, 120px);
-        max-width: calc(100% - var(--roll-nav-inset, 10px) * 2);
-        height: var(--roll-nav-h, 3px);
-        min-width: 0;
-        overflow: hidden;
-        box-sizing: border-box;
-    }
-    .module-list-rolling-progress.is-vertical {
-        width: var(--roll-nav-h, 3px);
-        max-width: none;
-        height: var(--roll-nav-w, 120px);
-        max-height: calc(100% - var(--roll-nav-inset, 10px) * 2);
-        min-width: 0;
-        min-height: 0;
-    }
-    .module-list-rolling-dots.is-progress {
-        padding-left: 24rpx;
-        padding-right: 24rpx;
-    }
-    .module-list-rolling-dots.is-progress .module-list-rolling-dot {
-        flex: 1;
-        width: auto;
-        margin: 0 4rpx;
-        height: 6rpx;
-        border-radius: 6rpx;
-    }
-    .module-list-rolling-dot {
-        width: 12rpx;
-        height: 12rpx;
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.2);
-        margin: 0 6rpx;
-        text-align: center;
-        font-size: 22rpx;
-        line-height: 28rpx;
-    }
-    .module-list-rolling-fraction {
-        font-size: 24rpx;
-        line-height: 1.2;
-        color: rgba(255, 255, 255, 0.75);
-        background: rgba(0, 0, 0, 0.45);
-        border-radius: 20px;
-        padding: 6px 10px;
-    }
-</style>
-<!-- H5：scroll-view 内层才是真正滚动层，必须穿透隐藏，否则滚动条显隐会撑高导致抖动 -->
-<style lang="scss">
-/* #ifdef H5 */
-.module-list-rolling,
-.module-list-rolling uni-scroll-view,
-.module-list-rolling .uni-scroll-view,
-.module-list-rolling .uni-scroll-view-content {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-}
-.module-list-rolling ::-webkit-scrollbar,
-.module-list-rolling uni-scroll-view::-webkit-scrollbar,
-.module-list-rolling .uni-scroll-view::-webkit-scrollbar,
-.module-list-rolling .uni-scroll-view-content::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    background: transparent !important;
-}
-.module-list-rolling .uni-scroll-view {
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-}
-/* #endif */
-.module-list-rolling-progress{display:flex;flex-direction:row;align-items:stretch;background:var(--roll-nav-color, rgba(255,255,255,.35));border-radius:var(--roll-nav-radius, 2px)}
-.module-list-rolling-progress.is-vertical{flex-direction:column}
-.module-list-rolling-progress-seg{position:relative;flex:1 1 0;min-width:0;height:100%;margin:0;background:transparent;overflow:hidden}
-.module-list-rolling-progress.is-vertical .module-list-rolling-progress-seg{width:100%;height:auto;min-height:0;margin:0}
-.module-list-rolling-progress-fill{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--roll-nav-active, #fff);transform:scaleX(0);transform-origin:left center}
-.module-list-rolling-progress.is-vertical .module-list-rolling-progress-fill{transform:scaleY(0);transform-origin:center top}
-.module-list-rolling-progress-seg.is-done .module-list-rolling-progress-fill{transform:scaleX(1)}
-.module-list-rolling-progress.is-vertical .module-list-rolling-progress-seg.is-done .module-list-rolling-progress-fill{transform:scaleY(1)}
-.module-list-rolling-progress-seg.is-on .module-list-rolling-progress-fill.is-run{animation:layout-progress-x var(--roll-wait, 3000ms) linear forwards}
-.module-list-rolling-progress.is-vertical .module-list-rolling-progress-seg.is-on .module-list-rolling-progress-fill.is-run{animation-name:layout-progress-y}
-.module-list-rolling-progress-fill.is-hold{animation-play-state:paused}
-@keyframes layout-progress-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes layout-progress-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-</style>
