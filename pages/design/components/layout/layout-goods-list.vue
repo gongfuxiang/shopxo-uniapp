@@ -1,3 +1,104 @@
+<template>
+    <view v-if="rows.length > 0" class="layout-goods-list">
+                                                            <view v-if="config.view_list_show_style == 'rolling'" class="module-goods-content">
+                                                                <layout-rolling
+                                                                    :fit-view="fitView"
+                                                                    :item-width="layout_rolling_item_width(config)"
+                                                                    :item-margin="layout_rolling_item_margin(config)"
+                                                                    :autoplay="layout_rolling_is_auto_play(config)"
+                                                                    :interval="layout_rolling_interval(config)"
+                                                                    :show-dots="layout_rolling_is_nav_dot(config)"
+                                                                    :roll="layout_rolling_value(config)"
+                                                                    :nav-dot-ent="layout_frontend_cfg(config, 'nav_dot_ent', '')"
+                                                                    :count="rows.length">
+                                                                    <view
+                                                                        v-for="(item, index2spg) in rows"
+                                                                        :key="index2spg"
+                                                                        :class="layout_module_item_class(config, 'layout-rolling-item')"
+                                                                        :style="layout_fit_item_style(config)"
+                                                                        @tap="layout_url_event"
+                                                                        :data-value="item.goods_url || ''">
+                                                                        <view class="goods-photo" :style="goods_photo_box_style()">
+                                                                            <image :src="item.images" mode="aspectFill" class="goods-photo-img" :style="goods_photo_img_style()"></image>
+                                                                        </view>
+                                                                        <view class="item-info" :style="layout_item_info_style(config)"><view v-if="layout_item_info_bg_style(config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(config)"></view>
+                                                                            <block v-if="layout_goods_is_price_top(config)">
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(config)">
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(config, item)" class="module-price-original" :style="layout_goods_original_margin_style(config)"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(config)" :style="layout_goods_title_style(config)">{{item.title}}</view>
+                                                                            </block>
+                                                                            <block v-else>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(config)" :style="layout_goods_title_style(config)">{{item.title}}</view>
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(config)">
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(config, item)" class="module-price-original" :style="layout_goods_original_margin_style(config)"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                            </block>
+                                                                        </view>
+                                                                    </view>
+                                                                </layout-rolling>
+                                                            </view>
+                                                            <view v-else-if="config.view_list_show_style == 'leftright'" :class="'module-goods-content module-list-content is-leftright ' + layout_list_ent()" :style="layout_list_wrap_style()">
+                                                                <view v-for="(item, index2stwzy) in rows" :key="index2stwzy" class="item" :style="layout_dmc_col_style(config)">
+                                                                    <view :class="layout_module_item_class(config)" :style="layout_item_card_style(config, fitView ? 'display:flex;align-items:flex-start;width:auto;max-width:100%;overflow:hidden;box-sizing:border-box;' : '')" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                        <view v-if="fitView" :style="layout_leftright_box(config)">
+                                                                            <image :src="item.images" mode="aspectFill" style="width:100%;height:100%;display:block;"></image>
+                                                                        </view>
+                                                                        <view v-else class="fl">
+                                                                            <view
+                                                                            :class="frontend.media_fixed.media_container_ent"
+                                                                            :style="frontend.media_fixed.media_container_style">
+                                                                                <image :src="item.images" :mode="layout_media_image_mode(frontend.media_fixed)" :class="layout_media_image_class(frontend.media_fixed, 'image')" :style="layout_media_image_style(frontend.media_fixed)" class="image"></image>
+                                                                            </view>
+                                                                        </view>
+                                                                        <view class="item-info" :class="fitView ? '' : 'fl'" :style="layout_item_info_style(config, fitView ? 'flex:1;min-width:0;margin-left:8px;' : (frontend.item_right_style || ''))"><view v-if="layout_item_info_bg_style(config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(config)"></view>
+                                                                            <block v-if="layout_goods_is_price_top(config)">
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(config)">
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(config, item)" class="module-price-original" :style="layout_goods_original_margin_style(config)"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(config)" :style="layout_goods_title_style(config)">{{item.title}}</view>
+                                                                            </block>
+                                                                            <block v-else>
+                                                                                <view :class="'module-title ' + layout_goods_title_line_class(config)" :style="layout_goods_title_style(config)">{{item.title}}</view>
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(config)">
+                                                                                    <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                    <text v-if="layout_goods_show_original(config, item)" class="module-price-original" :style="layout_goods_original_margin_style(config)"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                            </block>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                            <view v-else :class="'module-goods-content module-list-content ' + layout_list_ent()" :style="layout_list_wrap_style()">
+                                                                <view v-for="(item, index2spm) in rows" :key="index2spm" class="item" :style="layout_dmc_col_style(config)">
+                                                                    <view :class="layout_module_item_class(config)" :style="layout_item_card_style(config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                        <view class="goods-photo" :style="goods_photo_box_style()">
+                                                                            <image :src="item.images" mode="aspectFill" class="goods-photo-img" :style="goods_photo_img_style()"></image>
+                                                                        </view>
+                                                                        <view class="item-info" :style="layout_item_info_style(config)"><view v-if="layout_item_info_bg_style(config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(config)"></view>
+                                                                                <block v-if="layout_goods_is_price_top(config)">
+                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(config, item)" class="module-price-original" :style="layout_goods_original_margin_style(config)"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                    </view>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(config)" :style="layout_goods_title_style(config)">{{item.title}}</view>
+                                                                                </block>
+                                                                                <block v-else>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(config)" :style="layout_goods_title_style(config)">{{item.title}}</view>
+                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(config, item)" class="module-price-original" :style="layout_goods_original_margin_style(config)"><text class="module-price-symbol" :style="layout_goods_text_style(config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currencySymbol}}</text><text class="module-price-num" :style="layout_goods_text_style(config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                    </view>
+                                                                                </block>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                            </view>
+    </view>
+</template>
 <script>
     const app = getApp();
     import layoutRolling from '@/pages/design/components/layout/layout-rolling.vue';

@@ -1,3 +1,1800 @@
+<template>
+    <view :class="theme_view + ' layout-list'">
+        <block v-if="(propData || null) != null && propData.length > 0">
+            <block v-for="(v, index) in propData" :key="index">
+                <view v-if="(v.value || null) != null && (v.children || null) != null && v.children.length > 0 && (v.value_arr || null) != null && v.value_arr.length > 0 && v.children.length == v.value_arr.length && (v.status || 0) == 1"
+                :class="'layout-view ' + layout_outer_ent_class(v.config)"
+                :style="layout_bg_color_style(v.config) + layout_outer_style(v.config)">
+                    <view class="layout-bg-image-layer" :style="layout_bg_image_style(v.config)"></view>
+                    <view
+                    :class="'layout-content-children ' + layout_inner_ent_class(v.config)"
+                    :style="layout_inner_style(v.config)">
+                        <block v-for="(vs, indexchn) in v.children" :key="indexchn">
+                            <view :class="'layout-content-container ' + layout_ent_class(vs.config)"
+                            :style="layout_column_style(v, indexchn) + layout_content_style(vs.config) + layout_bg_color_style(vs.config)">
+                                <view class="layout-bg-image-layer" :style="layout_bg_image_style(vs.config)"></view>
+                                <block v-if="(vs.children || null) != null && vs.children.length > 0">
+                                    <view v-for="(vss, indexlay) in vs.children" :key="indexlay" class="layout-content">
+                                        <view v-if="layout_module_is_on(vss) && (vss.config || null) != null && vss.config.length !== 0" class="module-content">
+                                            <view :class="'module-box module-' + vss.value + '-container'" :style="layout_module_box_style(vss.config)">
+                                                <view class="layout-bg-image-layer" :style="layout_module_bg_image_style(vss.config)"></view>
+                                                <!-- 单图 -->
+                                                <block v-if="vss.value == 'images'">
+                                                    <view
+                                                    :class="'module-images-content module-images-overlay-host ' + vss.config.frontend_config.media_fixed.media_container_ent"
+                                                    :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                        <image @tap="layout_url_event" :data-value="vss.config.url || ''" :src="vss.config.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                        <view v-if="layout_images_overlay_has(vss.config)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                            <view v-if="(vss.config.content_title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ vss.config.content_title }}</view>
+                                                            <view v-if="(vss.config.content_desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ vss.config.content_desc }}</view>
+                                                            <view v-if="(vss.config.content_button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="vss.config.url || ''">
+                                                                    <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                    <text>{{ vss.config.content_button }}</text>
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                    </view>
+                                                </block>
+                                                <!-- 多图 -->
+                                                <block v-else-if="vss.value == 'many-images'">
+                                                    <block v-if="vss.config.view_list_show_style == 'rolling'">
+                                                        <!-- 滚动：scroll-view 固定 item 宽（对齐 PC），自动播放/导航点由 layout-rolling 处理 -->
+                                                        <layout-rolling
+                                                            :item-width="layout_rolling_item_width(vss.config)"
+                                                            :item-margin="layout_rolling_item_margin(vss.config)"
+                                                            :autoplay="layout_rolling_is_auto_play(vss.config)"
+                                                            :interval="layout_rolling_interval(vss.config)"
+                                                            :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
+                                                            :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
+                                                            :count="(vss.config.data_list || []).length">
+                                                            <view
+                                                                v-for="(item, index2dtg) in vss.config.data_list"
+                                                                :key="index2dtg"
+                                                                class="module-item layout-rolling-item"
+                                                                :style="layout_rolling_item_style(vss.config)"
+                                                                @tap="layout_url_event"
+                                                                :data-value="item.url || ''">
+                                                                <view
+                                                                :class="'module-images-overlay-host ' + vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                                    <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                                    <view v-if="layout_images_overlay_item_has(item)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                                        <view v-if="(item.title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ item.title }}</view>
+                                                                        <view v-if="(item.desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ item.desc }}</view>
+                                                                        <view v-if="(item.button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                            <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="item.url || ''">
+                                                                                <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                <text>{{ item.button }}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </layout-rolling>
+                                                    </block>
+                                                    <block v-else-if="vss.config.view_list_show_style == 'list'">
+                                                        <!-- 列表 -->
+                                                        <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                            <view v-for="(item, index2dtl) in vss.config.data_list" :key="index2dtl" class="item">
+                                                                <view class="module-item" :style="layout_item_card_style(vss.config)">
+                                                                    <view
+                                                                    :class="'module-images-overlay-host ' + vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                    :style="vss.config.frontend_config.media_fixed.media_container_style" @tap="layout_url_event" :data-value="item.url || ''">
+                                                                        <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                                        <view v-if="layout_images_overlay_item_has(item)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                                            <view v-if="(item.title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ item.title }}</view>
+                                                                            <view v-if="(item.desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ item.desc }}</view>
+                                                                            <view v-if="(item.button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                                <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="item.url || ''">
+                                                                                    <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                    <text>{{ item.button }}</text>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                    </block>
+                                                    <block v-if="vss.config.view_list_show_style == 'routine'">
+                                                        <view class="layout-banner" :class="'is-' + layout_banner_motion(vss.config) + (layout_banner_motion(vss.config) == 'flip' && vss.config.carousel_flip_dir == 'y' ? ' is-flip-y' : '') + layout_banner_dir_class(vss.config) + ' is-pos-' + layout_banner_pos(vss.config)" :style="layout_banner_inset_style(vss.config)">
+                                                            <view v-if="layout_banner_motion(vss.config) == 'slide'" class="layout-banner-slide" :class="layout_banner_slide_mirror(vss.config)">
+                                                            <swiper
+                                                            class="layout-banner-swiper"
+                                                            :class="layout_screen_h_class(vss.config)"
+                                                            :key="layout_banner_motion_dir(vss.config)"
+                                                            :indicator-dots="false"
+                                                            :vertical="layout_banner_slide_vertical(vss.config)"
+                                                            :autoplay="layout_banner_auto(vss.config) && (vss.config.data_list || []).length > 1"
+                                                            :interval="layout_banner_interval(vss.config)"
+                                                            :duration="layout_banner_speed(vss.config)"
+                                                            :circular="circular"
+                                                            :current="layout_banner_at(index, indexchn, indexlay)"
+                                                            @change="layout_banner_change(index, indexchn, indexlay, $event)"
+                                                            :style="layout_banner_box_style(vss.config)">
+                                                                <block v-for="(item, index2dtm) in vss.config.data_list" :key="index2dtm">
+                                                                    <swiper-item>
+                                                                        <view class="module-images-overlay-host layout-banner-slide-host">
+                                                                            <image :src="item.images" mode="aspectFill" class="layout-banner-image" :style="layout_banner_image_style(vss.config)"
+                                                                            @tap="layout_url_event" :data-value="item.url || ''"></image>
+                                                                            <view v-if="layout_images_overlay_item_has(item)" :class="'module-images-overlay layout-overlay-pos-' + layout_images_overlay_pos(vss.config)" :style="layout_frontend_cfg(vss.config, 'overlay_style', '')">
+                                                                                <view v-if="(item.title || '') !== ''" class="images-overlay-title" :style="layout_frontend_cfg(vss.config, 'title_style', '')">{{ item.title }}</view>
+                                                                                <view v-if="(item.desc || '') !== ''" class="images-overlay-desc" :style="layout_frontend_cfg(vss.config, 'desc_style', '')">{{ item.desc }}</view>
+                                                                                <view v-if="(item.button || '') !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                                    <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')" @tap.stop="layout_url_event" :data-value="item.url || ''">
+                                                                                        <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                        <text>{{ item.button }}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </swiper-item>
+                                                                </block>
+                                                            </swiper>
+                                                            </view>
+                                                            <view v-else class="layout-banner-stage" :class="layout_screen_h_class(vss.config)" :style="layout_banner_box_style(vss.config)">
+                                                                <image v-for="(item, index2dtm) in vss.config.data_list" :key="index2dtm" :src="item.images" mode="aspectFill"
+                                                                :class="layout_banner_slide_class(index, indexchn, indexlay, index2dtm) + ' layout-banner-image'"
+                                                                :style="layout_banner_image_style(vss.config) + layout_banner_motion_style(vss.config)"
+                                                                @tap="layout_url_event" :data-value="item.url || ''"></image>
+                                                            </view>
+                                                            <view v-if="layout_banner_nav(vss.config) == 'number' && (vss.config.data_list || []).length > 1" class="layout-banner-fraction" :style="layout_banner_fraction_style(vss.config)" @tap.stop="layout_banner_pick(index, indexchn, indexlay, (layout_banner_at(index, indexchn, indexlay) + 1) % (vss.config.data_list || []).length)">
+                                                                <text class="cur" :style="layout_banner_fraction_cur_style(vss.config)">{{ layout_banner_at(index, indexchn, indexlay) + 1 }}</text>
+                                                                <text>/{{ (vss.config.data_list || []).length }}</text>
+                                                            </view>
+                                                            <view v-else-if="layout_banner_nav(vss.config) == 'progress' && (vss.config.data_list || []).length > 1" :id="'banner-progress-' + index + '-' + indexchn + '-' + indexlay" class="layout-banner-progress" :class="layout_banner_side(vss.config) ? 'is-vertical' : ''" :style="layout_banner_progress_track_style(vss.config)">
+                                                                <view v-for="(item, bi) in vss.config.data_list" :key="bi" class="layout-banner-progress-seg" :class="bi < layout_banner_at(index, indexchn, indexlay) ? 'is-done' : (bi === layout_banner_at(index, indexchn, indexlay) ? 'is-on' : '')" @tap.stop="layout_banner_pick(index, indexchn, indexlay, bi)">
+                                                                    <view class="layout-banner-progress-fill" :class="bi === layout_banner_at(index, indexchn, indexlay) && layout_banner_auto(vss.config) ? 'is-run' : ''"></view>
+                                                                </view>
+                                                            </view>
+                                                            <view v-else-if="layout_banner_nav(vss.config) != 'none' && (vss.config.data_list || []).length > 1" class="layout-banner-dots" :class="'is-' + layout_banner_nav(vss.config) + (layout_banner_side(vss.config) && layout_banner_nav(vss.config) == 'line' ? ' is-vertical' : '')">
+                                                                <view v-for="(item, bi) in vss.config.data_list" :key="bi" class="layout-banner-dot" :class="layout_banner_at(index, indexchn, indexlay) == bi ? 'active' : ''" :style="layout_banner_dot_style(vss.config, layout_banner_at(index, indexchn, indexlay) == bi)" @tap.stop="layout_banner_pick(index, indexchn, indexlay, bi)">
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                    </block>
+                                                </block>
+                                                <!-- 图文 -->
+                                                <block v-else-if="vss.value == 'images-text'">
+                                                    <block v-if="vss.config.view_list_show_style == 'rolling'">
+                                                        <layout-rolling
+                                                            :item-width="layout_rolling_item_width(vss.config)"
+                                                            :item-margin="layout_rolling_item_margin(vss.config)"
+                                                            :autoplay="layout_rolling_is_auto_play(vss.config)"
+                                                            :interval="layout_rolling_interval(vss.config)"
+                                                            :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
+                                                            :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
+                                                            :count="(vss.config.data_list || []).length">
+                                                            <view
+                                                                v-for="(item, index2twg) in vss.config.data_list"
+                                                                :key="index2twg"
+                                                                :class="layout_module_item_class(vss.config, 'layout-rolling-item')"
+                                                                :style="layout_rolling_item_style(vss.config)"
+                                                                @tap="layout_url_event"
+                                                                :data-value="item.url || ''">
+                                                                <view v-if="(item.images || null) != null" class="module-images-overlay-host" :class="vss.config.frontend_config.media_fixed.media_container_ent" :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                                    <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                                </view>
+                                                                <view v-if="(item.title || null) != null || (item.desc || null) != null || (item.button || null) != null" class="item-info" :style="layout_item_info_style(vss.config)">
+                                                                    <view v-if="(item.title || null) != null" class="images-text-title" :style="((vss.config.frontend_config.item_field_style || null) != null && (vss.config.frontend_config.item_field_style[index2twg] || null) != null && (vss.config.frontend_config.item_field_style[index2twg]['title'] || null) != null) ? vss.config.frontend_config.item_field_style[index2twg]['title'] : ''">{{item.title}}</view>
+                                                                    <view v-if="(item.desc || null) != null" class="images-text-desc" :style="((vss.config.frontend_config.item_field_style || null) != null && (vss.config.frontend_config.item_field_style[index2twg] || null) != null && (vss.config.frontend_config.item_field_style[index2twg]['desc'] || null) != null) ? vss.config.frontend_config.item_field_style[index2twg]['desc'] : ''">{{item.desc}}</view>
+                                                                    <view v-if="(item.button || null) != null && item.button !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                        <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')">
+                                                                            <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                            <text>{{item.button}}</text>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </layout-rolling>
+                                                    </block>
+                                                    <block v-if="vss.config.view_list_show_style == 'leftright'">
+                                                        <!-- 左图右文 -->
+                                                        <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                            <view v-for="(item, index2twzy) in vss.config.data_list" :key="index2twzy" class="item">
+                                                                <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
+                                                                    <view v-if="(item.images || null) != null" class="fl module-images-overlay-host" :class="vss.config.frontend_config.media_fixed.media_container_ent" :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                                        <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                                    </view>
+                                                                    <view v-if="(item.title || null) != null || (item.desc || null) != null || (item.button || null) != null" class="item-info fl" :style="layout_item_info_style(vss.config, layout_frontend_cfg(vss.config, 'item_right_style', ''))">
+                                                                        <view v-if="(item.title || null) != null" class="images-text-title" :style="((vss.config.frontend_config.item_field_style || null) != null && (vss.config.frontend_config.item_field_style[index2twzy] || null) != null && (vss.config.frontend_config.item_field_style[index2twzy]['title'] || null) != null) ? vss.config.frontend_config.item_field_style[index2twzy]['title'] : ''">{{item.title}}</view>
+                                                                        <view v-if="(item.desc || null) != null" class="images-text-desc" :style="((vss.config.frontend_config.item_field_style || null) != null && (vss.config.frontend_config.item_field_style[index2twzy] || null) != null && (vss.config.frontend_config.item_field_style[index2twzy]['desc'] || null) != null) ? vss.config.frontend_config.item_field_style[index2twzy]['desc'] : ''">{{item.desc}}</view>
+                                                                        <view v-if="(item.button || null) != null && item.button !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                            <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')">
+                                                                                <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                <text>{{item.button}}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                    </block>
+                                                    <block v-if="vss.config.view_list_show_style == 'updown'">
+                                                        <!-- 默认上图下文 -->
+                                                        <view :class="'module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                            <view v-for="(item, index2twsx) in vss.config.data_list" :key="index2twsx" class="item">
+                                                                <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.url || ''">
+                                                                    <view v-if="(item.images || null) != null" class="module-images-overlay-host" :class="vss.config.frontend_config.media_fixed.media_container_ent" :style="vss.config.frontend_config.media_fixed.media_container_style">
+                                                                        <image :src="item.images" :mode="layout_media_image_mode(vss.config.frontend_config.media_fixed)" :class="layout_media_image_class(vss.config.frontend_config.media_fixed, 'image')" :style="layout_media_image_style(vss.config.frontend_config.media_fixed)" class="image"></image>
+                                                                    </view>
+                                                                    <view v-if="(item.title || null) != null || (item.desc || null) != null || (item.button || null) != null" class="item-info" :style="layout_item_info_style(vss.config)">
+                                                                        <view v-if="(item.title || null) != null" class="images-text-title" :style="((vss.config.frontend_config.item_field_style || null) != null && (vss.config.frontend_config.item_field_style[index2twsx] || null) != null && (vss.config.frontend_config.item_field_style[index2twsx]['title'] || null) != null) ? vss.config.frontend_config.item_field_style[index2twsx]['title'] : ''">{{item.title}}</view>
+                                                                        <view v-if="(item.desc || null) != null" class="images-text-desc" :style="((vss.config.frontend_config.item_field_style || null) != null && (vss.config.frontend_config.item_field_style[index2twsx] || null) != null && (vss.config.frontend_config.item_field_style[index2twsx]['desc'] || null) != null) ? vss.config.frontend_config.item_field_style[index2twsx]['desc'] : ''">{{item.desc}}</view>
+                                                                        <view v-if="(item.button || null) != null && item.button !== ''" class="images-text-btn-wrap" :style="layout_frontend_cfg(vss.config, 'button_align_style', '')">
+                                                                            <view class="images-text-btn" :style="layout_frontend_cfg(vss.config, 'button_style', '')">
+                                                                                <view v-if="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')" class="layout-bg-image-layer" :style="layout_frontend_cfg(vss.config, 'button_bg_image_style', '')"></view>
+                                                                                <text>{{item.button}}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                    </block>
+                                                </block>
+                                                <!-- 图片魔方（新网格：density/gap/start-end + media_fixed） -->
+                                                <block v-else-if="vss.value == 'images-magic-cube'">
+                                                    <view v-if="layout_magic_cube_is_grid(vss.config)" class="layout-module-images-magic-cube layout-module-images-magic-cube-grid" :class="'layout-module-images-magic-cube-' + (vss.config.view_list_show_style || '')" :style="layout_magic_cube_grid_style(vss.config)">
+                                                        <block v-for="(item, mci) in (vss.config.data_list || [])" :key="mci">
+                                                            <view v-if="item && item.images && item.start && item.end" class="item-module-magic-cube" :style="layout_magic_cube_item_style(item)">
+                                                                <view class="item-module-magic-cube-link module-images-overlay-host" :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')" :data-value="item.url || ''" @tap="layout_url_event">
+                                                                    <image :src="item.images" :mode="layout_magic_cube_image_mode(layout_media_fixed(vss.config))" :class="layout_magic_cube_image_class(layout_media_fixed(vss.config))" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')" class="image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                    </view>
+                                                    <!-- 旧预设兜底（无 start/end 的历史数据） -->
+                                                    <view v-else :class="'oh layout-module-images-magic-cube layout-module-images-magic-cube-'+vss.config.view_list_show_style+' '+(vss.config.frontend_config.list_ent || '')">
+                                                        <block v-if="vss.config.view_list_show_style == 'g1'">
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'v2'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'v3'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'v4'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[3] || ''">
+                                                                <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'h2'">
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'h3'">
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'h4'">
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[3] || ''">
+                                                                <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'lr12'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'lr13'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'lr21'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'lr31'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'tb12'">
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="oh">
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fr" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'tb13'">
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="oh">
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fr" :style="vss.config.frontend_config.item_style[3] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'tb21'">
+                                                            <view class="oh">
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fr" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'tb31'">
+                                                            <view class="oh">
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fr" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                            <view class="item-module-magic-cube" :style="vss.config.frontend_config.item_style[3] || ''">
+                                                                <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'lrv2h2'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'lrh2v2'">
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                                <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fl" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                            <view class="fr" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                    <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-if="vss.config.view_list_show_style == 'g4'">
+                                                            <view class="oh">
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[0] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][0]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][0]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fr" :style="vss.config.frontend_config.item_style[1] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][1]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][1]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                            <view class="oh">
+                                                                <view class="fl" :style="vss.config.frontend_config.item_style[2] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][2]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][2]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                                <view class="fr" :style="vss.config.frontend_config.item_style[3] || ''">
+                                                                    <view :data-value="vss['config']['data_list'][3]['url'] || ''" @tap="layout_url_event" class="dis-block oh" :style="vss.config.frontend_config.images_style || ''">
+                                                                        <image :src="vss['config']['data_list'][3]['images']" mode="widthFix" class="dis-block wh-auto image"></image>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                    </view>
+                                                </block>
+                                                <!-- 视频（无盒高度时去掉 height:100%/铺满塌陷，与图片同逻辑） -->
+                                                <!-- 数据魔方：格子同图片魔方，每块可放图片/视频/商品/文章/富文本/自定义 -->
+                                                <block v-else-if="vss.value == 'data-magic-cube'">
+                                                    <view v-if="layout_magic_cube_is_grid(vss.config)" class="layout-module-images-magic-cube layout-module-data-magic-cube layout-module-images-magic-cube-grid" :class="'layout-module-images-magic-cube-' + (vss.config.view_list_show_style || '')" :style="layout_magic_cube_grid_style(vss.config)">
+                                                        <block v-for="(item, mci) in (vss.config.data_list || [])" :key="mci">
+                                                            <view v-if="item && item.start && item.end" class="item-module-magic-cube item-data-magic" :style="layout_magic_cube_item_style(item)">
+                                                                <block v-if="(item.data_type || 'images') == 'video'">
+                                                                    <video v-if="item.video" :class="layout_data_magic_video_class(item, vss.config)" :src="item.video" :poster="item.images || ''" controls :object-fit="layout_data_magic_video_fit(item, vss.config)" :style="layout_data_magic_media_style(item, vss.config)"></video>
+                                                                    <image v-else-if="item.images" :src="item.images" :mode="layout_magic_cube_image_mode(layout_data_magic_media(item, vss.config))" :class="layout_magic_cube_image_class(layout_data_magic_media(item, vss.config))" class="image" :style="layout_data_magic_media_style(item, vss.config)"></image>
+                                                                </block>
+                                                                <view v-else-if="item.data_type == 'goods'" class="data-magic-module" :class="layout_data_magic_list_config(item, 'goods').view_list_show_style == 'rolling' ? 'is-rolling' : 'is-list'" :style="layout_data_magic_module_style(item)">
+                                                                    <scroll-view v-if="layout_data_magic_list_config(item, 'goods').view_list_show_style != 'rolling'" scroll-y :show-scrollbar="false" class="data-magic-list-scroll" style="flex:1 1 auto;width:100%;height:0;min-height:0;">
+                                                                        <layout-goods-list :config="layout_data_magic_list_config(item, 'goods')" :list="item.goods_list || item.goods_items || []" :currency-symbol="currency_symbol" image-fit="aspectFill" :fit-view="true"></layout-goods-list>
+                                                                    </scroll-view>
+                                                                    <layout-goods-list v-else :config="layout_data_magic_list_config(item, 'goods')" :list="item.goods_list || item.goods_items || []" :currency-symbol="currency_symbol" image-fit="aspectFill" :fit-view="true"></layout-goods-list>
+                                                                </view>
+                                                                <view v-else-if="item.data_type == 'article'" class="data-magic-module module-article-content" :class="layout_data_magic_list_config(item, 'article').view_list_show_style == 'rolling' ? 'is-rolling' : 'is-list'" :style="layout_data_magic_module_style(item)">
+                                                                    <block v-if="layout_data_magic_list_config(item, 'article').view_list_show_style == 'rolling'">
+                                                                        <layout-rolling
+                                                                            :fit-view="true"
+                                                                            :item-width="layout_rolling_item_width(layout_data_magic_list_config(item, 'article'))"
+                                                                            :item-margin="layout_rolling_item_margin(layout_data_magic_list_config(item, 'article'))"
+                                                                            :autoplay="layout_rolling_is_auto_play(layout_data_magic_list_config(item, 'article'))"
+                                                                            :interval="layout_rolling_interval(layout_data_magic_list_config(item, 'article'))"
+                                                                            :show-dots="layout_rolling_is_nav_dot(layout_data_magic_list_config(item, 'article'))"
+                                                                            :roll="layout_rolling_value(layout_data_magic_list_config(item, 'article'))"
+                                                                            :nav-dot-ent="layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'nav_dot_ent', '')"
+                                                                            :count="(item.article_list || item.article_items || []).length">
+                                                                            <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" :class="layout_module_item_class(layout_data_magic_list_config(item, 'article'), 'layout-rolling-item')" :style="layout_dmc_roll_item_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                                <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="dmc-roll-photo" :style="layout_dmc_roll_image_style()">
+                                                                                    <image :src="a.cover || a.images" mode="aspectFill" class="dmc-photo-img" :style="layout_dmc_roll_image_style()"></image>
+                                                                                </view>
+                                                                                <view class="item-info" :style="layout_item_info_style(layout_data_magic_list_config(item, 'article'))"><view v-if="layout_item_info_bg_style(layout_data_magic_list_config(item, 'article'))" class="layout-bg-image-layer" :style="layout_item_info_bg_style(layout_data_magic_list_config(item, 'article'))"></view>
+                                                                                    <view :class="article_meta_class(layout_data_magic_list_config(item, 'article'))">
+                                                                                        <view :class="article_title_class(layout_data_magic_list_config(item, 'article'))" :style="article_title_style(layout_data_magic_list_config(item, 'article'), a)">{{a.title}}</view>
+                                                                                        <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1 || (layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_time_font_size', 'article_time_color')">{{a.add_time || ''}}</view>
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">
+                                                                                                <iconfont name="icon-eye" :size="article_access_icon_size(layout_data_magic_list_config(item, 'article'))" :color="article_access_icon_color(layout_data_magic_list_config(item, 'article'))" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                <text class="module-article-access-num" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">{{a.access_count || 0}}</text>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </layout-rolling>
+                                                                    </block>
+                                                                    <scroll-view v-else scroll-y :show-scrollbar="false" class="data-magic-list-scroll" style="flex:1 1 auto;width:100%;height:0;min-height:0;">
+                                                                    <view v-if="layout_data_magic_list_config(item, 'article').view_list_show_style == 'leftright'" :class="'module-article-content module-list-content is-leftright ' + layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'list_ent', 'module-list-sm-1')" :style="layout_list_content_style(layout_data_magic_list_config(item, 'article'))">
+                                                                        <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="item">
+                                                                            <view :class="layout_module_item_class(layout_data_magic_list_config(item, 'article'))" :style="layout_item_card_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                                <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="fl" :style="layout_data_magic_media_style(item, vss.config) || 'width:72px;height:72px;'">
+                                                                                    <image :src="a.cover || a.images" mode="aspectFill" class="image" :style="layout_data_magic_media_style(item, vss.config) || 'width:72px;height:72px;'"></image>
+                                                                                </view>
+                                                                                <view class="item-info fl" :style="layout_item_info_style(layout_data_magic_list_config(item, 'article'), (layout_data_magic_list_config(item, 'article').frontend_config || {}).item_right_style || 'margin-left:10px;width:calc(100% - 82px);')"><view v-if="layout_item_info_bg_style(layout_data_magic_list_config(item, 'article'))" class="layout-bg-image-layer" :style="layout_item_info_bg_style(layout_data_magic_list_config(item, 'article'))"></view>
+                                                                                    <view :class="article_meta_class(layout_data_magic_list_config(item, 'article'))">
+                                                                                        <view :class="article_title_class(layout_data_magic_list_config(item, 'article'))" :style="article_title_style(layout_data_magic_list_config(item, 'article'), a)">{{a.title}}</view>
+                                                                                        <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1 || (layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_time_font_size', 'article_time_color')">{{a.add_time || ''}}</view>
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">
+                                                                                                <iconfont name="icon-eye" :size="article_access_icon_size(layout_data_magic_list_config(item, 'article'))" :color="article_access_icon_color(layout_data_magic_list_config(item, 'article'))" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                <text class="module-article-access-num" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">{{a.access_count || 0}}</text>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                    <view v-else :class="'module-article-content module-list-content ' + layout_frontend_cfg(layout_data_magic_list_config(item, 'article'), 'list_ent', 'module-list-sm-1 module-list-md-2 module-list-lg-2')" :style="layout_list_content_style(layout_data_magic_list_config(item, 'article'))">
+                                                                        <view v-for="(a, ai) in (item.article_list || item.article_items || [])" :key="ai" class="item">
+                                                                            <view :class="layout_module_item_class(layout_data_magic_list_config(item, 'article'))" :style="layout_item_card_style(layout_data_magic_list_config(item, 'article'))" :data-value="a.article_url || a.url || ''" @tap="layout_url_event">
+                                                                                <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_cover || 0) == 1 && (a.cover || a.images)" class="dmc-list-photo" :data-cell="mci" :style="layout_dmc_list_box_style(mci)">
+                                                                                    <image :src="a.cover || a.images" mode="aspectFill" class="dmc-photo-img" :style="layout_dmc_list_img_style(mci)"></image>
+                                                                                </view>
+                                                                                <view class="item-info" :style="layout_item_info_style(layout_data_magic_list_config(item, 'article'))"><view v-if="layout_item_info_bg_style(layout_data_magic_list_config(item, 'article'))" class="layout-bg-image-layer" :style="layout_item_info_bg_style(layout_data_magic_list_config(item, 'article'))"></view>
+                                                                                    <view :class="article_meta_class(layout_data_magic_list_config(item, 'article'))">
+                                                                                        <view :class="article_title_class(layout_data_magic_list_config(item, 'article'))" :style="article_title_style(layout_data_magic_list_config(item, 'article'), a)">{{a.title}}</view>
+                                                                                        <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1 || (layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_time_font_size', 'article_time_color')">{{a.add_time || ''}}</view>
+                                                                                            <view v-if="(layout_data_magic_list_config(item, 'article').article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">
+                                                                                                <iconfont name="icon-eye" :size="article_access_icon_size(layout_data_magic_list_config(item, 'article'))" :color="article_access_icon_color(layout_data_magic_list_config(item, 'article'))" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                <text class="module-article-access-num" :style="article_meta_style(layout_data_magic_list_config(item, 'article'), 'article_access_font_size', 'article_access_color')">{{a.access_count || 0}}</text>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                    </scroll-view>
+                                                                </view>
+                                                                <view v-else-if="item.data_type == 'rich-text' || item.data_type == 'html' || item.data_type == 'custom'" class="data-magic-html">
+                                                                    <mp-html :content="item.content || ''" />
+                                                                </view>
+                                                                <view v-else class="item-module-magic-cube-link module-images-overlay-host" :class="(layout_data_magic_media(item, vss.config) || {}).media_container_ent || ''" :style="layout_data_magic_media_style(item, vss.config)" :data-value="item.url || ''" @tap="layout_url_event">
+                                                                    <image v-if="item.images" :src="item.images" :mode="layout_magic_cube_image_mode(layout_data_magic_media(item, vss.config))" :class="layout_magic_cube_image_class(layout_data_magic_media(item, vss.config))" :style="layout_data_magic_media_style(item, vss.config)" class="image"></image>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                    </view>
+                                                </block>
+                                                <block v-else-if="vss.value == 'video'">
+                                                    <view
+                                                    :class="'module-video-content ' + layout_media_fixed_cfg(vss.config, 'media_container_ent', '')"
+                                                    :style="layout_media_image_style(layout_media_fixed(vss.config))">
+                                                        <video
+                                                        class="video"
+                                                        :src="vss.config.video"
+                                                        :autoplay="false"
+                                                        :show-center-play-btn="true"
+                                                        :controls="true"
+                                                        :show-play-btn="true"
+                                                        :enable-progress-gesture="false"
+                                                        :show-fullscreen-btn="true"
+                                                        :show-mute-btn="true"
+                                                        :object-fit="layout_media_video_object_fit(layout_media_fixed(vss.config))"
+                                                        :poster="(vss.config.content_images || null) != null ? vss.config.content_images : ''"
+                                                        :class="layout_media_image_class(layout_media_fixed(vss.config), 'video')"
+                                                        :style="layout_media_video_style(layout_media_fixed(vss.config))">
+                                                        </video>
+                                                    </view>
+                                                </block>
+                                                <!-- 商品 -->
+                                                <block v-else-if="vss.value == 'goods'">
+                                                    <layout-goods-list :config="vss.config" :list="vss.config.data_list" :currency-symbol="currency_symbol"></layout-goods-list>
+                                                </block>
+                                                <!-- 商品选项卡 -->
+                                                <block v-else-if="vss.value == 'goods-tabs'">
+                                                    <view :class="'module-goods-tabs module-goods-tabs-' + layout_goods_tabs_style(vss.config)" :style="layout_goods_tabs_vars(vss.config)">
+                                                        <view class="module-goods-tabs-body">
+                                                        <scroll-view scroll-x :show-scrollbar="false" :scroll-with-animation="true" :scroll-into-view="layout_goods_tabs_into(index, indexchn, indexlay)" class="module-goods-tabs-nav">
+                                                            <view class="module-goods-tabs-nav-row">
+                                                                <view v-for="(tab, ti) in layout_goods_tabs(vss.config)" :key="ti" :id="layout_goods_tabs_item_id(index, indexchn, indexlay, ti)" class="module-goods-tabs-item" :class="layout_goods_tabs_on(index, indexchn, indexlay, ti) ? 'active' : ''" :style="layout_goods_tab_name_style(tab)" @tap="layout_goods_tabs_switch" :data-key="index + '-' + indexchn + '-' + indexlay" :data-index="ti">{{tab.name}}</view>
+                                                            </view>
+                                                        </scroll-view>
+                                                        <view class="module-goods-tabs-panels">
+                                                        <block v-if="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length > 0">
+                                                        <block v-if="vss.config.view_list_show_style == 'rolling'">
+                                                            <view class="module-goods-content">
+                                                                <layout-rolling
+                                                                    :item-width="layout_rolling_item_width(vss.config)"
+                                                                    :item-margin="layout_rolling_item_margin(vss.config)"
+                                                                    :autoplay="layout_rolling_is_auto_play(vss.config)"
+                                                                    :interval="layout_rolling_interval(vss.config)"
+                                                                    :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
+                                                                    :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
+                                                                        :count="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length">
+                                                                        <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" :class="layout_module_item_class(vss.config, 'layout-rolling-item')" :style="layout_rolling_item_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                            <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
+                                                                                <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
+                                                                        </view>
+                                                                        <view class="item-info" :style="layout_item_info_style(vss.config)"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <block v-if="layout_goods_is_price_top(vss.config)">
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                            </block>
+                                                                            <block v-else>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                            </block>
+                                                                        </view>
+                                                                    </view>
+                                                                </layout-rolling>
+                                                            </view>
+                                                        </block>
+                                                        <block v-else-if="vss.config.view_list_show_style == 'leftright'">
+                                                                <view :class="'module-goods-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                                    <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="item">
+                                                                        <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                        <view class="fl">
+                                                                                <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
+                                                                                    <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
+                                                                            </view>
+                                                                        </view>
+                                                                            <view class="item-info fl" :style="layout_item_info_style(vss.config, layout_frontend_cfg(vss.config, 'item_right_style', ''))"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <block v-if="layout_goods_is_price_top(vss.config)">
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                            </block>
+                                                                            <block v-else>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                                <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                </view>
+                                                                            </block>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-else>
+                                                                <view :class="'module-goods-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                                    <view v-for="(item, gi) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="gi" class="item">
+                                                                        <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.goods_url || ''">
+                                                                            <view :class="layout_media_fixed_cfg(vss.config, 'media_container_ent', '')" :style="layout_media_fixed_cfg(vss.config, 'media_container_style', '')">
+                                                                                <image :src="item.images" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))" class="image"></image>
+                                                                            </view>
+                                                                            <view class="item-info" :style="layout_item_info_style(vss.config)"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                                <block v-if="layout_goods_is_price_top(vss.config)">
+                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                    </view>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                                </block>
+                                                                                <block v-else>
+                                                                                    <view :class="'module-title ' + layout_goods_title_line_class(vss.config)" :style="layout_goods_title_style(vss.config)">{{item.title}}</view>
+                                                                                    <view class="module-price-box" :style="layout_goods_price_align_style(vss.config)">
+                                                                                        <text class="module-price"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_price_symbol_font_size', 'goods_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_price_font_size', 'goods_price_color')">{{layout_goods_sale_price(item)}}</text></text>
+                                                                                        <text v-if="layout_goods_show_original(vss.config, item)" class="module-price-original" :style="layout_goods_original_margin_style(vss.config)"><text class="module-price-symbol" :style="layout_goods_text_style(vss.config, 'goods_original_price_symbol_font_size', 'goods_original_price_symbol_color')">{{currency_symbol}}</text><text class="module-price-num" :style="layout_goods_text_style(vss.config, 'goods_original_price_font_size', 'goods_original_price_color')">{{item.original_price}}</text></text>
+                                                                                    </view>
+                                                                                </block>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </block>
+                                                        </block>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                <!-- 文章选项卡 -->
+                                                <block v-else-if="vss.value == 'article-tabs'">
+                                                    <view :class="'module-goods-tabs module-article-tabs module-goods-tabs-' + layout_goods_tabs_style(vss.config, 'article_tabs')" :style="layout_goods_tabs_vars(vss.config, 'article_tabs')">
+                                                        <view class="module-goods-tabs-body">
+                                                        <scroll-view scroll-x :show-scrollbar="false" :scroll-with-animation="true" :scroll-into-view="layout_goods_tabs_into(index, indexchn, indexlay)" class="module-goods-tabs-nav">
+                                                            <view class="module-goods-tabs-nav-row">
+                                                                <view v-for="(tab, ti) in layout_goods_tabs(vss.config)" :key="ti" :id="layout_goods_tabs_item_id(index, indexchn, indexlay, ti)" class="module-goods-tabs-item" :class="layout_goods_tabs_on(index, indexchn, indexlay, ti) ? 'active' : ''" :style="layout_goods_tab_name_style(tab)" @tap="layout_goods_tabs_switch" :data-key="index + '-' + indexchn + '-' + indexlay" :data-index="ti">{{tab.name}}</view>
+                                                            </view>
+                                                        </scroll-view>
+                                                        <view class="module-goods-tabs-panels">
+                                                    <block v-if="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length > 0">
+                                                        <block v-if="vss.config.view_list_show_style == 'rolling'">
+                                                            <view class="module-article-content">
+                                                                <layout-rolling
+                                                                    :item-width="layout_rolling_item_width(vss.config)"
+                                                                    :item-margin="layout_rolling_item_margin(vss.config)"
+                                                                    :autoplay="layout_rolling_is_auto_play(vss.config)"
+                                                                    :interval="layout_rolling_interval(vss.config)"
+                                                                    :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
+                                                                    :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
+                                                                    :count="layout_goods_tab_list(vss.config, index, indexchn, indexlay).length">
+                                                                    <view
+                                                                        v-for="(item, index2spa) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)"
+                                                                        :key="index2spa"
+                                                                        :class="layout_module_item_class(vss.config, 'layout-rolling-item')"
+                                                                        :style="layout_rolling_item_style(vss.config)"
+                                                                        @tap="layout_url_event"
+                                                                        :data-value="item.article_url || item.url || ''">
+                                                                        <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)"
+                                                                        :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                        :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
+                                                                            <image :src="item.images || item.cover" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))"></image>
+                                                                        </view>
+                                                                        <view class="item-info" :style="layout_item_info_style(vss.config)"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <view :class="article_meta_class(vss.config)">
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
+                                                                                <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </layout-rolling>
+                                                            </view>
+                                                    </block>
+                                                        <block v-else-if="vss.config.view_list_show_style == 'leftright'">
+                                                            <!-- 左图右文 -->
+                                                            <view :class="'module-article-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                                <view v-for="(item, index2stal) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="index2stal" class="item">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                        <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)" class="fl">
+                                                                            <view
+                                                                            :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                            :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
+                                                                                <image :src="item.images || item.cover" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))"></image>
+                                                                            </view>
+                                                                        </view>
+                                                                        <view class="item-info" :class="((vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)) ? 'fl' : ''" :style="layout_item_info_style(vss.config, ((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.item_right_style || ''))"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <view :class="article_meta_class(vss.config)">
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
+                                                                                <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-else>
+                                                            <!-- 默认列表 -->
+                                                            <view :class="'module-article-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                                <view v-for="(item, index2sam) in layout_goods_tab_list(vss.config, index, indexchn, indexlay)" :key="index2sam" class="item">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                        <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)"
+                                                                        :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                        :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
+                                                                            <image :src="item.images || item.cover" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))"></image>
+                                                                        </view>
+                                                                        <view class="item-info" :style="layout_item_info_style(vss.config)"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <view :class="article_meta_class(vss.config)">
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
+                                                                                <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                    </block>
+                                                        </view>
+                                                        </view>
+                                                    </view>
+                                                </block>
+                                                <!-- 文章 -->
+                                                <block v-else-if="vss.value == 'article'">
+                                                    <block v-if="(vss.config.data_list || null) != null && vss.config.data_list.length > 0">
+                                                        <block v-if="vss.config.view_list_show_style == 'rolling'">
+                                                            <view class="module-article-content">
+                                                                <layout-rolling
+                                                                    :item-width="layout_rolling_item_width(vss.config)"
+                                                                    :item-margin="layout_rolling_item_margin(vss.config)"
+                                                                    :autoplay="layout_rolling_is_auto_play(vss.config)"
+                                                                    :interval="layout_rolling_interval(vss.config)"
+                                                                    :show-dots="layout_rolling_is_nav_dot(vss.config)"
+                                                            :roll="layout_rolling_value(vss.config)"
+                                                                    :nav-dot-ent="layout_frontend_cfg(vss.config, 'nav_dot_ent', '')"
+                                                                    :count="(vss.config.data_list || []).length">
+                                                                    <view
+                                                                        v-for="(item, index2spa) in vss.config.data_list"
+                                                                        :key="index2spa"
+                                                                        :class="layout_module_item_class(vss.config, 'layout-rolling-item')"
+                                                                        :style="layout_rolling_item_style(vss.config)"
+                                                                        @tap="layout_url_event"
+                                                                        :data-value="item.article_url || item.url || ''">
+                                                                        <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)"
+                                                                        :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                        :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
+                                                                            <image :src="item.images || item.cover" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))"></image>
+                                                                        </view>
+                                                                        <view class="item-info" :style="layout_item_info_style(vss.config)"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <view :class="article_meta_class(vss.config)">
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
+                                                                                <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </layout-rolling>
+                                                            </view>
+                                                        </block>
+                                                        <block v-else-if="vss.config.view_list_show_style == 'leftright'">
+                                                            <!-- 左图右文 -->
+                                                            <view :class="'module-article-content module-list-content is-leftright ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                                <view v-for="(item, index2stal) in vss.config.data_list" :key="index2stal" class="item">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                        <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)" class="fl">
+                                                                            <view
+                                                                            :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                            :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
+                                                                                <image :src="item.images || item.cover" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))"></image>
+                                                                            </view>
+                                                                        </view>
+                                                                        <view class="item-info" :class="((vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)) ? 'fl' : ''" :style="layout_item_info_style(vss.config, ((vss.config.frontend_config || null) == null) ? '' : (vss.config.frontend_config.item_right_style || ''))"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <view :class="article_meta_class(vss.config)">
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
+                                                                                <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                        <block v-else>
+                                                            <!-- 默认列表 -->
+                                                            <view :class="'module-article-content module-list-content ' + layout_frontend_cfg(vss.config, 'list_ent', '')" :style="layout_list_content_style(vss.config)">
+                                                                <view v-for="(item, index2sam) in vss.config.data_list" :key="index2sam" class="item">
+                                                                    <view :class="layout_module_item_class(vss.config)" :style="layout_item_card_style(vss.config)" @tap="layout_url_event" :data-value="item.article_url || item.url || ''">
+                                                                        <view v-if="(vss.config.article_is_show_cover || 0) == 1 && (item.images || item.cover)"
+                                                                        :class="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_ent"
+                                                                        :style="((vss.config.frontend_config || null) == null || (vss.config.frontend_config.media_fixed || null) == null) ? '' : vss.config.frontend_config.media_fixed.media_container_style">
+                                                                            <image :src="item.images || item.cover" :mode="layout_media_image_mode(layout_media_fixed(vss.config))" :class="layout_media_image_class(layout_media_fixed(vss.config), 'image')" :style="layout_media_image_style(layout_media_fixed(vss.config))"></image>
+                                                                        </view>
+                                                                        <view class="item-info" :style="layout_item_info_style(vss.config)"><view v-if="layout_item_info_bg_style(vss.config)" class="layout-bg-image-layer" :style="layout_item_info_bg_style(vss.config)"></view>
+                                                                            <view :class="article_meta_class(vss.config)">
+                                                                                <view :class="article_title_class(vss.config)" :style="article_title_style(vss.config, item)">{{item.title}}</view>
+                                                                                <view v-if="(vss.config.article_is_show_time || 0) == 1 || (vss.config.article_is_show_access || 0) == 1" class="module-article-meta-row">
+                                                                                    <view v-if="(vss.config.article_is_show_time || 0) == 1" class="module-article-time" :style="article_meta_style(vss.config, 'article_time_font_size', 'article_time_color')">{{item.add_time || ''}}</view>
+                                                                                    <view v-if="(vss.config.article_is_show_access || 0) == 1" class="module-article-access" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">
+                                                                                        <iconfont name="icon-eye" :size="article_access_icon_size(vss.config)" :color="article_access_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        <text class="module-article-access-num" :style="article_meta_style(vss.config, 'article_access_font_size', 'article_access_color')">{{item.access_count || 0}}</text>
+                                                                                    </view>
+                                                                                </view>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </block>
+                                                    </block>
+                                                </block>
+                                                <!-- 标题 -->
+                                                <block v-else-if="vss.value == 'title'">
+                                                    <view :class="'module-title-content title-align-' + layout_title_align(vss.config)">
+                                                        <view v-if="(vss.config.title_type || 'text') == 'image' && (vss.config.title_images || null) != null" class="title-main title-main-image" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title_main || null) != null) ? vss.config.frontend_config.style_title_main : ''">
+                                                            <image :src="vss.config.title_images" mode="heightFix" class="title-main-img" :style="layout_title_image_style(vss.config)"></image>
+                                                        </view>
+                                                        <view v-else-if="(vss.config.title_type || 'text') == 'icon' && (vss.config.title_icon || null) != null" class="title-main title-main-icon" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title_main || null) != null) ? vss.config.frontend_config.style_title_main : ''">
+                                                            <iconfont :name="'icon-' + vss.config.title_icon" :size="layout_title_icon_size(vss.config)" :color="vss.config.title_color || (((vss.config.frontend_config || null) != null && (vss.config.frontend_config.title_color || null) != null) ? vss.config.frontend_config.title_color : '')" propContainerDisplay="inline-flex"></iconfont>
+                                                        </view>
+                                                        <text v-else class="title-main" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title_main || null) != null) ? vss.config.frontend_config.style_title_main : ''">
+                                                            {{vss.config.title}}
+                                                        </text>
+                                                        <text v-if="(vss.config.title_vice || null) != null" class="title-vice"
+                                                        :style="vss.config.frontend_config.style_title_vice">
+                                                            {{vss.config.title_vice}}
+                                                        </text>
+                                                        <view v-if="((vss.config.keywords_list || null) != null && vss.config.keywords_list.length > 0) || (vss.config.title_more || null) != null" class="title-side">
+                                                            <view v-if="(vss.config.keywords_list || null) != null && vss.config.keywords_list.length > 0 && parseInt(vss.config.keywords_drop || 0) == 1" class="keywords-drop" @tap.stop="layout_keywords_open_list(vss.config.keywords_list, (vss.config.frontend_config || {}).style_keywords || '')">
+                                                                <iconfont :name="layout_keywords_icon(vss.config)" :size="layout_keywords_icon_size(vss.config)" :color="layout_keywords_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                            </view>
+                                                            <view v-else-if="(vss.config.keywords_list || null) != null && vss.config.keywords_list.length > 0" class="keywords-inline">
+                                                                <text v-for="(wd, wi) in vss.config.keywords_list" :key="wi" class="keywords-inline-item" :style="layout_keywords_text_style(vss.config, wd)" @tap="layout_url_event" :data-value="wd.url || ''">{{wd.keywords}}</text>
+                                                            </view>
+                                                            <view v-if="(vss.config.title_more || null) != null" class="more-content">
+                                                                <view
+                                                                :style="vss.config.frontend_config.style_title_more" @tap="layout_url_event"
+                                                                :data-value="vss.config.title_more_url || ''" class="more-content-inner">
+                                                                    <text>{{vss.config.title_more}}</text>
+                                                                    <iconfont v-if="layout_title_more_icon(vss.config)" :name="'icon-' + layout_title_more_icon(vss.config)" :size="layout_title_more_icon_size(vss.config)" :color="layout_title_more_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                    </view>
+                                                </block>
+                                                <!-- 搜索 -->
+                                                <block v-else-if="vss.value == 'search'">
+                                                    <view v-if="layout_search_mobile_start(vss.config)" class="module-search-bar" :style="layout_search_bar_style(vss.config)" @tap="layout_search_start">
+                                                        <iconfont v-if="layout_search_show_icon(vss.config)" :name="layout_search_icon_name(vss.config)" size="32rpx" :color="layout_search_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        <view class="module-search-input" :style="layout_search_input_style(vss.config)">{{layout_search_placeholder(vss.config)}}</view>
+                                                        <view v-if="layout_search_btn_kind(vss.config) == 'image'" class="module-search-btn" :style="layout_search_btn_style(vss.config)">
+                                                            <image class="module-search-btn-img" :src="vss.config.content_button_images" mode="aspectFit"></image>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'icon'" class="module-search-btn" :style="layout_search_btn_style(vss.config)">
+                                                            <iconfont :name="layout_search_btn_icon(vss.config)" size="28rpx" :color="layout_search_btn_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'text'" class="module-search-btn" :style="layout_search_btn_style(vss.config)">
+                                                            <text>{{layout_search_btn_text(vss.config)}}</text>
+                                                        </view>
+                                                    </view>
+                                                    <view v-else class="module-search-bar" :style="layout_search_bar_style(vss.config)">
+                                                        <iconfont v-if="layout_search_show_icon(vss.config)" :name="layout_search_icon_name(vss.config)" size="32rpx" :color="layout_search_icon_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        <input class="module-search-input" type="text" confirm-type="search" :placeholder="layout_search_placeholder(vss.config)" :placeholder-style="layout_search_input_style(vss.config)" :style="layout_search_input_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @input="layout_search_input" @confirm="layout_search_submit" />
+                                                        <view v-if="layout_search_btn_kind(vss.config) == 'image'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @tap="layout_search_submit">
+                                                            <image class="module-search-btn-img" :src="vss.config.content_button_images" mode="aspectFit"></image>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'icon'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @tap="layout_search_submit">
+                                                            <iconfont :name="layout_search_btn_icon(vss.config)" size="28rpx" :color="layout_search_btn_color(vss.config)" propContainerDisplay="inline-flex"></iconfont>
+                                                        </view>
+                                                        <view v-else-if="layout_search_btn_kind(vss.config) == 'text'" class="module-search-btn" :style="layout_search_btn_style(vss.config)" :data-key="index + '-' + indexchn + '-' + indexlay" :data-search-app="vss.config.content_search_app || ''" @tap="layout_search_submit">
+                                                            <text>{{layout_search_btn_text(vss.config)}}</text>
+                                                        </view>
+                                                    </view>
+                                                </block>
+                                                <!-- 优惠券 -->
+                                                <block v-else-if="vss.value == 'coupon'">
+                                                    <view :class="'layout-coupon is-theme-' + layout_coupon_theme(vss.config) + layout_coupon_show_class(vss.config)" :style="layout_coupon_wrap_style(vss.config)">
+                                                        <view v-if="layout_coupon_list(vss.config).length == 0" class="layout-coupon-empty">{{layout_coupon_empty(vss.config)}}</view>
+                                                        <block v-else>
+                                                            <scroll-view v-if="layout_coupon_theme(vss.config) == 4" scroll-x :show-scrollbar="false" class="layout-coupon-track">
+                                                                <view class="layout-coupon-hscroll-row" :style="layout_coupon_track_style(vss.config)">
+                                                                    <view v-for="(cp, cp_index) in layout_coupon_list(vss.config)" :key="cp_index" :class="'layout-coupon-item' + (layout_coupon_off(cp) ? ' is-off' : '')" :style="layout_coupon_layer_style(vss.config, 'style_coupon_card_', 'coupon_card_bg') + layout_coupon_radius_style(vss.config) + layout_coupon_border_css(vss.config, 'style_coupon_card_') + layout_coupon_card_width_style(vss.config) + layout_coupon_padding_style(vss.config, 'style_coupon_card_') + layout_coupon_item_gap_style(vss.config, cp_index, false)" @tap="layout_url_event" :data-value="cp.url || ''">
+                                                                        <text class="layout-coupon-type" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.type_name}}</text>
+                                                                        <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp)) + layout_coupon_price_width_style(vss.config)">
+                                                                            <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                            <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                        </text>
+                                                                        <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', '')">{{cp.name}}</text>
+                                                                    </view>
+                                                                </view>
+                                                            </scroll-view>
+                                                            <view v-if="layout_coupon_theme(vss.config) == 4" class="layout-coupon-claim" :style="layout_coupon_claim_style(vss.config)" @tap="layout_url_event" :data-value="vss.config.coupon_center_url || ''">
+                                                                <view class="layout-coupon-claim-arc" :style="layout_coupon_claim_style(vss.config)"></view>
+                                                                <text class="layout-coupon-claim-title" :style="layout_coupon_part_style(vss.config, 'coupon_strip_title', '#fff')">{{vss.config.coupon_strip_title}}</text>
+                                                                <text class="layout-coupon-claim-desc" :style="layout_coupon_part_style(vss.config, 'coupon_strip_desc', '#fff')">{{vss.config.coupon_strip_desc}}</text>
+                                                                <text class="layout-coupon-claim-btn" :style="layout_coupon_btn_style(vss.config, '#e23d3c', '#fff')">{{vss.config.coupon_claim_text}}</text>
+                                                            </view>
+                                                            <scroll-view v-if="layout_coupon_theme(vss.config) == 3 && layout_coupon_show_class(vss.config)" scroll-x :show-scrollbar="false" class="layout-coupon-hscroll">
+                                                                <view class="layout-coupon-hscroll-row">
+                                                                    <view v-for="(cp, cp_index) in layout_coupon_list(vss.config)" :key="cp_index" :class="'layout-coupon-item' + (layout_coupon_off(cp) ? ' is-off' : '')" :style="layout_coupon_shell_style(vss.config, cp) + layout_coupon_item_gap_style(vss.config, cp_index, false)" @tap="layout_url_event" :data-value="cp.url || ''">
+                                                                        <view class="layout-coupon-main" :style="layout_coupon_main_style(vss.config)">
+                                                                            <view class="layout-coupon-side" :style="'color:' + layout_coupon_price_color(vss.config, cp) + ';' + layout_coupon_split_style(vss.config, cp) + layout_coupon_price_width_style(vss.config)">
+                                                                                <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', '')">
+                                                                                    <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                    <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                                </text>
+                                                                            </view>
+                                                                            <view class="layout-coupon-copy">
+                                                                                <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                                <text class="layout-coupon-desc" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.desc}}</text>
+                                                                                <text v-if="cp.limit_send_text" class="layout-coupon-limit" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.limit_send_text}}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp), false)"><view class="layout-coupon-btn-arc" :style="layout_coupon_btn_arc_style(vss.config, cp)"></view><text class="layout-coupon-btn-text">{{cp.status_operable_name}}</text></view>
+                                                                    </view>
+                                                                </view>
+                                                            </scroll-view>
+                                                            <scroll-view v-if="layout_coupon_theme(vss.config) != 4 && !(layout_coupon_theme(vss.config) == 3 && layout_coupon_show_class(vss.config))" scroll-x :show-scrollbar="false" :class="'layout-coupon-hscroll' + (layout_coupon_theme(vss.config) == 3 ? ' is-column' : '')">
+                                                                <view :class="'layout-coupon-hscroll-row' + (layout_coupon_theme(vss.config) == 3 ? ' is-column' : '')">
+                                                                <view v-for="(cp, cp_index) in layout_coupon_list(vss.config)" :key="cp_index" :class="'layout-coupon-item' + (layout_coupon_off(cp) ? ' is-off' : '')" :style="layout_coupon_shell_style(vss.config, cp) + layout_coupon_item_gap_style(vss.config, cp_index, layout_coupon_theme(vss.config) == 3)" @tap="layout_url_event" :data-value="cp.url || ''">
+                                                                    <block v-if="layout_coupon_theme(vss.config) == 1">
+                                                                        <view class="layout-coupon-face" :style="layout_coupon_face_style(vss.config, 'face1')">
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp)) + layout_coupon_price_width_style(vss.config)">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                        </view>
+                                                                        <text class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, layout_coupon_color(cp), '#fff', layout_coupon_off(cp))">{{cp.status_operable_name}}</text>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 2">
+                                                                        <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp))">
+                                                                            <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                            <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                        </text>
+                                                                        <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', '')">{{cp.name}}</text>
+                                                                        <text class="layout-coupon-desc" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.desc}}</text>
+                                                                        <text class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '#fff', layout_coupon_color(cp), layout_coupon_off(cp))">{{cp.status_operable_name}}</text>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 3">
+                                                                        <view class="layout-coupon-main" :style="layout_coupon_main_style(vss.config)">
+                                                                            <view class="layout-coupon-side" :style="'color:' + layout_coupon_price_color(vss.config, cp) + ';' + layout_coupon_split_style(vss.config, cp) + layout_coupon_price_width_style(vss.config)">
+                                                                                <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', '')">
+                                                                                    <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                    <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                                </text>
+                                                                            </view>
+                                                                            <view class="layout-coupon-copy">
+                                                                                <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                                <text class="layout-coupon-desc" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.desc}}</text>
+                                                                                <text v-if="cp.limit_send_text" class="layout-coupon-limit" :style="layout_coupon_part_style(vss.config, 'coupon_desc', '')">{{cp.limit_send_text}}</text>
+                                                                            </view>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp), false)"><view class="layout-coupon-btn-arc" :style="layout_coupon_btn_arc_style(vss.config, cp)"></view><text class="layout-coupon-btn-text">{{cp.status_operable_name}}</text></view>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 5">
+                                                                        <view class="layout-coupon-face" :style="layout_coupon_layer_style(vss.config, 'style_coupon_card_', '')">
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp))">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', layout_coupon_shell_color(vss.config, cp), layout_coupon_off(cp))">{{cp.status_operable_name}}</view>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 6">
+                                                                        <view class="layout-coupon-face" :style="layout_coupon_layer_style(vss.config, 'style_coupon_mid_', '')">
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', layout_coupon_color(cp))">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', layout_coupon_color(cp))">{{cp.name}}</text>
+                                                                        </view>
+                                                                        <text class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp))">{{cp.status_operable_name}}</text>
+                                                                    </block>
+                                                                    <block v-else-if="layout_coupon_theme(vss.config) == 7">
+                                                                        <view class="layout-coupon-copy" :style="layout_coupon_padding_style(vss.config, 'style_coupon_card_')">
+                                                                            <text class="layout-coupon-price" :style="layout_coupon_part_style(vss.config, 'coupon_price', '')">
+                                                                                <text v-if="cp.type == 1">{{cp.discount_value}}<text class="layout-coupon-unit">{{cp.type_unit}}</text></text>
+                                                                                <text v-else><text class="layout-coupon-unit">{{cp.type_first}}</text>{{cp.discount_value}}</text>
+                                                                            </text>
+                                                                            <text class="layout-coupon-name" :style="layout_coupon_part_style(vss.config, 'coupon_name', '')">{{cp.name}}</text>
+                                                                        </view>
+                                                                        <view class="layout-coupon-btn" :style="layout_coupon_btn_style(vss.config, '', '', layout_coupon_off(cp)) + layout_coupon_split_style(vss.config, cp, 'left')">{{cp.status_operable_name}}</view>
+                                                                    </block>
+                                                                </view>
+                                                                </view>
+                                                            </scroll-view>
+                                                        </block>
+                                                    </view>
+                                                </block>
+                                                <!-- 热区：坐标相对图片层，随图等比缩放 -->
+                                                <block v-else-if="vss.value == 'hot-zone' && (vss.config.images || null) != null">
+                                                    <view class="module-hot-zone-media">
+                                                        <image :src="vss.config.images" mode="widthFix" class="wh-auto dis-block" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.images_style || null) != null) ? vss.config.frontend_config.images_style : ''"></image>
+                                                        <view
+                                                            v-for="(hz, hz_index) in (vss.config.data_list || [])"
+                                                            :key="hz_index"
+                                                            class="module-hot-zone-item"
+                                                            :style="'left:' + (hz.left || 0) + '%;top:' + (hz.top || 0) + '%;width:' + (hz.width || 0) + '%;height:' + (hz.height || 0) + '%;'"
+                                                            @tap="layout_url_event"
+                                                            :data-value="hz.url || ''"
+                                                        ></view>
+                                                    </view>
+                                                </block>
+                                                <!-- 公告 -->
+                                                <block v-else-if="vss.value == 'notice'">
+                                                    <view class="module-notice-content" :class="((vss.config.style_type || '') == 'text' && parseInt(vss.config.text_is_scroll || 0) != 1) ? 'notice-style-text' : ''">
+                                                        <view v-if="(vss.config.title_type || 'text') == 'image' && (vss.config.title_images || null) != null" class="notice-title notice-title-image" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title || null) != null) ? vss.config.frontend_config.style_title : ''">
+                                                            <image :src="vss.config.title_images" mode="heightFix" class="notice-title-img" :style="layout_notice_image_style(vss.config)"></image>
+                                                        </view>
+                                                        <view v-else-if="(vss.config.title_type || 'text') == 'icon' && (vss.config.title_icon || null) != null" class="notice-title notice-title-icon" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title || null) != null) ? vss.config.frontend_config.style_title : ''">
+                                                            <iconfont :name="'icon-' + vss.config.title_icon" :size="layout_notice_icon_size(vss.config)" :color="vss.config.title_color || (((vss.config.frontend_config || null) != null && (vss.config.frontend_config.title_color || null) != null) ? vss.config.frontend_config.title_color : '')" propContainerDisplay="inline-flex"></iconfont>
+                                                        </view>
+                                                        <view v-else-if="(vss.config.title_type || 'text') == 'text' && (vss.config.title || null) != null && vss.config.title !== ''" class="notice-title" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_title || null) != null) ? vss.config.frontend_config.style_title : ''">{{vss.config.title}}</view>
+                                                        <notice-marquee
+                                                            v-if="(vss.config.style_type || '') == 'text' && parseInt(vss.config.text_is_scroll || 0) == 1"
+                                                            :text="vss.config.content_text || ''"
+                                                            :speed="vss.config.scroll_speed || 3"
+                                                            :pxPerSec="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.marquee_px_per_sec || null) != null) ? vss.config.frontend_config.marquee_px_per_sec : 0"
+                                                            :colorStyle="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_news || null) != null) ? vss.config.frontend_config.style_news : ''"
+                                                        />
+                                                        <view v-else-if="(vss.config.style_type || '') == 'text'" class="notice-text flex-1" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_news || null) != null) ? vss.config.frontend_config.style_news : ''">{{vss.config.content_text || ''}}</view>
+                                                        <swiper
+                                                            v-else
+                                                            class="notice-swiper flex-1"
+                                                            :style="layout_notice_swiper_style(vss.config)"
+                                                            circular
+                                                            :indicator-dots="false"
+                                                            :autoplay="true"
+                                                            :duration="400"
+                                                            :interval="(parseInt(vss.config.interval || 3) || 3) * 1000"
+                                                            :vertical="(vss.config.direction || 'vertical') != 'horizontal'"
+                                                            :key="vss.config.direction"
+                                                        >
+                                                            <swiper-item v-for="(nt, nt_index) in (vss.config.data_list || [])" :key="nt_index">
+                                                                <view class="notice-item ht-auto flex-row align-c" :style="layout_notice_list_style(vss.config)" @tap="layout_url_event" :data-value="nt.url || ''">
+                                                                    <view class="text-line-1" style="line-height:1.4;">{{nt.title || ''}}</view>
+                                                                </view>
+                                                            </swiper-item>
+                                                        </swiper>
+                                                        <view v-if="(vss.config.more || null) != null" class="notice-more" :style="((vss.config.frontend_config || null) != null && (vss.config.frontend_config.style_more || null) != null) ? vss.config.frontend_config.style_more : ''" @tap="layout_url_event" :data-value="vss.config.more_url || ''">
+                                                            {{vss.config.more}} >
+                                                        </view>
+                                                    </view>
+                                                </block>
+                                                <!-- 富文本 -->
+                                                <block v-else-if="vss.value == 'rich-text' && (vss.config.html || null) != null">
+                                                    <mp-html :content="vss.config.html" />
+                                                </block>
+                                                <!-- HTML -->
+                                                <block v-else-if="vss.value == 'html' && (vss.config.html || null) != null">
+                                                    <mp-html :content="vss.config.html" />
+                                                </block>
+                                                <!-- 自定义画布：对齐 DIY 通用→内容(整区)→数据(每条)→画布 -->
+                                                <block v-else-if="vss.value == 'custom'">
+                                                    <view class="module-custom-ds-content" :style="layout_custom_ds_content_style(vss.config)">
+                                                        <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).content_bg_image_style" :style="layout_custom_fc(vss.config).content_bg_image_style"></view>
+                                                    <block v-if="layout_custom_is_scroll(vss.config)">
+                                                        <view class="module-custom-ds-roll-wrap">
+                                                        <swiper
+                                                            class="module-custom-ds-roll"
+                                                            :class="'is-' + (vss.config.data_source_direction || 'horizontal')"
+                                                            :vertical="String(vss.config.data_source_direction || '') === 'vertical-scroll'"
+                                                            :circular="true"
+                                                            :autoplay="layout_custom_is_roll(vss.config)"
+                                                            :interval="layout_custom_roll_interval(vss.config)"
+                                                            :indicator-dots="false"
+                                                            :display-multiple-items="layout_custom_roll_display(vss.config)"
+                                                            :next-margin="layout_custom_roll_next_margin(vss.config)"
+                                                            :style="layout_custom_roll_style(vss.config)"
+                                                            @change="layout_custom_roll_change(index, indexchn, indexlay, vss.config, $event)">
+                                                            <swiper-item
+                                                                v-for="(slide, si) in layout_custom_roll_slides(vss.config)"
+                                                                :key="si">
+                                                                <view class="module-custom-ds-roll-page" :style="layout_custom_roll_page_style(vss.config)">
+                                                                    <view
+                                                                        v-for="(dsrow, dsri) in slide.items"
+                                                                        :key="dsri"
+                                                                        class="module-custom-ds-cell"
+                                                                        :style="layout_custom_roll_cell_style(vss.config)">
+                                                                    <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).item_bg_image_style" :style="layout_custom_fc(vss.config).item_bg_image_style"></view>
+                                                                        <view class="module-custom-canvas" :style="layout_custom_canvas_style(layout_custom_active_config(vss.config))">
+                                                                            <view class="module-custom-canvas-inner">
+                                                                                <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
+                                                                                    <view
+                                                                                        v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0 && layout_custom_el_condition_pass(cel, dsrow, vss.config)"
+                                                                                        class="module-custom-el"
+                                                                                        :class="layout_custom_el_class(cel)"
+                                                                                        :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
+                                                                                        :data-value="layout_custom_el_url(cel, dsrow, vss.config)"
+                                                                                        @tap="layout_url_event">
+                                                                                        <view
+                                                                                            v-if="cel.key == 'img' && layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                            class="module-custom-el-img-wrap"
+                                                                                            :style="layout_custom_el_img_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                            <image
+                                                                                                :src="layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                                mode="aspectFill"
+                                                                                                class="module-custom-el-img"
+                                                                                                :style="layout_custom_el_img_radius_style(cel, layout_custom_active_config(vss.config))"></image>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'line'"
+                                                                                            class="module-custom-el-line"
+                                                                                            :style="layout_custom_el_line_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'icon'"
+                                                                                            class="module-custom-el-icon"
+                                                                                            :style="layout_custom_el_icon_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                            <iconfont :name="'icon-' + layout_custom_el_icon_name(cel)" :size="layout_custom_el_icon_size(cel, layout_custom_active_config(vss.config))" :color="layout_custom_el_icon_color(cel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'panel'"
+                                                                                            class="module-custom-el-panel"
+                                                                                            :style="layout_custom_el_panel_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                        <view
+                                                                                            v-else-if="cel.key == 'group'"
+                                                                                            class="module-custom-el-group-inner"
+                                                                                            :class="layout_custom_group_is_h_scroll(cel) ? 'is-h-scroll' : ''"
+                                                                                            :style="layout_custom_group_inner_style(cel)">
+                                                                                            <view
+                                                                                                v-if="layout_custom_group_is_scroll_dir(cel)"
+                                                                                                class="module-custom-el-group-content module-custom-ds-roll-wrap"
+                                                                                                :style="layout_custom_group_content_style(cel)">
+                                                                                                <swiper
+                                                                                                    class="module-custom-ds-roll"
+                                                                                                    :class="'is-' + layout_custom_group_dir(cel)"
+                                                                                                    :vertical="layout_custom_group_dir(cel) === 'vertical-scroll'"
+                                                                                                    :circular="true"
+                                                                                                    :autoplay="layout_custom_group_is_roll(cel)"
+                                                                                                    :interval="layout_custom_group_roll_interval(cel)"
+                                                                                                    :indicator-dots="false"
+                                                                                                    :display-multiple-items="layout_custom_group_roll_display(cel)"
+                                                                                                    :style="layout_custom_group_roll_style(cel, vss.config)"
+                                                                                                    @change="layout_custom_group_roll_change(index, indexchn, indexlay, cel, dsri, $event)">
+                                                                                                    <swiper-item
+                                                                                                        v-for="(gslide, gsi) in layout_custom_group_roll_slides(cel, dsrow, vss.config)"
+                                                                                                        :key="gsi">
+                                                                                                        <view class="module-custom-ds-roll-page" :style="layout_custom_group_roll_page_style(cel)">
+                                                                                                            <view
+                                                                                                                v-for="(grow, gri) in gslide.items"
+                                                                                                                :key="gri"
+                                                                                                                class="module-custom-ds-cell"
+                                                                                                                :style="layout_custom_group_page_cell_style(cel, vss.config, gri)">
+                                                                                                            <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
+                                                                                                                <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
+                                                                                                                    <view
+                                                                                                                        v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
+                                                                                                                        class="module-custom-el"
+                                                                                                                        :class="layout_custom_el_class(gcel)"
+                                                                                                                        :style="layout_custom_group_child_style(gcel, cel, gcei)"
+                                                                                                                        :data-value="layout_custom_el_url(gcel, grow, vss.config)"
+                                                                                                                        @tap.stop="layout_url_event">
+                                                                                                                        <view
+                                                                                                                            v-if="gcel.key == 'img' && layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                            class="module-custom-el-img-wrap"
+                                                                                                                            :style="layout_custom_el_img_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                            <image
+                                                                                                                                :src="layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                                mode="aspectFill"
+                                                                                                                                class="module-custom-el-img"
+                                                                                                                                :style="layout_custom_el_img_radius_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></image>
+                                                                                                                        </view>
+                                                                                                                        <view
+                                                                                                                            v-else-if="gcel.key == 'line'"
+                                                                                                                            class="module-custom-el-line"
+                                                                                                                            :style="layout_custom_el_line_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                                        <view
+                                                                                                                            v-else-if="gcel.key == 'icon'"
+                                                                                                                            class="module-custom-el-icon"
+                                                                                                                            :style="layout_custom_el_icon_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                            <iconfont :name="'icon-' + layout_custom_el_icon_name(gcel)" :size="layout_custom_el_icon_size(gcel, layout_custom_group_unit_config(cel, vss.config))" :color="layout_custom_el_icon_color(gcel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                                        </view>
+                                                                                                                        <view
+                                                                                                                            v-else-if="gcel.key == 'panel'"
+                                                                                                                            class="module-custom-el-panel"
+                                                                                                                            :style="layout_custom_el_panel_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                                        <view
+                                                                                                                            v-else
+                                                                                                                            class="module-custom-el-text"
+                                                                                                                            :style="layout_custom_el_text_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                            <mp-html v-if="layout_custom_el_text_is_rich(gcel)" :content="layout_custom_el_text(gcel, grow, vss.config)" />
+                                                                                                                            <block v-else>{{ layout_custom_el_text(gcel, grow, vss.config) }}</block>
+                                                                                                                        </view>
+                                                                                                                    </view>
+                                                                                                                </block>
+                                                                                                            </view>
+                                                                                                            </view>
+                                                                                                        </view>
+                                                                                                    </swiper-item>
+                                                                                                </swiper>
+                                                                                                <view
+                                                                                                    v-if="layout_custom_group_indicator_show(cel, layout_custom_group_render_rows(cel, dsrow, vss.config)) && layout_custom_group_nav_style(cel) === 'number'"
+                                                                                                    class="module-custom-ds-indicator is-number"
+                                                                                                    :class="'is-pos-' + layout_custom_group_nav_pos(cel)"
+                                                                                                    :style="layout_custom_group_nav_box_style(cel)">
+                                                                                                    <text class="num-line">
+                                                                                                        <text class="cur">{{ layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) + 1 }}</text>
+                                                                                                        <text class="sep">/</text>
+                                                                                                        <text class="total">{{ layout_custom_group_indicator_pages(cel, layout_custom_group_render_rows(cel, dsrow, vss.config)).length }}</text>
+                                                                                                    </text>
+                                                                                                </view>
+                                                                                                <view
+                                                                                                    v-else-if="layout_custom_group_indicator_show(cel, layout_custom_group_render_rows(cel, dsrow, vss.config)) && layout_custom_group_nav_style(cel) === 'progress'"
+                                                                                                    class="module-custom-ds-indicator is-progress"
+                                                                                                    :class="'is-pos-' + layout_custom_group_nav_pos(cel) + (layout_custom_group_nav_side(cel) ? ' is-side' : '')"
+                                                                                                    :style="layout_custom_group_progress_style(cel)">
+                                                                                                    <view
+                                                                                                        v-for="pi in layout_custom_group_indicator_pages(cel, layout_custom_group_render_rows(cel, dsrow, vss.config))"
+                                                                                                        :key="pi"
+                                                                                                        class="seg"
+                                                                                                        :class="pi < layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) ? 'is-done' : (pi === layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) ? 'is-on' : '')">
+                                                                                                        <view class="fill" :class="pi === layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) && layout_custom_group_is_roll(cel) ? 'is-run' : ''"></view>
+                                                                                                    </view>
+                                                                                                </view>
+                                                                                                <view
+                                                                                                    v-else-if="layout_custom_group_indicator_show(cel, layout_custom_group_render_rows(cel, dsrow, vss.config))"
+                                                                                                    class="module-custom-ds-indicator"
+                                                                                                    :class="'is-' + layout_custom_group_nav_style(cel) + ' is-pos-' + layout_custom_group_nav_pos(cel) + (layout_custom_group_nav_side(cel) ? ' is-side' : '')"
+                                                                                                    :style="layout_custom_group_nav_box_style(cel)">
+                                                                                                    <view
+                                                                                                        v-for="pi in layout_custom_group_indicator_pages(cel, layout_custom_group_render_rows(cel, dsrow, vss.config))"
+                                                                                                        :key="pi"
+                                                                                                        class="module-custom-ds-indicator-dot"
+                                                                                                        :class="layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) === pi ? 'is-active' : ''"
+                                                                                                        :style="layout_banner_dot_style(layout_custom_group_roll_config(cel), layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) === pi)"></view>
+                                                                                                </view>
+                                                                                            </view>
+                                                                                            <view
+                                                                                                v-else
+                                                                                                class="module-custom-el-group-content"
+                                                                                                :style="layout_custom_group_content_style(cel)">
+                                                                                                <view class="module-custom-el-group-grid" :style="layout_custom_group_grid_style(cel)">
+                                                                                                    <view
+                                                                                                        v-for="(grow, gri) in layout_custom_group_render_rows(cel, dsrow, vss.config)"
+                                                                                                        :key="gri"
+                                                                                                        class="module-custom-el-group-cell"
+                                                                                                        :style="layout_custom_group_cell_style(cel, vss.config, gri)">
+                                                                                                        <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
+                                                                                                            <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
+                                                                                                                <view
+                                                                                                                    v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
+                                                                                                                    class="module-custom-el"
+                                                                                                                    :class="layout_custom_el_class(gcel)"
+                                                                                                                    :style="layout_custom_group_child_style(gcel, cel, gcei)"
+                                                                                                                    :data-value="layout_custom_el_url(gcel, grow, vss.config)"
+                                                                                                                    @tap.stop="layout_url_event">
+                                                                                                                    <view
+                                                                                                                        v-if="gcel.key == 'img' && layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                        class="module-custom-el-img-wrap"
+                                                                                                                        :style="layout_custom_el_img_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                        <image
+                                                                                                                            :src="layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                            mode="aspectFill"
+                                                                                                                            class="module-custom-el-img"
+                                                                                                                            :style="layout_custom_el_img_radius_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></image>
+                                                                                                                    </view>
+                                                                                                                    <view
+                                                                                                                        v-else-if="gcel.key == 'line'"
+                                                                                                                        class="module-custom-el-line"
+                                                                                                                        :style="layout_custom_el_line_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                                    <view
+                                                                                                                        v-else-if="gcel.key == 'icon'"
+                                                                                                                        class="module-custom-el-icon"
+                                                                                                                        :style="layout_custom_el_icon_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                        <iconfont :name="'icon-' + layout_custom_el_icon_name(gcel)" :size="layout_custom_el_icon_size(gcel, layout_custom_group_unit_config(cel, vss.config))" :color="layout_custom_el_icon_color(gcel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                                    </view>
+                                                                                                                    <view
+                                                                                                                        v-else-if="gcel.key == 'panel'"
+                                                                                                                        class="module-custom-el-panel"
+                                                                                                                        :style="layout_custom_el_panel_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                                    <view
+                                                                                                                        v-else
+                                                                                                                        class="module-custom-el-text"
+                                                                                                                        :style="layout_custom_el_text_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                        <mp-html v-if="layout_custom_el_text_is_rich(gcel)" :content="layout_custom_el_text(gcel, grow, vss.config)" />
+                                                                                                                        <block v-else>{{ layout_custom_el_text(gcel, grow, vss.config) }}</block>
+                                                                                                                    </view>
+                                                                                                                </view>
+                                                                                                            </block>
+                                                                                                        </view>
+                                                                                                    </view>
+                                                                                                </view>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else
+                                                                                            class="module-custom-el-text"
+                                                                                            :style="layout_custom_el_text_style(cel, layout_custom_active_config(vss.config))">
+                                                                                            <mp-html v-if="layout_custom_el_text_is_rich(cel)" :content="layout_custom_el_text(cel, dsrow, vss.config)" />
+                                                                                            <block v-else>{{ layout_custom_el_text(cel, dsrow, vss.config) }}</block>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </block>
+                                                                            </view>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </swiper-item>
+                                                        </swiper>
+                                                        <view
+                                                            v-if="layout_custom_indicator_show(vss.config) && layout_custom_nav_style(vss.config) === 'number'"
+                                                            class="module-custom-ds-indicator is-number"
+                                                            :class="'is-pos-' + layout_custom_nav_pos(vss.config)"
+                                                            :style="layout_custom_nav_box_style(vss.config) + layout_banner_fraction_style(vss.config)">
+                                                            <text class="num-line">
+                                                                <text class="cur" :style="layout_banner_fraction_cur_style(vss.config)">{{ layout_custom_roll_at(index, indexchn, indexlay) + 1 }}</text>
+                                                                <text class="sep">/</text>
+                                                                <text class="total">{{ layout_custom_roll_page_count(vss.config) }}</text>
+                                                            </text>
+                                                        </view>
+                                                        <view
+                                                            v-else-if="layout_custom_indicator_show(vss.config) && layout_custom_nav_style(vss.config) === 'progress'"
+                                                            class="module-custom-ds-indicator is-progress"
+                                                            :class="'is-pos-' + layout_custom_nav_pos(vss.config) + (layout_custom_nav_side(vss.config) ? ' is-side' : '')"
+                                                            :style="layout_custom_progress_style(vss.config)">
+                                                            <view
+                                                                v-for="pi in layout_custom_roll_pages(vss.config)"
+                                                                :key="pi"
+                                                                class="seg"
+                                                                :class="pi < layout_custom_roll_at(index, indexchn, indexlay) ? 'is-done' : (pi === layout_custom_roll_at(index, indexchn, indexlay) ? 'is-on' : '')">
+                                                                <view class="fill" :class="pi === layout_custom_roll_at(index, indexchn, indexlay) && layout_custom_is_roll(vss.config) ? 'is-run' : ''"></view>
+                                                            </view>
+                                                        </view>
+                                                        <view
+                                                            v-else-if="layout_custom_indicator_show(vss.config)"
+                                                            class="module-custom-ds-indicator"
+                                                            :class="'is-' + layout_custom_nav_style(vss.config) + ' is-pos-' + layout_custom_nav_pos(vss.config) + (layout_custom_nav_side(vss.config) ? ' is-side' : '')"
+                                                            :style="layout_custom_nav_box_style(vss.config)">
+                                                            <view
+                                                                v-for="pi in layout_custom_roll_pages(vss.config)"
+                                                                :key="pi"
+                                                                class="module-custom-ds-indicator-dot"
+                                                                :class="layout_custom_roll_at(index, indexchn, indexlay) === pi ? 'is-active' : ''"
+                                                                :style="layout_banner_dot_style(vss.config, layout_custom_roll_at(index, indexchn, indexlay) === pi)"></view>
+                                                        </view>
+                                                        </view>
+                                                    </block>
+                                                    <view v-else class="module-custom-ds-grid" :style="layout_custom_ds_grid_style(vss.config)">
+                                                        <view
+                                                            v-for="(dsrow, dsri) in layout_custom_ds_rows(vss.config)"
+                                                            :key="dsri"
+                                                            class="module-custom-ds-cell"
+                                                            :style="layout_custom_ds_cell_style(vss.config)">
+                                                            <view class="layout-bg-image-layer" v-if="layout_custom_fc(vss.config).item_bg_image_style" :style="layout_custom_fc(vss.config).item_bg_image_style"></view>
+                                                                <view class="module-custom-canvas" :style="layout_custom_canvas_style(layout_custom_active_config(vss.config))">
+                                                                    <view class="module-custom-canvas-inner">
+                                                                        <block v-for="(cel, cei) in layout_custom_active_list(vss.config)" :key="cei">
+                                                                            <view
+                                                                                v-if="cel && cel.is_enable != '0' && cel.is_enable !== 0 && layout_custom_el_condition_pass(cel, dsrow, vss.config)"
+                                                                                class="module-custom-el"
+                                                                                :class="layout_custom_el_class(cel)"
+                                                                                :style="layout_custom_el_style(cel, layout_custom_active_config(vss.config), cei)"
+                                                                                :data-value="layout_custom_el_url(cel, dsrow, vss.config)"
+                                                                                @tap="layout_url_event">
+                                                                                <view
+                                                                                    v-if="cel.key == 'img' && layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                    class="module-custom-el-img-wrap"
+                                                                                    :style="layout_custom_el_img_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                    <image
+                                                                                        :src="layout_custom_el_img(cel, dsrow, vss.config)"
+                                                                                        mode="aspectFill"
+                                                                                        class="module-custom-el-img"
+                                                                                        :style="layout_custom_el_img_radius_style(cel, layout_custom_active_config(vss.config))"></image>
+                                                                                </view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'line'"
+                                                                                    class="module-custom-el-line"
+                                                                                    :style="layout_custom_el_line_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'icon'"
+                                                                                    class="module-custom-el-icon"
+                                                                                    :style="layout_custom_el_icon_wrap_style(cel, layout_custom_active_config(vss.config))">
+                                                                                    <iconfont :name="'icon-' + layout_custom_el_icon_name(cel)" :size="layout_custom_el_icon_size(cel, layout_custom_active_config(vss.config))" :color="layout_custom_el_icon_color(cel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                </view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'panel'"
+                                                                                    class="module-custom-el-panel"
+                                                                                    :style="layout_custom_el_panel_style(cel, layout_custom_active_config(vss.config))"></view>
+                                                                                <view
+                                                                                    v-else-if="cel.key == 'group'"
+                                                                                    class="module-custom-el-group-inner"
+                                                                                    :class="layout_custom_group_is_h_scroll(cel) ? 'is-h-scroll' : ''"
+                                                                                    :style="layout_custom_group_inner_style(cel)">
+                                                                                    <view
+                                                                                        v-if="layout_custom_group_is_scroll_dir(cel)"
+                                                                                        class="module-custom-el-group-content module-custom-ds-roll-wrap"
+                                                                                        :style="layout_custom_group_content_style(cel)">
+                                                                                        <swiper
+                                                                                            class="module-custom-ds-roll"
+                                                                                            :class="'is-' + layout_custom_group_dir(cel)"
+                                                                                            :vertical="layout_custom_group_dir(cel) === 'vertical-scroll'"
+                                                                                            :circular="true"
+                                                                                            :autoplay="layout_custom_group_is_roll(cel)"
+                                                                                            :interval="layout_custom_group_roll_interval(cel)"
+                                                                                            :indicator-dots="false"
+                                                                                            :display-multiple-items="layout_custom_group_roll_display(cel)"
+                                                                                            :style="layout_custom_group_roll_style(cel, vss.config)"
+                                                                                            @change="layout_custom_group_roll_change(index, indexchn, indexlay, cel, dsri, $event)">
+                                                                                            <swiper-item
+                                                                                                v-for="(gslide, gsi) in layout_custom_group_roll_slides(cel, dsrow, vss.config)"
+                                                                                                :key="gsi">
+                                                                                                <view class="module-custom-ds-roll-page" :style="layout_custom_group_roll_page_style(cel)">
+                                                                                                    <view
+                                                                                                        v-for="(grow, gri) in gslide.items"
+                                                                                                        :key="gri"
+                                                                                                        class="module-custom-ds-cell"
+                                                                                                        :style="layout_custom_group_page_cell_style(cel, vss.config, gri)">
+                                                                                                    <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
+                                                                                                        <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
+                                                                                                            <view
+                                                                                                                v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
+                                                                                                                class="module-custom-el"
+                                                                                                                :class="layout_custom_el_class(gcel)"
+                                                                                                                :style="layout_custom_group_child_style(gcel, cel, gcei)"
+                                                                                                                :data-value="layout_custom_el_url(gcel, grow, vss.config)"
+                                                                                                                @tap.stop="layout_url_event">
+                                                                                                                <view
+                                                                                                                    v-if="gcel.key == 'img' && layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                    class="module-custom-el-img-wrap"
+                                                                                                                    :style="layout_custom_el_img_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                    <image
+                                                                                                                        :src="layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                        mode="aspectFill"
+                                                                                                                        class="module-custom-el-img"
+                                                                                                                        :style="layout_custom_el_img_radius_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></image>
+                                                                                                                </view>
+                                                                                                                <view
+                                                                                                                    v-else-if="gcel.key == 'line'"
+                                                                                                                    class="module-custom-el-line"
+                                                                                                                    :style="layout_custom_el_line_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                                <view
+                                                                                                                    v-else-if="gcel.key == 'icon'"
+                                                                                                                    class="module-custom-el-icon"
+                                                                                                                    :style="layout_custom_el_icon_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                    <iconfont :name="'icon-' + layout_custom_el_icon_name(gcel)" :size="layout_custom_el_icon_size(gcel, layout_custom_group_unit_config(cel, vss.config))" :color="layout_custom_el_icon_color(gcel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                                </view>
+                                                                                                                <view
+                                                                                                                    v-else-if="gcel.key == 'panel'"
+                                                                                                                    class="module-custom-el-panel"
+                                                                                                                    :style="layout_custom_el_panel_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                                <view
+                                                                                                                    v-else
+                                                                                                                    class="module-custom-el-text"
+                                                                                                                    :style="layout_custom_el_text_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                    <mp-html v-if="layout_custom_el_text_is_rich(gcel)" :content="layout_custom_el_text(gcel, grow, vss.config)" />
+                                                                                                                    <block v-else>{{ layout_custom_el_text(gcel, grow, vss.config) }}</block>
+                                                                                                                </view>
+                                                                                                            </view>
+                                                                                                        </block>
+                                                                                                    </view>
+                                                                                                    </view>
+                                                                                                </view>
+                                                                                            </swiper-item>
+                                                                                        </swiper>
+                                                                                        <view
+                                                                                            v-if="layout_custom_group_indicator_show(cel, layout_custom_group_render_rows(cel, dsrow, vss.config)) && layout_custom_group_nav_style(cel) === 'number'"
+                                                                                            class="module-custom-ds-indicator is-number"
+                                                                                            :class="'is-pos-' + layout_custom_group_nav_pos(cel)"
+                                                                                            :style="layout_custom_group_nav_box_style(cel)">
+                                                                                            <text class="num-line">
+                                                                                                <text class="cur">{{ layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) + 1 }}</text>
+                                                                                                <text class="sep">/</text>
+                                                                                                <text class="total">{{ layout_custom_group_indicator_pages(cel, layout_custom_group_render_rows(cel, dsrow, vss.config)).length }}</text>
+                                                                                            </text>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else-if="layout_custom_group_indicator_show(cel, layout_custom_group_render_rows(cel, dsrow, vss.config)) && layout_custom_group_nav_style(cel) === 'progress'"
+                                                                                            class="module-custom-ds-indicator is-progress"
+                                                                                            :class="'is-pos-' + layout_custom_group_nav_pos(cel) + (layout_custom_group_nav_side(cel) ? ' is-side' : '')"
+                                                                                            :style="layout_custom_group_progress_style(cel)">
+                                                                                            <view
+                                                                                                v-for="pi in layout_custom_group_indicator_pages(cel, layout_custom_group_render_rows(cel, dsrow, vss.config))"
+                                                                                                :key="pi"
+                                                                                                class="seg"
+                                                                                                :class="pi < layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) ? 'is-done' : (pi === layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) ? 'is-on' : '')">
+                                                                                                <view class="fill" :class="pi === layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) && layout_custom_group_is_roll(cel) ? 'is-run' : ''"></view>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                        <view
+                                                                                            v-else-if="layout_custom_group_indicator_show(cel, layout_custom_group_render_rows(cel, dsrow, vss.config))"
+                                                                                            class="module-custom-ds-indicator"
+                                                                                            :class="'is-' + layout_custom_group_nav_style(cel) + ' is-pos-' + layout_custom_group_nav_pos(cel) + (layout_custom_group_nav_side(cel) ? ' is-side' : '')"
+                                                                                            :style="layout_custom_group_nav_box_style(cel)">
+                                                                                            <view
+                                                                                                v-for="pi in layout_custom_group_indicator_pages(cel, layout_custom_group_render_rows(cel, dsrow, vss.config))"
+                                                                                                :key="pi"
+                                                                                                class="module-custom-ds-indicator-dot"
+                                                                                                :class="layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) === pi ? 'is-active' : ''"
+                                                                                                :style="layout_banner_dot_style(layout_custom_group_roll_config(cel), layout_custom_group_roll_at(index, indexchn, indexlay, cel, dsri) === pi)"></view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                    <view
+                                                                                        v-else
+                                                                                        class="module-custom-el-group-content"
+                                                                                        :style="layout_custom_group_content_style(cel)">
+                                                                                        <view class="module-custom-el-group-grid" :style="layout_custom_group_grid_style(cel)">
+                                                                                            <view
+                                                                                                v-for="(grow, gri) in layout_custom_group_render_rows(cel, dsrow, vss.config)"
+                                                                                                :key="gri"
+                                                                                                class="module-custom-el-group-cell"
+                                                                                                :style="layout_custom_group_cell_style(cel, vss.config, gri)">
+                                                                                                <view class="module-custom-el-group-item" :style="layout_custom_group_item_style(cel)">
+                                                                                                    <block v-for="(gcel, gcei) in layout_custom_group_list(cel)" :key="gcei">
+                                                                                                        <view
+                                                                                                            v-if="gcel && gcel.is_enable != '0' && gcel.is_enable !== 0 && gcel.key != 'group' && layout_custom_el_condition_pass(gcel, grow, vss.config)"
+                                                                                                            class="module-custom-el"
+                                                                                                            :class="layout_custom_el_class(gcel)"
+                                                                                                            :style="layout_custom_group_child_style(gcel, cel, gcei)"
+                                                                                                            :data-value="layout_custom_el_url(gcel, grow, vss.config)"
+                                                                                                            @tap.stop="layout_url_event">
+                                                                                                            <view
+                                                                                                                v-if="gcel.key == 'img' && layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                class="module-custom-el-img-wrap"
+                                                                                                                :style="layout_custom_el_img_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                <image
+                                                                                                                    :src="layout_custom_el_img(gcel, grow, vss.config)"
+                                                                                                                    mode="aspectFill"
+                                                                                                                    class="module-custom-el-img"
+                                                                                                                    :style="layout_custom_el_img_radius_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></image>
+                                                                                                            </view>
+                                                                                                            <view
+                                                                                                                v-else-if="gcel.key == 'line'"
+                                                                                                                class="module-custom-el-line"
+                                                                                                                :style="layout_custom_el_line_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                            <view
+                                                                                                                v-else-if="gcel.key == 'icon'"
+                                                                                                                class="module-custom-el-icon"
+                                                                                                                :style="layout_custom_el_icon_wrap_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                <iconfont :name="'icon-' + layout_custom_el_icon_name(gcel)" :size="layout_custom_el_icon_size(gcel, layout_custom_group_unit_config(cel, vss.config))" :color="layout_custom_el_icon_color(gcel)" propContainerDisplay="inline-flex"></iconfont>
+                                                                                                            </view>
+                                                                                                            <view
+                                                                                                                v-else-if="gcel.key == 'panel'"
+                                                                                                                class="module-custom-el-panel"
+                                                                                                                :style="layout_custom_el_panel_style(gcel, layout_custom_group_unit_config(cel, vss.config))"></view>
+                                                                                                            <view
+                                                                                                                v-else
+                                                                                                                class="module-custom-el-text"
+                                                                                                                :style="layout_custom_el_text_style(gcel, layout_custom_group_unit_config(cel, vss.config))">
+                                                                                                                <mp-html v-if="layout_custom_el_text_is_rich(gcel)" :content="layout_custom_el_text(gcel, grow, vss.config)" />
+                                                                                                                <block v-else>{{ layout_custom_el_text(gcel, grow, vss.config) }}</block>
+                                                                                                            </view>
+                                                                                                        </view>
+                                                                                                    </block>
+                                                                                                </view>
+                                                                                            </view>
+                                                                                        </view>
+                                                                                    </view>
+                                                                                </view>
+                                                                                <view
+                                                                                    v-else
+                                                                                    class="module-custom-el-text"
+                                                                                    :style="layout_custom_el_text_style(cel, layout_custom_active_config(vss.config))">
+                                                                                    <mp-html v-if="layout_custom_el_text_is_rich(cel)" :content="layout_custom_el_text(cel, dsrow, vss.config)" />
+                                                                                    <block v-else>{{ layout_custom_el_text(cel, dsrow, vss.config) }}</block>
+                                                                                </view>
+                                                                            </view>
+                                                                        </block>
+                                                                    </view>
+                                                                </view>
+                                                        </view>
+                                                    </view>
+                                                    </view>
+                                                </block>
+                                            </view>
+                                        </view>
+                                    </view>
+                                </block>
+                            </view>
+                        </block>
+                    </view>
+                </view>
+            </block>
+        </block>
+        <component-popup :propShow="layout_keywords_show" propPosition="bottom" @onclose="layout_keywords_close">
+            <view class="layout-keywords-popup">
+                <view class="layout-keywords-popup-close" @tap="layout_keywords_close">
+                    <iconfont name="icon-close-line" size="28rpx" color="#999"></iconfont>
+                </view>
+                <scroll-view scroll-y class="layout-keywords-popup-scroll">
+                    <view v-for="(wd, wi) in layout_keywords_list" :key="wi" class="layout-keywords-popup-item" :style="layout_keywords_item_style(wd)" @tap="layout_keywords_go" :data-value="wd.url || ''">{{wd.keywords}}</view>
+                </scroll-view>
+            </view>
+        </component-popup>
+    </view>
+</template>
 <script>
     const app = getApp();
     import layoutRolling from '@/pages/design/components/layout/layout-rolling.vue';
@@ -4043,3 +5840,680 @@
         }
     };
 </script>
+<style>
+    /**
+     * 布局基础：外层色/渐变 + 绝对定位空图层（与 PC / DIY 一致）
+     * border-box：内边距计入宽度
+     * width:auto：外边距在块级下自动挤占宽度，避免 width:100% + margin 往右侧溢出
+     */
+    /* 列表壳：列布局，避免首尾行上下外边距塌到外层设计容器 */
+    .layout-list{
+        display:flex;
+        flex-direction:column;
+        width:100%;
+        box-sizing:border-box;
+        position:relative;
+        z-index:0;
+    }
+    .layout-view,
+    .layout-content-children,
+    .layout-content-container,
+    .layout-content,
+    .module-content,
+    .module-box{
+        position:relative;
+        z-index:0;
+        box-sizing:border-box;
+        max-width:100%;
+    }
+    .layout-view,
+    .layout-content-children,
+    .layout-content-container{
+        display:block;
+        width:auto;
+        overflow:hidden;
+    }
+    /* 布局内容层保持居中；有 am-container 时用限宽，勿被 max-width:100% 盖掉 */
+    .layout-view > .layout-content-children{
+        width:100%;
+        margin-left:auto;
+        margin-right:auto;
+        max-width:100%;
+        box-sizing:border-box;
+    }
+    /* WXSS 不支持 :not()，限宽用独立的 limit 类正选 */
+    .layout-view > .layout-content-children.layout-content-children-limit{
+        max-width:1000px;
+    }
+    .layout-bg-image-layer{
+        position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;
+        box-sizing:border-box;background-color:transparent;pointer-events:none;z-index:-1;
+        border-radius:inherit;
+    }
+    
+    /**
+     * 模块类型样式 - 数据列表
+     */
+    /* 列表用 grid 分列；奇数屏宽下 1fr 仍可能落到 .5px，无间距时再用 gapless 重叠 1px 盖缝 */
+    .module-list-content{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+    .module-list-content .item{float:none;box-sizing:border-box;min-width:0;width:auto;max-width:none;margin:0;padding:0}
+    /* width:auto：外边距挤占可用宽，避免 width:100% + margin 往右撑出 */
+    .module-list-content .item > .module-item{width:auto;max-width:100%;box-sizing:border-box;display:block}
+    /* 左图右文：flex 横排；勿依赖 float，否则图 width:100% 时文案会掉到下一行 */
+    .module-list-content.is-leftright .item > .module-item{display:flex;align-items:flex-start;overflow:hidden}
+    .module-list-content.is-leftright .module-item > .fl{float:none}
+    .module-list-content.is-leftright .module-item > .fl:first-child{flex:0 0 auto;max-width:46%;overflow:hidden}
+    .module-list-content.is-leftright .module-item > .item-info.fl,
+    .module-list-content.is-leftright .module-item > .fl:last-child{flex:1 1 auto;min-width:0;width:auto !important;max-width:none}
+    /* 无间距：容器铺默认卡片白底 + 卡片外扩 1px，双保险盖住半像素缝 */
+    .module-list-gapless{overflow:hidden;background-color:#fff}
+    .module-list-gapless .item > .module-item{width:calc(100% + 1px);margin-bottom:-1px;position:relative;z-index:1}
+    .module-list-content-avg-1{width:calc(100% + 1px);margin-left:-1px;margin-top:-1px;}
+    .module-list-content-avg-2{width:calc(100% + 2px);margin-left:-2px;margin-top:-2px;}
+    .module-list-content-avg-3{width:calc(100% + 3px);margin-left:-3px;margin-top:-3px;}
+    .module-list-content-avg-4{width:calc(100% + 4px);margin-left:-4px;margin-top:-4px;}
+    .module-list-content-avg-5{width:calc(100% + 5px);margin-left:-5px;margin-top:-5px;}
+    .module-list-content-avg-6{width:calc(100% + 6px);margin-left:-6px;margin-top:-6px;}
+    .module-list-content-avg-7{width:calc(100% + 7px);margin-left:-7px;margin-top:-7px;}
+    .module-list-content-avg-8{width:calc(100% + 8px);margin-left:-8px;margin-top:-8px;}
+    .module-list-content-avg-9{width:calc(100% + 9px);margin-left:-9px;margin-top:-9px;}
+    .module-list-content-avg-10{width:calc(100% + 10px);margin-left:-10px;margin-top:-10px;}
+    .module-list-content-avg-11{width:calc(100% + 11px);margin-left:-11px;margin-top:-11px;}
+    .module-list-content-avg-12{width:calc(100% + 12px);margin-left:-12px;margin-top:-12px;}
+    .module-list-content-avg-13{width:calc(100% + 13px);margin-left:-13px;margin-top:-13px;}
+    .module-list-content-avg-14{width:calc(100% + 14px);margin-left:-14px;margin-top:-14px;}
+    .module-list-content-avg-15{width:calc(100% + 15px);margin-left:-15px;margin-top:-15px;}
+    .module-list-content-avg-16{width:calc(100% + 16px);margin-left:-16px;margin-top:-16px;}
+    .module-list-content-avg-17{width:calc(100% + 17px);margin-left:-17px;margin-top:-17px;}
+    .module-list-content-avg-18{width:calc(100% + 18px);margin-left:-18px;margin-top:-18px;}
+    .module-list-content-avg-19{width:calc(100% + 19px);margin-left:-19px;margin-top:-19px;}
+    .module-list-content-avg-20{width:calc(100% + 20px);margin-left:-20px;margin-top:-20px;}
+    .module-list-content-avg-21{width:calc(100% + 21px);margin-left:-21px;margin-top:-21px;}
+    .module-list-content-avg-22{width:calc(100% + 22px);margin-left:-22px;margin-top:-22px;}
+    .module-list-content-avg-23{width:calc(100% + 23px);margin-left:-23px;margin-top:-23px;}
+    .module-list-content-avg-24{width:calc(100% + 24px);margin-left:-24px;margin-top:-24px;}
+    .module-list-content-avg-25{width:calc(100% + 25px);margin-left:-25px;margin-top:-25px;}
+    .module-list-content-avg-26{width:calc(100% + 26px);margin-left:-26px;margin-top:-26px;}
+    .module-list-content-avg-27{width:calc(100% + 27px);margin-left:-27px;margin-top:-27px;}
+    .module-list-content-avg-28{width:calc(100% + 28px);margin-left:-28px;margin-top:-28px;}
+    .module-list-content-avg-29{width:calc(100% + 29px);margin-left:-29px;margin-top:-29px;}
+    .module-list-content-avg-30{width:calc(100% + 30px);margin-left:-30px;margin-top:-30px;}
+    .module-list-sm-1{grid-template-columns:minmax(0,1fr);}
+    .module-list-sm-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .module-list-sm-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .module-list-sm-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+    .module-list-sm-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+    .module-list-sm-6{grid-template-columns:repeat(6,minmax(0,1fr));}
+    .module-list-sm-7{grid-template-columns:repeat(7,minmax(0,1fr));}
+    .module-list-sm-8{grid-template-columns:repeat(8,minmax(0,1fr));}
+    .module-list-sm-9{grid-template-columns:repeat(9,minmax(0,1fr));}
+    .module-list-sm-10{grid-template-columns:repeat(10,minmax(0,1fr));}
+    .module-list-sm-11{grid-template-columns:repeat(11,minmax(0,1fr));}
+    .module-list-sm-12{grid-template-columns:repeat(12,minmax(0,1fr));}
+    
+    /**
+     * 商品列表
+     */
+    .module-goods-tabs-body{box-sizing:border-box}
+    .module-goods-tabs-nav{width:100%;margin-bottom:8px;padding:var(--goods-tabs-bar-pad, 0);border-radius:var(--goods-tabs-bar-radius, 0);background:var(--goods-tabs-track-bg, transparent);white-space:nowrap}
+    .module-goods-tabs-nav-row{display:inline-flex;align-items:center;gap:var(--goods-tabs-gap, 4px);min-width:100%;vertical-align:top}
+    .module-goods-tabs-item{box-sizing:border-box;flex:0 0 auto;padding:var(--goods-tabs-item-pad, 4px 10px);color:var(--goods-tabs-color, #666);background:var(--goods-tabs-bg, transparent);font-size:var(--goods-tabs-font-size, 14px);line-height:1.4;white-space:nowrap;border-radius:var(--goods-tabs-radius, 0);border-width:var(--goods-tabs-border-width, 0);border-style:var(--goods-tabs-border-style, solid);border-color:var(--goods-tabs-border, transparent);box-shadow:inset 0 -2px 0 var(--goods-tabs-decor, transparent)}
+    .module-goods-tabs-line .module-goods-tabs-item.active{color:var(--goods-tabs-active, #e22c08);background:var(--goods-tabs-bg-active, transparent);box-shadow:inset 0 -2px 0 var(--goods-tabs-decor-active, var(--goods-tabs-active, #e22c08))}
+    .module-goods-tabs-button .module-goods-tabs-nav-row{gap:var(--goods-tabs-gap, 6px)}
+    .module-goods-tabs-button .module-goods-tabs-item{border-radius:var(--goods-tabs-radius, 100px);background:var(--goods-tabs-bg, #f5f5f5)}
+    .module-goods-tabs-button .module-goods-tabs-item.active{background:var(--goods-tabs-bg-active, #e22c08);color:var(--goods-tabs-active, #fff);box-shadow:inset 0 -2px 0 var(--goods-tabs-decor-active, transparent)}
+    .module-goods-tabs-card .module-goods-tabs-nav{position:relative}
+    .module-goods-tabs-card .module-goods-tabs-nav-row{align-items:flex-end;gap:var(--goods-tabs-gap, 4px)}
+    .module-goods-tabs-card .module-goods-tabs-nav::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--goods-tabs-border-width, 1px);background:var(--goods-tabs-border, #eee);z-index:1;pointer-events:none}
+    .module-goods-tabs-card .module-goods-tabs-item{position:relative;z-index:0;background:var(--goods-tabs-bg, #f7f7f7);border-width:var(--goods-tabs-border-width, 1px);border-style:var(--goods-tabs-border-style, solid);border-color:var(--goods-tabs-border, #eee);border-bottom-width:0;border-radius:var(--goods-tabs-radius, 4px 4px 0 0);box-shadow:inset 0 -2px 0 var(--goods-tabs-decor, transparent)}
+    .module-goods-tabs-card .module-goods-tabs-item.active{z-index:2;background:var(--goods-tabs-bg-active, #fff);color:var(--goods-tabs-active, #e22c08);box-shadow:inset 0 -2px 0 var(--goods-tabs-decor-active, transparent)}
+    .module-goods-tabs-segment .module-goods-tabs-nav{padding:var(--goods-tabs-bar-pad, 2px);background:var(--goods-tabs-track-bg, #f2f2f2);border-radius:var(--goods-tabs-bar-radius, 6px)}
+    .module-goods-tabs-segment .module-goods-tabs-nav-row{gap:var(--goods-tabs-gap, 0)}
+    .module-goods-tabs-segment .module-goods-tabs-item{flex:1;text-align:center;border-radius:0}
+    .module-goods-tabs-segment .module-goods-tabs-item.active{background:var(--goods-tabs-bg-active, #fff);color:var(--goods-tabs-active, #e22c08);border-radius:var(--goods-tabs-radius, 4px);box-shadow:inset 0 -2px 0 var(--goods-tabs-decor-active, transparent)}
+    .module-goods-content .module-item{position:relative;z-index:0;background-color:#fff}
+    .module-item.is-info-float{overflow:visible}
+    .module-item.is-info-float .item-info{position:relative;z-index:2}
+    .module-goods-content .module-item .item-info{position:relative;z-index:0}
+    .module-goods-content .module-item .module-title{margin-bottom:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px;height:40px;line-height:20px;font-size:12px;white-space:initial;word-break:break-word}
+    .module-goods-content .module-item .module-title.module-title-line-1{-webkit-line-clamp:1;min-height:20px;height:20px}
+    .module-goods-content .module-item .module-title.module-title-line-2{-webkit-line-clamp:2;min-height:40px;height:40px}
+    .module-goods-content .module-item .module-title.module-title-custom-size{line-height:1.4;min-height:0;height:2.8em}
+    .module-goods-content .module-item .module-title.module-title-custom-size.module-title-line-1{height:1.4em}
+    .module-goods-content .module-item .module-title.module-title-custom-size.module-title-line-2{height:2.8em}
+    .module-goods-content .module-item .module-price-box{width:100%;line-height:normal;overflow:visible;text-overflow:ellipsis;white-space:nowrap}
+    .module-goods-content .module-item .module-price-box + .module-title{margin-top:5px;margin-bottom:0}
+    .module-goods-content .module-item .module-price{word-wrap:normal;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:normal}
+    .module-goods-content .module-item .module-price-original{color:#999;font-size:12px;font-weight:normal;line-height:normal}
+    .module-goods-content .module-item .module-price-original .module-price-symbol,
+    .module-goods-content .module-item .module-price-original .module-price-num{color:#999;text-decoration:line-through}
+    .module-goods-content .module-item .module-price-symbol,
+    .module-goods-content .module-item .module-price-num{line-height:1.4}
+
+    /**
+     * 文章列表
+     */
+    .module-article-content .module-item{position:relative;z-index:0;background-color:#fff}
+    .module-article-content .module-item .item-info{position:relative;z-index:0}
+    .module-item .item-info .images-text-btn-wrap{width:100%;box-sizing:border-box}
+    .module-item .item-info .images-text-btn{display:inline-block;position:relative;box-sizing:border-box;max-width:100%;line-height:1.4}
+    .module-item .item-info .images-text-btn .layout-bg-image-layer{z-index:0}
+    .module-item .item-info .images-text-btn text{position:relative;z-index:1}
+    .module-article-content .module-article-meta{min-width:0}
+    .module-article-content .module-article-meta-with-info{display:flex;align-items:center;min-width:0}
+    .module-article-content .module-article-title{margin:0;line-height:20px;font-size:14px;color:var(--text-color, #333);max-width:100%;overflow:hidden}
+    .module-article-content .module-article-title.single-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .module-article-content .module-article-title.module-article-title-line-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:initial;line-height:20px;height:40px;word-break:break-word}
+    .module-article-content .module-article-title.module-article-title-custom-size{line-height:1.4;height:auto}
+    .module-article-content .module-article-title.module-article-title-custom-size.module-article-title-line-2{height:2.8em;line-height:1.4}
+    .module-article-content .module-article-meta-with-info .module-article-title{flex:1 1 auto;min-width:0;margin-right:8px}
+    .module-article-content .module-article-meta-row{display:flex;align-items:center;white-space:nowrap;line-height:normal;font-size:12px;color:var(--text-weak-color, #999);min-width:0}
+    .module-article-content .module-article-meta-with-info .module-article-meta-row{flex:0 1 auto;max-width:45%;justify-content:flex-end;margin-left:auto;overflow:hidden}
+    .module-article-content .module-article-meta-info-alone .module-article-meta-row{justify-content:space-between;margin-top:2px;max-width:none}
+    .module-article-content .module-article-meta-info-top{display:flex;flex-direction:column-reverse;align-items:stretch}
+    .module-article-content .module-article-meta-info-top.module-article-meta-with-info .module-article-title{margin-right:0}
+    .module-article-content .module-article-meta-info-top.module-article-meta-with-info .module-article-meta-row{margin-left:0;justify-content:space-between;width:100%;max-width:none;overflow:visible}
+    .module-article-content .module-article-meta-info-top.module-article-meta-info-alone .module-article-meta-row{margin-top:0;margin-bottom:2px}
+    .module-article-content .module-article-time{margin:0;min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis}
+    .module-article-content .module-article-access{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:8px;line-height:1.4}
+    .module-article-content .module-article-meta-info-alone .module-article-access{margin-left:0}
+    .module-article-content .module-article-access-num{margin-left:2px}
+
+    /**
+     * 布局边距、边线：手机只读小屏变量（缺省已在 JS 里用中屏补齐，避免嵌套 var 告警）
+     */
+    .layout-view,
+    .layout-content-container,
+    .layout-container .layout-content-container.am-container {
+        margin-top: var(--l-sm-mt, 0px);
+        margin-right: var(--l-sm-mr, 0px);
+        margin-bottom: var(--l-sm-mb, 0px);
+        margin-left: var(--l-sm-ml, 0px);
+        padding-top: var(--l-sm-pt, 0px);
+        padding-right: var(--l-sm-pr, 0px);
+        padding-bottom: var(--l-sm-pb, 0px);
+        padding-left: var(--l-sm-pl, 0px);
+        border-top-width: var(--l-sm-bt, 0px);
+        border-right-width: var(--l-sm-br, 0px);
+        border-bottom-width: var(--l-sm-bb, 0px);
+        border-left-width: var(--l-sm-bl, 0px);
+        border-top-style: var(--l-sm-st, none);
+        border-right-style: var(--l-sm-sr, none);
+        border-bottom-style: var(--l-sm-sb, none);
+        border-left-style: var(--l-sm-sl, none);
+    }
+     
+    /**
+     * 模块基础样式
+     */
+    .module-images-overlay-host{position:relative;display:block;overflow:hidden;width:100%;height:100%}
+    .layout-banner-slide-host{width:100%;height:100%}
+    /* 叠加层铺满图片左右可用宽度（扣边距），长文案横排换行；位置只分上/中/下，左右由各文案对齐控制 */
+    .module-images-overlay{position:absolute;z-index:2;box-sizing:border-box;left:var(--overlay-inset, 10px);right:var(--overlay-inset, 10px);width:auto;max-width:none;pointer-events:none}
+    .module-images-overlay .images-overlay-title,
+    .module-images-overlay .images-overlay-desc{display:block;margin:0;word-break:break-word}
+    .module-images-overlay .images-text-btn-wrap,
+    .module-images-overlay .images-text-btn{pointer-events:auto}
+    .layout-overlay-pos-top,
+    .layout-overlay-pos-tl,
+    .layout-overlay-pos-tc,
+    .layout-overlay-pos-tr{top:var(--overlay-inset, 10px);bottom:auto;transform:none}
+    .layout-overlay-pos-middle,
+    .layout-overlay-pos-ml,
+    .layout-overlay-pos-mr{top:50%;bottom:auto;transform:translateY(-50%)}
+    .layout-overlay-pos-bottom,
+    .layout-overlay-pos-bl,
+    .layout-overlay-pos-bc,
+    .layout-overlay-pos-br{bottom:var(--overlay-inset, 10px);top:auto;transform:none}
+
+    .module-content,
+    .module-images-container,
+    .module-slider-container,
+    .module-video-container,
+    .module-title-container,
+    .module-goods-container,
+    .module-article-container,
+    .module-list-content,
+    .module-list-content .item .module-item,
+    .module-list-content .item .module-item .module-title,
+    .module-list-content .item .module-item .module-price,
+    .module-list-content .item .module-item .module-article-title {overflow: hidden;}
+     
+    /**
+     * 模块类型样式 - 标题
+     */
+    .module-title-container{overflow:visible}
+    .module-title-container .module-title-content{display:flex;align-items:center;width:100%;min-width:0}
+    .module-title-container .title-main{font-size:16px;color:#666;display:inline-flex;align-items:center;min-width:0}
+    .module-title-container .title-align-center .title-main,
+    .module-title-container .title-align-right .title-main{flex:1;display:block;text-align:center}
+    .module-title-container .title-align-right .title-main{text-align:right}
+    .module-title-container .title-align-center .title-side,
+    .module-title-container .title-align-right .title-side{margin-left:0}
+    .module-title-container .title-main-image{max-width:100%}
+    .module-title-container .title-main-image .title-main-img{height:32rpx;width:auto;max-width:100%;display:inline-block;vertical-align:middle}
+    .module-title-container .title-main-icon{font-size:32rpx;line-height:1}
+    .module-title-container .title-vice{color:#999;font-size:12px;margin-left:10px;min-width:0}
+    .module-title-container .title-side{margin-left:auto;display:flex;align-items:center;flex-shrink:0}
+    .module-title-container .more-content{position:static;margin-left:16rpx;font-size:12px;}
+    .module-title-container .more-content-inner{display:inline-flex;align-items:center;gap:4rpx;}
+    .module-title-container .keywords-inline{display:flex;align-items:center}
+    .module-title-container .keywords-inline-item{margin-left:10px;font-size:12px;color:#666}
+    .module-title-container .keywords-inline-item:first-child{margin-left:0}
+    .module-title-container .keywords-drop{display:flex;align-items:center;justify-content:center;min-width:32px;min-height:32px}
+    .layout-keywords-popup{position:relative;background:#fff;padding:24rpx 24rpx 40rpx;border-radius:16rpx 16rpx 0 0}
+    .layout-keywords-popup-close{position:absolute;top:8rpx;right:8rpx;padding:16rpx}
+    .layout-keywords-popup-scroll{max-height:60vh;padding-top:40rpx}
+    .layout-keywords-popup-item{padding:24rpx 8rpx;font-size:28rpx;line-height:1.6;color:#333;border-bottom:1px solid #eee}
+
+    /**
+     * 热区 / 公告 / 富文本
+     */
+    .module-hot-zone-container{position:relative}
+    .module-hot-zone-media{position:relative;width:100%;overflow:hidden;line-height:0}
+    .module-hot-zone-media > .wh-auto,
+    .module-hot-zone-media > .image{display:block;width:100%}
+    .module-hot-zone-media .module-hot-zone-item{position:absolute;box-sizing:border-box}
+    .module-notice-content{display:flex;align-items:center;gap:16rpx;min-height:72rpx;padding:0 16rpx;box-sizing:border-box}
+    .module-notice-content.notice-style-text{align-items:flex-start;padding-top:16rpx;padding-bottom:16rpx}
+    .module-notice-content .notice-title{flex-shrink:0;display:inline-flex;align-items:center}
+    .module-notice-content .notice-title-image{max-width:100%}
+    .module-notice-content .notice-title-image .notice-title-img{height:36rpx;width:auto;max-width:100%;display:inline-block;vertical-align:middle}
+    .module-notice-content .notice-title-icon{font-size:36rpx;line-height:1}
+    .module-notice-content .notice-swiper{flex:1;min-width:0;height:56rpx;overflow:hidden}
+    .module-notice-content .notice-item{height:100%;line-height:1.4;overflow:hidden}
+    .module-notice-content .notice-text{flex:1;min-width:0;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+    .module-notice-content .notice-more{flex-shrink:0;font-size:24rpx;color:#999}
+    .module-search-bar{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:80rpx;padding:0 8rpx 0 24rpx;border:1px solid #e5e5e5;border-radius:40rpx;background-color:#fff;color:#999}
+    .module-search-input{flex:1;min-width:0;height:56rpx;margin:0;padding:0 12rpx;border:0;background:transparent;color:inherit;font-size:28rpx;line-height:56rpx}
+    .module-search-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:12rpx 28rpx;border-radius:32rpx;background-color:#1677ff;color:#fff;font-size:28rpx;line-height:1}
+    .module-search-btn-img{display:block;width:32rpx;height:32rpx}
+    .module-rich-text-container{overflow:hidden}
+     
+    /**
+     * 模块内容基础样式
+     */
+    .layout-content .image,
+    .layout-content .video{display:block;max-width:100%;max-height:100%}
+     
+    /**
+     * 不展示滚动导航点
+     */
+    .layout-content .slides-rolling-not-dot{margin-bottom:0px}
+     
+    /**
+     * 媒体文件固定大小
+     */
+    .module-fixed-doc{display:block;overflow:hidden;position:relative;}
+    .module-fixed-doc-ent-width{width:100% !important;}
+    .module-fixed-doc-ent-height{height:auto !important;}
+    .module-fixed-doc-ent-auto{margin:0 auto !important;}
+    /* 铺满：只做裁剪语义，禁止无高度时写死 height:100%（小程序会变成 0） */
+    .module-fixed-doc-ent-cover{width:100% !important;height:auto !important;}
+    /* 有明确高度时用 class is-fixed-height（小程序禁止 [style*=] 属性选择器） */
+    .module-fixed-doc.is-fixed-height .module-fixed-doc-ent-height,
+    .module-fixed-doc.is-fixed-height .module-fixed-doc-ent-cover,
+    .module-images-content.is-fixed-height .module-fixed-doc-ent-height,
+    .module-images-content.is-fixed-height .module-fixed-doc-ent-cover,
+    .module-video-content.is-fixed-height .module-fixed-doc-ent-height,
+    .module-video-content.is-fixed-height .module-fixed-doc-ent-cover,
+    .is-fixed-height .module-fixed-doc-ent-height,
+    .is-fixed-height .module-fixed-doc-ent-cover{
+        width:100% !important;
+        height:100% !important;
+    }
+    /* 容器高度：中屏默认，小屏 ≤640，大屏 ≥1025 */
+    .has-screen-h{height:var(--mf-h-md) !important;overflow:hidden}
+    .has-screen-h > image,
+    .has-screen-h > img,
+    .has-screen-h > video,
+    .has-screen-h .layout-banner-image{width:100% !important;height:100% !important;display:block}
+    @media only screen and (max-width:640px){
+        .has-screen-h{height:var(--mf-h-sm, var(--mf-h-md)) !important}
+    }
+    @media only screen and (min-width:1025px){
+        .has-screen-h{height:var(--mf-h-lg, var(--mf-h-md)) !important}
+    }
+    /* 视频：有默认/明确高度时，覆盖全局 height:auto，避免看不见 */
+    .module-video-content .video.module-fixed-doc-ent-height,
+    .module-video-content .video.module-fixed-doc-ent-cover{
+        width:100% !important;
+        height:100% !important;
+    }
+
+    /**
+     * 图片魔方（新网格，对齐 Web layout.css）
+     */
+    .layout-module-images-magic-cube-grid{
+        display:grid;
+        width:100%;
+        aspect-ratio:1 / 1;
+        min-height:320rpx;
+        box-sizing:border-box;
+    }
+    .layout-module-images-magic-cube-grid .item-module-magic-cube{
+        position:relative;
+        min-width:0;
+        min-height:0;
+        overflow:hidden;
+    }
+    .layout-module-images-magic-cube-grid .item-module-magic-cube-link{
+        position:absolute;
+        left:0;
+        top:0;
+        right:0;
+        bottom:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        overflow:hidden;
+    }
+    /* 格子有固定尺寸，图片拉满盒，由 mode 控制 contain/cover；覆盖全局 height:auto !important */
+    .layout-module-images-magic-cube-grid .item-module-magic-cube-link .image{
+        display:block;
+        width:100% !important;
+        height:100% !important;
+        max-width:100%;
+        max-height:100%;
+    }
+    .layout-module-images-magic-cube-grid .item-module-magic-cube-link .image.module-fixed-doc-ent-auto{
+        margin:0 auto !important;
+    }
+    .item-data-magic{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box;background:#fff}
+    .item-data-magic .module-list-content,
+    .item-data-magic .module-list-content .item,
+    .item-data-magic .module-item{max-width:100%;box-sizing:border-box}
+    .data-magic-video{display:block;max-width:100%;max-height:100%}
+    .item-data-magic > .data-magic-video.is-fill{position:absolute;left:0;top:0;width:100% !important;height:100% !important}
+    .item-data-magic > .image.module-fixed-doc-ent-width,
+    .item-data-magic > .image.module-fixed-doc-ent-height,
+    .item-data-magic > .image.module-fixed-doc-ent-cover{position:absolute;left:0;top:0;width:100% !important;height:100% !important}
+    .data-magic-stack{height:100%;overflow:auto;box-sizing:border-box}
+    .data-magic-card{display:flex;align-items:center;padding:12rpx;border-bottom:1px solid #f2f2f2}
+    .data-magic-card-img{width:96rpx;height:96rpx;flex:0 0 auto;margin-right:12rpx}
+    .data-magic-card-body{min-width:0;flex:1}
+    .data-magic-card-title{display:block;font-size:26rpx;line-height:1.4;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .data-magic-card-price{display:block;margin-top:4rpx;color:#e22c08;font-size:26rpx}
+    .data-magic-html{height:100%;overflow:auto;box-sizing:border-box;padding:16rpx;font-size:26rpx;line-height:1.6}
+    .module-custom-canvas{position:relative;width:100%;overflow:hidden}
+    .module-custom-canvas-inner{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%}
+    .module-custom-ds-cell,.module-custom-ds-content{position:relative;box-sizing:border-box}
+    .module-custom-ds-roll-wrap{position:relative;width:100%}
+    .module-custom-ds-roll{width:100%}
+    .module-custom-ds-roll-page{width:100%;height:100%;box-sizing:border-box}
+    .module-custom-ds-indicator{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:var(--roll-nav-gap, 6px);pointer-events:none;box-sizing:border-box}
+    .module-custom-ds-indicator.is-pos-tl{top:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-pos-tc{top:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .module-custom-ds-indicator.is-pos-tr{top:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-pos-ml{top:50%;left:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .module-custom-ds-indicator.is-pos-mr{top:50%;right:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .module-custom-ds-indicator.is-pos-bl{bottom:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-pos-bc{bottom:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .module-custom-ds-indicator.is-pos-br{bottom:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .module-custom-ds-indicator.is-side{flex-direction:column}
+    .module-custom-ds-indicator-dot{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.2)}
+    /* 数字指示器：不要用外层 gap（那是圆点间距），否则 1 / 3 会被拉开 */
+    .module-custom-ds-indicator.is-number{display:inline-flex;flex-direction:row;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:0 !important}
+    .module-custom-ds-indicator.is-number.is-side{flex-direction:row}
+    .module-custom-ds-indicator.is-number .num-line{display:inline;white-space:nowrap;line-height:1}
+    .module-custom-ds-indicator.is-number .cur,
+    .module-custom-ds-indicator.is-number .sep,
+    .module-custom-ds-indicator.is-number .total{display:inline;white-space:nowrap;margin:0;padding:0}
+    .module-custom-ds-indicator.is-number .sep{margin:0}
+    .module-custom-ds-indicator.is-progress{width:var(--roll-nav-w, 120px);max-width:calc(100% - var(--roll-nav-inset, 10px) * 2);height:var(--roll-nav-h, 3px);gap:0;overflow:hidden;border-radius:var(--roll-nav-radius, 2px);background:var(--roll-nav-color, rgba(0,0,0,.15));align-items:stretch}
+    .module-custom-ds-indicator.is-progress.is-side{width:var(--roll-nav-h, 3px);max-width:none;height:var(--roll-nav-w, 120px);max-height:calc(100% - var(--roll-nav-inset, 10px) * 2);min-width:0;min-height:0}
+    .module-custom-ds-indicator.is-progress .seg{position:relative;flex:1 1 0;min-width:0;min-height:0;height:100%;overflow:hidden}
+    .module-custom-ds-indicator.is-progress.is-side .seg{width:100%;height:auto}
+    .module-custom-ds-indicator.is-progress .seg .fill{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--roll-nav-active, #1677ff);transform:scaleX(0);transform-origin:left center}
+    .module-custom-ds-indicator.is-progress.is-side .seg .fill{transform:scaleY(0);transform-origin:center top}
+    .module-custom-ds-indicator.is-progress .seg.is-done .fill{transform:scaleX(1)}
+    .module-custom-ds-indicator.is-progress.is-side .seg.is-done .fill{transform:scaleY(1)}
+    .module-custom-ds-indicator.is-progress .seg.is-on .fill:not(.is-run){transform:scaleX(1)}
+    .module-custom-ds-indicator.is-progress.is-side .seg.is-on .fill:not(.is-run){transform:scaleY(1)}
+    .module-custom-ds-indicator.is-progress .seg.is-on .fill.is-run{animation:layout-custom-progress-x var(--roll-wait, 3000ms) linear forwards}
+    .module-custom-ds-indicator.is-progress.is-side .seg.is-on .fill.is-run{animation-name:layout-custom-progress-y}
+    @keyframes layout-custom-progress-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes layout-custom-progress-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    .module-custom-el{position:absolute;box-sizing:border-box}
+    .module-custom-el-img-wrap{width:100%;height:100%;overflow:hidden}
+    .module-custom-el-img{display:block;width:100%;height:100%}
+    .module-custom-el-text{width:100%;height:100%;overflow:hidden}
+    .module-custom-el-line,.module-custom-el-panel{width:100%;height:100%}
+    .module-custom-el-icon{width:100%;height:100%}
+    .module-custom-el-group-inner{position:relative;width:100%;height:100%;overflow:hidden;box-sizing:border-box}
+    .module-custom-el-group-inner.is-h-scroll{overflow:hidden}
+    .module-custom-el-group-content{position:relative;width:100%;height:100%;box-sizing:border-box}
+    .module-custom-el-group-grid{box-sizing:border-box}
+    .module-custom-el-group-cell{box-sizing:border-box}
+    .module-custom-el-group-grid .module-custom-el-group-cell:last-child{margin-right:0 !important}
+    .module-custom-el-group-item{position:relative;width:100%;box-sizing:border-box;overflow:hidden}
+    .module-custom-ds-grid{width:100%}
+    .module-custom-ds-cell{box-sizing:border-box}
+    .item-data-magic .data-magic-module{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
+    .item-data-magic .data-magic-module.is-list{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;display:flex;flex-direction:column;overflow:hidden}
+    .item-data-magic .data-magic-list-scroll{flex:1 1 auto;width:100%;height:0;min-height:0}
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view{height:100%;overflow-x:hidden;overflow-y:auto}
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view-content{height:auto !important;min-height:100%}
+    .item-data-magic .data-magic-list-scroll,
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view,
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view-content{scrollbar-width:none;-ms-overflow-style:none}
+    /* #ifdef H5 */
+    .item-data-magic .data-magic-list-scroll ::-webkit-scrollbar,
+    .item-data-magic .data-magic-list-scroll .uni-scroll-view::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+    /* #endif */
+    .item-data-magic .is-leftright.module-list-content{display:flex;flex-wrap:wrap;width:100%;overflow:hidden}
+    .item-data-magic .is-leftright.module-list-content .item{float:none;box-sizing:border-box}
+    .item-data-magic .is-leftright .module-item{display:flex;align-items:flex-start;width:100%;overflow:hidden;box-sizing:border-box}
+    .item-data-magic .is-leftright .module-item > .fl{float:none}
+    .item-data-magic .is-leftright .module-item > .fl:first-child{flex:0 0 auto;max-width:46%;overflow:hidden}
+    .item-data-magic .is-leftright .module-fixed-doc-ent-width,
+    .item-data-magic .is-leftright .module-fixed-doc-ent-height,
+    .item-data-magic .is-leftright .module-fixed-doc-ent-cover,
+    .item-data-magic .is-leftright .module-item > .fl:first-child .image{position:relative;display:block;width:100% !important;height:100% !important;overflow:hidden;object-fit:cover}
+    /* #ifdef H5 */
+    .item-data-magic .is-leftright .module-item > .fl:first-child uni-image{display:block;width:100% !important;height:100% !important;object-fit:cover;position:relative;overflow:hidden}
+    .item-data-magic .is-leftright .module-item > .fl:first-child uni-image > img,
+    .item-data-magic .is-leftright .module-item > .fl:first-child uni-image > div,
+    .item-data-magic .is-leftright .module-item > .fl:first-child .image img{position:absolute;left:0;top:0;width:100% !important;height:100% !important;object-fit:cover}
+    /* #endif */
+    .item-data-magic .is-leftright .module-item > .fl:last-child{flex:1;min-width:0;width:auto !important;margin-left:8px}
+    .item-data-magic .is-leftright .module-title{min-height:0;height:auto;max-height:2.8em}
+    .item-data-magic .data-magic-module.is-rolling{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;overflow:hidden}
+    .item-data-magic .is-rolling .module-list-rolling,
+    .item-data-magic .is-rolling .module-list-rolling-scroll,
+    .item-data-magic .is-rolling .module-list-rolling .uni-scroll-view{overflow-x:auto;overflow-y:hidden}
+    .item-data-magic .is-rolling .layout-rolling-item{width:var(--dmc-roll-w) !important;max-width:100% !important;overflow:hidden;box-sizing:border-box}
+    .item-data-magic .is-rolling .layout-rolling-item .item-info{overflow:visible}
+    .item-data-magic .dmc-list-photo,
+    .item-data-magic .dmc-roll-photo{position:relative;display:block;width:100%;overflow:hidden}
+    .item-data-magic .dmc-list-photo > .dmc-photo-img,
+    .item-data-magic .dmc-roll-photo > .dmc-photo-img{position:relative !important;left:auto !important;top:auto !important;display:block !important;max-width:100% !important;max-height:none !important}
+    /* 商品图跟卡片走：H5 的 image 内层是标签，小程序组件样式不能写标签选择器 */
+    .layout-goods-list .goods-photo{display:block;width:100%;overflow:hidden;position:relative;line-height:0}
+    .layout-goods-list .goods-photo .goods-photo-img{display:block !important;width:100% !important;max-width:100% !important}
+    /* #ifdef H5 */
+    .item-data-magic .dmc-list-photo > uni-image,
+    .item-data-magic .dmc-roll-photo > uni-image{position:relative !important;left:auto !important;top:auto !important;display:block !important;max-width:100% !important;max-height:none !important}
+    .layout-goods-list .goods-photo uni-image{display:block !important;width:100% !important;max-width:100% !important}
+    .layout-goods-list .goods-photo uni-image > img,
+    .layout-goods-list .goods-photo uni-image > div{position:absolute !important;left:0 !important;top:0 !important;width:100% !important;height:100% !important;object-fit:cover !important}
+    /* #endif */
+    
+    /**
+     * 滚动列表
+     */
+    .layout-banner{position:relative;width:100%}
+    .layout-banner-slide{width:100%}
+    .layout-banner-slide.is-mirror-x{transform:scaleX(-1)}
+    .layout-banner-slide.is-mirror-x .layout-banner-image{transform:scaleX(-1)}
+    .layout-banner-slide.is-mirror-y{transform:scaleY(-1)}
+    .layout-banner-slide.is-mirror-y .layout-banner-image{transform:scaleY(-1)}
+    .layout-banner-swiper{width:100% !important;display:block}
+    .layout-banner-image{width:100% !important;display:block}
+    .layout-banner-stage{position:relative;overflow:hidden;width:100%;min-height:120rpx}
+    .layout-banner-stage .layout-banner-image{width:100% !important;opacity:0;position:absolute;left:0;top:0;transition:opacity .45s ease}
+    .layout-banner-stage .layout-banner-image.on{opacity:1;position:relative}
+    .layout-rolling-item .image{width:100% !important;max-width:100%;display:block}
+    /* #ifdef H5 */
+    .layout-banner uni-image,
+    .layout-banner uni-image > img,
+    .layout-banner uni-image > div{width:100% !important;height:100% !important}
+    /* #endif */
+    @keyframes layout-progress-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes layout-progress-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    .layout-banner.is-flip .layout-banner-stage image.on{animation:layout-banner-flip-x .55s ease}
+    .layout-banner.is-flip.is-flip-y .layout-banner-stage image.on{animation:layout-banner-flip-y .55s ease}
+    @keyframes layout-banner-flip-x{from{transform:perspective(900px) rotateY(75deg);opacity:.2}to{transform:none;opacity:1}}
+    @keyframes layout-banner-flip-y{from{transform:perspective(900px) rotateX(75deg);opacity:.2}to{transform:none;opacity:1}}
+    .layout-banner.is-rise .layout-banner-stage .layout-banner-image,
+    .layout-banner.is-cover .layout-banner-stage .layout-banner-image,
+    .layout-banner.is-cube .layout-banner-stage .layout-banner-image,
+    .layout-banner.is-card .layout-banner-stage .layout-banner-image{transition:none}
+    .layout-banner.is-zoom .layout-banner-stage .on{animation:layout-banner-zoom .6s ease both;z-index:2}
+    .layout-banner.is-rise .layout-banner-stage .on{animation:layout-banner-rise .6s ease both;z-index:2}
+    .layout-banner.is-rise .layout-banner-stage .leave{opacity:1;z-index:1;position:absolute;left:0;top:0;width:100%;height:100%}
+    @keyframes layout-banner-zoom{from{transform:scale(.8);opacity:.15}to{transform:none;opacity:1}}
+    @keyframes layout-banner-rise{from{transform:translateY(32%);opacity:.15}to{transform:none;opacity:1}}
+    .layout-banner.is-cover .layout-banner-stage .on,
+    .layout-banner.is-cube .layout-banner-stage .on,
+    .layout-banner.is-card .layout-banner-stage .on,
+    .layout-banner.is-cover .layout-banner-stage .leave,
+    .layout-banner.is-cube .layout-banner-stage .leave,
+    .layout-banner.is-card .layout-banner-stage .leave{opacity:1}
+    .layout-banner.is-cover .layout-banner-stage .on,
+    .layout-banner.is-cube .layout-banner-stage .on,
+    .layout-banner.is-card .layout-banner-stage .on{z-index:2}
+    .layout-banner.is-cover .layout-banner-stage .leave,
+    .layout-banner.is-cube .layout-banner-stage .leave,
+    .layout-banner.is-card .layout-banner-stage .leave{z-index:1;height:100%}
+    .layout-banner.is-cover .layout-banner-stage .on{animation:layout-banner-cover-rtl .6s ease both}
+    .layout-banner.is-cover.is-dir-ltr .layout-banner-stage .on{animation-name:layout-banner-cover-ltr}
+    .layout-banner.is-cover.is-dir-ttb .layout-banner-stage .on{animation-name:layout-banner-cover-ttb}
+    .layout-banner.is-cover.is-dir-btt .layout-banner-stage .on{animation-name:layout-banner-cover-btt}
+    @keyframes layout-banner-cover-rtl{from{transform:translateX(100%)}to{transform:none}}
+    @keyframes layout-banner-cover-ltr{from{transform:translateX(-100%)}to{transform:none}}
+    @keyframes layout-banner-cover-ttb{from{transform:translateY(-100%)}to{transform:none}}
+    @keyframes layout-banner-cover-btt{from{transform:translateY(100%)}to{transform:none}}
+    .layout-banner.is-cube .layout-banner-stage{perspective:1200px}
+    .layout-banner.is-cube .layout-banner-stage .on{transform-origin:left center;animation:layout-banner-cube-in-rtl .6s ease both}
+    .layout-banner.is-cube .layout-banner-stage .leave{transform-origin:right center;animation:layout-banner-cube-out-rtl .6s ease both}
+    .layout-banner.is-cube.is-dir-ltr .layout-banner-stage .on{transform-origin:right center;animation-name:layout-banner-cube-in-ltr}
+    .layout-banner.is-cube.is-dir-ltr .layout-banner-stage .leave{transform-origin:left center;animation-name:layout-banner-cube-out-ltr}
+    .layout-banner.is-cube.is-dir-ttb .layout-banner-stage .on{transform-origin:center bottom;animation-name:layout-banner-cube-in-ttb}
+    .layout-banner.is-cube.is-dir-ttb .layout-banner-stage .leave{transform-origin:center top;animation-name:layout-banner-cube-out-ttb}
+    .layout-banner.is-cube.is-dir-btt .layout-banner-stage .on{transform-origin:center top;animation-name:layout-banner-cube-in-btt}
+    .layout-banner.is-cube.is-dir-btt .layout-banner-stage .leave{transform-origin:center bottom;animation-name:layout-banner-cube-out-btt}
+    @keyframes layout-banner-cube-in-rtl{from{transform:translateX(100%) rotateY(90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-rtl{from{transform:none}to{transform:translateX(-100%) rotateY(-90deg)}}
+    @keyframes layout-banner-cube-in-ltr{from{transform:translateX(-100%) rotateY(-90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-ltr{from{transform:none}to{transform:translateX(100%) rotateY(90deg)}}
+    @keyframes layout-banner-cube-in-ttb{from{transform:translateY(-100%) rotateX(90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-ttb{from{transform:none}to{transform:translateY(100%) rotateX(-90deg)}}
+    @keyframes layout-banner-cube-in-btt{from{transform:translateY(100%) rotateX(-90deg)}to{transform:none}}
+    @keyframes layout-banner-cube-out-btt{from{transform:none}to{transform:translateY(-100%) rotateX(90deg)}}
+    .layout-banner.is-card .layout-banner-stage .on{animation:layout-banner-card-rtl .6s ease both}
+    .layout-banner.is-card.is-dir-ltr .layout-banner-stage .on{animation-name:layout-banner-card-ltr}
+    .layout-banner.is-card.is-dir-ttb .layout-banner-stage .on{animation-name:layout-banner-card-ttb}
+    .layout-banner.is-card.is-dir-btt .layout-banner-stage .on{animation-name:layout-banner-card-btt}
+    @keyframes layout-banner-card-rtl{from{transform:translateX(64%) rotate(7deg) scale(.94)}to{transform:none}}
+    @keyframes layout-banner-card-ltr{from{transform:translateX(-64%) rotate(-7deg) scale(.94)}to{transform:none}}
+    @keyframes layout-banner-card-ttb{from{transform:translateY(-64%) rotate(-6deg) scale(.94)}to{transform:none}}
+    @keyframes layout-banner-card-btt{from{transform:translateY(64%) rotate(6deg) scale(.94)}to{transform:none}}
+    .layout-banner-dots,.layout-banner-fraction,.layout-banner-progress{position:absolute;z-index:5}
+    .layout-banner.is-pos-tl .layout-banner-dots,.layout-banner.is-pos-tl .layout-banner-fraction,.layout-banner.is-pos-tl .layout-banner-progress{top:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .layout-banner.is-pos-tc .layout-banner-dots,.layout-banner.is-pos-tc .layout-banner-fraction,.layout-banner.is-pos-tc .layout-banner-progress{top:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .layout-banner.is-pos-tr .layout-banner-dots,.layout-banner.is-pos-tr .layout-banner-fraction,.layout-banner.is-pos-tr .layout-banner-progress{top:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .layout-banner.is-pos-ml .layout-banner-dots,.layout-banner.is-pos-ml .layout-banner-fraction,.layout-banner.is-pos-ml .layout-banner-progress{top:50%;left:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .layout-banner.is-pos-mr .layout-banner-dots,.layout-banner.is-pos-mr .layout-banner-fraction,.layout-banner.is-pos-mr .layout-banner-progress{top:50%;right:var(--roll-nav-inset, 10px);transform:translateY(-50%)}
+    .layout-banner.is-pos-bl .layout-banner-dots,.layout-banner.is-pos-bl .layout-banner-fraction,.layout-banner.is-pos-bl .layout-banner-progress{bottom:var(--roll-nav-inset, 10px);left:var(--roll-nav-inset, 10px)}
+    .layout-banner.is-pos-bc .layout-banner-dots,.layout-banner.is-pos-bc .layout-banner-fraction,.layout-banner.is-pos-bc .layout-banner-progress{bottom:var(--roll-nav-inset, 10px);left:50%;transform:translateX(-50%)}
+    .layout-banner.is-pos-br .layout-banner-dots,.layout-banner.is-pos-br .layout-banner-fraction,.layout-banner.is-pos-br .layout-banner-progress{bottom:var(--roll-nav-inset, 10px);right:var(--roll-nav-inset, 10px)}
+    .layout-banner-progress{display:flex;flex-direction:row;align-items:stretch;width:var(--roll-nav-w, 120px);max-width:calc(100% - var(--roll-nav-inset, 10px) * 2);height:var(--roll-nav-h, 3px);min-width:0;overflow:hidden;box-sizing:border-box;background:var(--roll-nav-color, rgba(255,255,255,.35));border-radius:var(--roll-nav-radius, 2px)}
+    .layout-banner-progress.is-vertical{flex-direction:column;width:var(--roll-nav-h, 3px);max-width:none;height:var(--roll-nav-w, 120px);max-height:calc(100% - var(--roll-nav-inset, 10px) * 2);min-height:0}
+    .layout-banner-progress-seg{position:relative;flex:1 1 0;min-width:0;height:100%;margin:0;background:transparent;overflow:hidden}
+    .layout-banner-progress.is-vertical .layout-banner-progress-seg{width:100%;height:auto;min-height:0;margin:0}
+    .layout-banner-progress-fill{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--roll-nav-active, #fff);transform:scaleX(0);transform-origin:left center}
+    .layout-banner-progress.is-vertical .layout-banner-progress-fill{transform:scaleY(0);transform-origin:center top}
+    .layout-banner-progress-seg.is-done .layout-banner-progress-fill{transform:scaleX(1)}
+    .layout-banner-progress.is-vertical .layout-banner-progress-seg.is-done .layout-banner-progress-fill{transform:scaleY(1)}
+    .layout-banner-progress-seg.is-on .layout-banner-progress-fill.is-run{animation:layout-progress-x var(--roll-wait, 3000ms) linear forwards}
+    .layout-banner-progress.is-vertical .layout-banner-progress-seg.is-on .layout-banner-progress-fill.is-run{animation-name:layout-progress-y}
+    .layout-banner-fraction{font-size:24rpx;line-height:1.2;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);border-radius:20px;padding:6px 10px}
+    .layout-banner-dots{display:flex;flex-direction:row;justify-content:center;align-items:center}
+    .layout-banner-dots.is-progress{padding-left:24rpx;padding-right:24rpx}
+    .layout-banner-dot{width:12rpx;height:12rpx;border-radius:50%;background:rgba(0,0,0,.22);margin:0 6rpx;text-align:center;font-size:22rpx;line-height:28rpx}
+    .layout-banner-dots.is-line .layout-banner-dot{width:18rpx;height:6rpx;border-radius:6rpx}
+    .layout-banner-dots.is-line .layout-banner-dot.active{width:36rpx}
+    .layout-banner-dots.is-line.is-vertical{flex-direction:column}
+    .layout-banner-dots.is-line.is-vertical .layout-banner-dot{width:6rpx;height:18rpx;margin:6rpx 0}
+    .layout-banner-dots.is-line.is-vertical .layout-banner-dot.active{width:6rpx;height:36rpx}
+    .layout-banner-dots.is-progress .layout-banner-dot{flex:1;width:auto;height:6rpx;border-radius:6rpx}
+    .layout-banner-fraction .cur{color:#fff}
+    .layout-rolling-item{overflow:hidden;transition:transform .35s ease}
+    .layout-rolling-item.is-roll-on{transform:scale(1.06);z-index:2}
+    .layout-coupon{display:flex;flex-direction:row;overflow:auto}
+    .layout-coupon.is-theme-3{overflow:visible}
+    .layout-coupon.is-theme-4{overflow:hidden}
+    .layout-coupon.is-theme-3{flex-direction:column}
+    .layout-coupon.is-theme-4{align-items:center}
+    .layout-coupon-empty{width:100%;padding:24rpx 0;color:#999;font-size:24rpx;text-align:center}
+    .layout-coupon-item{position:relative;flex:0 0 auto;box-sizing:border-box;overflow:hidden;color:#fff}
+    .layout-coupon-item.is-off{opacity:.55}
+    .layout-coupon-unit{font-size:24rpx;font-weight:500}
+    .layout-coupon-name,.layout-coupon-desc,.layout-coupon-limit{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .layout-coupon.is-theme-1 .layout-coupon-item{width:184rpx;padding:12rpx 12rpx 16rpx;border-radius:24rpx;text-align:center}
+    .layout-coupon.is-theme-1 .layout-coupon-face{display:block;padding:16rpx 8rpx 12rpx}
+    .layout-coupon.is-theme-1 .layout-coupon-name{font-size:22rpx}
+    .layout-coupon.is-theme-1 .layout-coupon-price{display:block;box-sizing:border-box;max-width:100%;margin-right:auto;margin-left:auto;text-align:center;font-size:44rpx;line-height:1.1}
+    .layout-coupon.is-theme-1 .layout-coupon-btn{display:inline-block;margin-top:12rpx;padding:12rpx 32rpx;border-radius:40rpx;background:#fff;color:#d2364c;font-size:22rpx;line-height:1.6}
+    .layout-coupon.is-theme-2{padding:20rpx;border-radius:32rpx;background-size:cover;background-position:center;background-repeat:no-repeat}
+    .layout-coupon.is-theme-2 .layout-coupon-item{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:192rpx;min-height:248rpx;padding:16rpx;border-radius:16rpx;background:#fff;color:#666;text-align:center}
+    .layout-coupon.is-theme-2 .layout-coupon-price,.layout-coupon.is-theme-2 .layout-coupon-name,.layout-coupon.is-theme-2 .layout-coupon-desc{width:100%;text-align:center}
+    .layout-coupon.is-theme-2 .layout-coupon-price{color:#e23d3c;font-size:44rpx;line-height:1.1}
+    .layout-coupon.is-theme-2 .layout-coupon-name{color:#333;font-size:24rpx}
+    .layout-coupon.is-theme-2 .layout-coupon-desc{color:#999;font-size:22rpx}
+    .layout-coupon.is-theme-2 .layout-coupon-btn{align-self:center;padding:12rpx 32rpx;border-radius:40rpx;background:#e23d3c;color:#fff;font-size:22rpx;line-height:1.6;text-align:center}
+    .layout-coupon.is-theme-3 .layout-coupon-item{display:flex;flex-direction:row;align-items:stretch;width:100%;max-width:100%;min-height:176rpx;padding:16rpx;overflow:hidden;border-radius:32rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-main{display:flex;flex:1;flex-direction:row;align-items:center;min-width:0;padding:16rpx 20rpx;border-radius:20rpx;background:#fff7f2}
+    .layout-coupon.is-theme-3 .layout-coupon-side{display:flex;align-items:center;justify-content:center;width:192rpx;border-right-width:1px;border-right-style:dashed}
+    .layout-coupon.is-theme-3 .layout-coupon-price{font-size:56rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-copy{flex:1;min-width:0;padding-left:20rpx;text-align:center}
+    .layout-coupon.is-theme-3 .layout-coupon-name{font-size:32rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-desc,.layout-coupon.is-theme-3 .layout-coupon-limit{color:#999;font-size:24rpx}
+    .layout-coupon.is-theme-3.is-scroll{flex-direction:column;overflow:hidden}
+    .layout-coupon-hscroll{width:100%;white-space:nowrap}
+    .layout-coupon-hscroll.is-column{white-space:normal}
+    .layout-coupon-hscroll-row{display:inline-flex;flex-direction:row;flex-wrap:nowrap;vertical-align:top}
+    .layout-coupon-hscroll-row.is-column{display:flex;flex-direction:column;width:100%}
+    .layout-coupon.is-theme-3.is-scroll .layout-coupon-item{width:560rpx;max-width:none;flex:0 0 auto}
+    .layout-coupon.is-theme-3 .layout-coupon-btn{position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;min-width:144rpx;padding:12rpx 24rpx;font-size:32rpx}
+    .layout-coupon.is-theme-3 .layout-coupon-btn-arc{position:absolute;z-index:0;top:50%;left:-32rpx;width:320rpx;height:320rpx;margin-top:-160rpx;border-radius:50%}
+    .layout-coupon.is-theme-3 .layout-coupon-btn-text{position:relative;z-index:1}
+    .layout-coupon.is-theme-4 .layout-coupon-track{flex:1;align-self:center;width:0;min-width:0;white-space:nowrap}
+    .layout-coupon.is-theme-4 .layout-coupon-hscroll-row{display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;vertical-align:middle}
+    .layout-coupon.is-theme-4 .layout-coupon-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:156rpx;height:172rpx;padding:12rpx;border-radius:20rpx;background:#fff;color:#666;text-align:center}
+    .layout-coupon.is-theme-4 .layout-coupon-type{margin-bottom:4rpx;font-size:22rpx}
+    .layout-coupon.is-theme-4 .layout-coupon-price{margin-right:auto;margin-left:auto;font-size:40rpx;line-height:1.1;text-align:center}
+    .layout-coupon.is-theme-4 .layout-coupon-name{font-size:22rpx}
+    .layout-coupon-claim{position:relative;z-index:1;display:flex;flex:0 0 264rpx;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;overflow:visible;padding:16rpx;border-radius:0;color:#fff;text-align:center}
+    .layout-coupon-claim-arc{position:absolute;z-index:0;left:-36rpx;top:50%;width:360rpx;height:360rpx;margin-top:-180rpx;border-radius:50%}
+    .layout-coupon-claim-title,.layout-coupon-claim-desc,.layout-coupon-claim-btn{position:relative;z-index:1}
+    .layout-coupon-claim-title{font-size:32rpx}
+    .layout-coupon-claim-desc{margin-top:8rpx;font-size:24rpx}
+    .layout-coupon-claim-btn{margin-top:16rpx;padding:12rpx 32rpx;border-radius:40rpx;background:#fff;color:#e23d3c;font-size:24rpx;line-height:1.6}
+    .layout-coupon.is-theme-5 .layout-coupon-item{width:264rpx;min-height:136rpx}
+    .layout-coupon.is-theme-5 .layout-coupon-face{position:absolute;z-index:1;left:0;top:0;right:104rpx;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#ffecec;-webkit-mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx);mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx)}
+    .layout-coupon.is-theme-5 .layout-coupon-price{font-size:40rpx}
+    .layout-coupon.is-theme-5 .layout-coupon-name{font-size:24rpx}
+    .layout-coupon.is-theme-5 .layout-coupon-btn{position:absolute;z-index:2;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:104rpx;padding:16rpx 16rpx 16rpx 24rpx;border-radius:0 16rpx 16rpx 0;font-size:24rpx;line-height:1;letter-spacing:4rpx;white-space:nowrap;writing-mode:vertical-rl;text-orientation:mixed}
+    .layout-coupon.is-theme-6 .layout-coupon-item{width:264rpx;padding:12rpx;border-radius:24rpx;text-align:center}
+    .layout-coupon.is-theme-6 .layout-coupon-face{position:relative;display:block;padding:16rpx 16rpx 12rpx;overflow:hidden;border-radius:16rpx;background:#fff;-webkit-mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);-webkit-mask-position:left center, right center;-webkit-mask-size:51% 100%, 51% 100%;-webkit-mask-repeat:no-repeat;mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);mask-position:left center, right center;mask-size:51% 100%, 51% 100%;mask-repeat:no-repeat}
+    .layout-coupon.is-theme-6 .layout-coupon-price{margin-right:auto;margin-left:auto;font-size:44rpx}
+    .layout-coupon.is-theme-6 .layout-coupon-name{font-size:24rpx}
+    .layout-coupon.is-theme-6 .layout-coupon-btn{display:block;padding:12rpx 32rpx;font-size:26rpx}
+    .layout-coupon.is-theme-7 .layout-coupon-item{display:flex;flex-direction:row;align-items:stretch;width:336rpx;min-height:128rpx;overflow:hidden;border-radius:20rpx;background:linear-gradient(90deg,#F8E7C0 0%,#E0B56A 100%);-webkit-mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);-webkit-mask-position:left center, right center;-webkit-mask-size:51% 100%, 51% 100%;-webkit-mask-repeat:no-repeat;mask-image:radial-gradient(circle at left center, transparent 12rpx, #000 14rpx), radial-gradient(circle at right center, transparent 12rpx, #000 14rpx);mask-position:left center, right center;mask-size:51% 100%, 51% 100%;mask-repeat:no-repeat}
+    .layout-coupon.is-theme-7 .layout-coupon-copy{display:flex;flex:1;flex-direction:column;justify-content:center;min-width:0;padding:16rpx 20rpx}
+    .layout-coupon.is-theme-7 .layout-coupon-price{text-align:center;font-size:44rpx}
+    .layout-coupon.is-theme-7 .layout-coupon-name{text-align:center;font-size:24rpx;opacity:.9}
+    .layout-coupon.is-theme-7 .layout-coupon-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:96rpx;padding:12rpx 20rpx;font-size:24rpx;line-height:1;letter-spacing:4rpx;text-align:center;white-space:nowrap;writing-mode:vertical-rl;text-orientation:mixed}
+</style>

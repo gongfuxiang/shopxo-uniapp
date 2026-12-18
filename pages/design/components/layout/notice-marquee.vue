@@ -1,3 +1,17 @@
+<template>
+    <view class="notice-marquee" :style="color_style || ''">
+        <view class="notice-marquee-inner">
+            <text class="notice-marquee-measure" :style="color_style">{{ show_text }}</text>
+            <view
+                class="notice-marquee-track"
+                :style="'transform:translateX(' + offset + 'px);'"
+            >
+                <text class="notice-marquee-text" :style="color_style">{{ show_text }}</text>
+                <text class="notice-marquee-text" :style="color_style">{{ show_text }}</text>
+            </view>
+        </view>
+    </view>
+</template>
 <script>
     export default {
         props: {
@@ -137,3 +151,47 @@
         }
     };
 </script>
+<style scoped>
+    .notice-marquee {
+        flex: 1;
+        min-width: 0;
+        height: 1.8em;
+        min-height: 56rpx;
+        line-height: 1.4;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    .notice-marquee-inner {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    .notice-marquee-measure {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        padding-right: 48rpx;
+        line-height: 1.4;
+    }
+    .notice-marquee-track {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        white-space: nowrap;
+    }
+    .notice-marquee-text {
+        flex-shrink: 0;
+        padding-right: 48rpx;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+</style>
