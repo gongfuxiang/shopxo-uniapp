@@ -40,7 +40,7 @@
                             <view class="right-actions">
                                 <view v-if="(video_item.user_home_url || null) != null && video_item.user_home_url !== '' && (video_item.user_info || null) != null" class="action-item" :data-value="video_item.user_home_url" @tap.stop="url_event">
                                     <image class="user-avatar" :src="video_item.user_info.avatar || ''" mode="aspectFill"></image>
-                                    <text class="action-text text-line-1">{{ video_item.publisher_name || '' }}</text>
+                                    <text class="action-text publisher-name" :lines="1">{{ video_item.publisher_name || '' }}</text>
                                 </view>
                                 <view v-if="base_config_data && base_config_data.is_video_give_thumbs && base_config_data.is_video_give_thumbs == 1" class="action-item" :data-id="video_item.id" @tap.stop="handle_like">
                                     <iconfont name="icon-givealike" :color="video_item.is_give_thumbs == 0 ? '#fff' : '#F4B73F'" size="60rpx" />

@@ -53,6 +53,7 @@
     position: absolute;
     right: 20rpx;
     bottom: 200rpx;
+    width: 160rpx;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -64,6 +65,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 160rpx;
     margin-top: 40rpx;
 }
 
@@ -82,6 +84,15 @@
 .action-text {
     font-size: 28rpx;
     margin-top: 10rpx;
+}
+
+.publisher-name {
+    display: block;
+    width: 160rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
 }
 
 .product-card {
