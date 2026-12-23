@@ -3,19 +3,19 @@
         <block v-if="(propData || null) != null && propData.length > 0">
             <block v-for="(v, index) in propData" :key="index">
                 <view v-if="(v.value || null) != null && (v.children || null) != null && v.children.length > 0 && (v.value_arr || null) != null && v.value_arr.length > 0 && v.children.length == v.value_arr.length && (v.status || 0) == 1"
-                :class="'layout-view ' + layout_outer_ent_class(v.config)"
+                :class="'layout-view ' + layout_outer_ent_class(v.config) + layout_nav_host_class(v)"
                 :style="layout_bg_color_style(v.config) + layout_outer_style(v.config)">
                     <view class="layout-bg-image-layer" :style="layout_bg_image_style(v.config)"></view>
                     <view
-                    :class="'layout-content-children ' + layout_inner_ent_class(v.config)"
+                    :class="'layout-content-children ' + layout_inner_ent_class(v.config) + layout_nav_host_class(v)"
                     :style="layout_inner_style(v.config)">
                         <block v-for="(vs, indexchn) in v.children" :key="indexchn">
-                            <view :class="'layout-content-container ' + layout_ent_class(vs.config)"
+                            <view :class="'layout-content-container ' + layout_ent_class(vs.config) + layout_nav_host_class(vs)"
                             :style="layout_column_style(v, indexchn) + layout_content_style(vs.config) + layout_bg_color_style(vs.config)">
                                 <view class="layout-bg-image-layer" :style="layout_bg_image_style(vs.config)"></view>
                                 <block v-if="(vs.children || null) != null && vs.children.length > 0">
-                                    <view v-for="(vss, indexlay) in vs.children" :key="indexlay" class="layout-content">
-                                        <view v-if="layout_module_is_on(vss) && (vss.config || null) != null && vss.config.length !== 0" class="module-content">
+                                    <view v-for="(vss, indexlay) in vs.children" :key="indexlay" :class="'layout-content' + (vss.value == 'nav' ? ' layout-nav-host' : '')">
+                                        <view v-if="layout_module_is_on(vss) && (vss.config || null) != null && vss.config.length !== 0" :class="'module-content' + (vss.value == 'nav' ? ' layout-nav-host' : '')">
                                             <view :class="'module-box module-' + vss.value + '-container'" :style="layout_module_box_style(vss.config)">
                                                 <view class="layout-bg-image-layer" :style="layout_module_bg_image_style(vss.config)"></view>
                                                 <!-- 单图 -->
@@ -1254,6 +1254,56 @@
                                                         </view>
                                                     </view>
                                                 </block>
+                                                <!-- 导航 -->
+                                                <block v-else-if="vss.value == 'nav'">
+                                                    <view class="module-nav" :id="'layout-nav-' + layout_nav_key(index, indexchn, indexlay)" :class="'layout-nav-align-' + layout_nav_align(vss.config) + ' layout-nav-sub-align-' + layout_nav_sub_align(vss.config) + ' layout-nav-overflow-' + layout_nav_overflow(vss.config)" :style="layout_nav_vars(vss.config)" @mouseleave="layout_nav_hover_leave" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-sub-width="layout_nav_sub_width(vss.config)" :data-more-width="layout_nav_more_width(vss.config)" :data-align="layout_nav_align(vss.config)" :data-trigger="layout_nav_sub_trigger(vss.config)" :data-more-trigger="layout_nav_more_trigger(vss.config)" :data-overflow="layout_nav_overflow(vss.config)" :data-gap="layout_nav_gap(vss.config)">
+                                                        <scroll-view v-if="layout_nav_overflow(vss.config) === 'scroll'" scroll-x :show-scrollbar="false" class="module-nav-scroll">
+                                                            <view class="module-nav-list">
+                                                                <view v-for="(nav, navi) in layout_nav_list(vss.config)" :key="navi" :id="'layout-nav-item-' + layout_nav_key(index, indexchn, indexlay) + '-' + navi" class="module-nav-item" :class="layout_nav_has_child(nav) ? 'has-children' : ''" @mouseenter="layout_nav_hover_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)" :data-more-trigger="layout_nav_more_trigger(vss.config)">
+                                                                    <view class="module-nav-row" :style="layout_nav_item_style(vss.config)">
+                                                                        <view class="module-nav-link" @tap="layout_nav_item_tap" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-value="layout_nav_has_child(nav) ? '' : (nav.url || '')" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)">{{nav.title || ''}}</view>
+                                                                        <view v-if="layout_nav_has_child(nav)" class="module-nav-arrow" :class="layout_nav_is_open(index, indexchn, indexlay, navi) ? 'is-open' : ''" @tap.stop="layout_nav_toggle" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-trigger="layout_nav_sub_trigger(vss.config)">
+                                                                            <iconfont :name="layout_nav_arrow_icon(vss.config)" size="24rpx"></iconfont>
+                                                                        </view>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </scroll-view>
+                                                        <view v-else class="module-nav-list">
+                                                            <view v-for="(nav, navi) in layout_nav_list(vss.config)" :key="navi" :id="'layout-nav-item-' + layout_nav_key(index, indexchn, indexlay) + '-' + navi" class="module-nav-item" :class="(layout_nav_has_child(nav) ? 'has-children' : '') + (layout_nav_item_folded(vss.config, layout_nav_key(index, indexchn, indexlay), navi) ? ' is-nav-folded' : '')" @mouseenter="layout_nav_hover_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)" :data-more-trigger="layout_nav_more_trigger(vss.config)">
+                                                                <view class="module-nav-row" :style="layout_nav_item_style(vss.config)">
+                                                                    <view class="module-nav-link" @tap="layout_nav_item_tap" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-value="layout_nav_has_child(nav) ? '' : (nav.url || '')" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)">{{nav.title || ''}}</view>
+                                                                    <view v-if="layout_nav_has_child(nav)" class="module-nav-arrow" :class="layout_nav_is_open(index, indexchn, indexlay, navi) ? 'is-open' : ''" @tap.stop="layout_nav_toggle" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-trigger="layout_nav_sub_trigger(vss.config)">
+                                                                        <iconfont :name="layout_nav_arrow_icon(vss.config)" size="24rpx"></iconfont>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                            <view v-if="layout_nav_overflow(vss.config) === 'more' && layout_nav_more_needed(layout_nav_key(index, indexchn, indexlay), vss.config)" :id="'layout-nav-more-' + layout_nav_key(index, indexchn, indexlay)" class="module-nav-item module-nav-more has-children" @tap.stop="layout_nav_more_toggle" @mouseenter="layout_nav_more_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-trigger="layout_nav_more_trigger(vss.config)">
+                                                                <view class="module-nav-row" :style="layout_nav_item_style(vss.config)">
+                                                                    <view class="module-nav-link">{{layout_nav_more_text(vss.config)}}</view>
+                                                                    <view class="module-nav-arrow">
+                                                                        <iconfont :name="layout_nav_more_icon(vss.config)" size="24rpx"></iconfont>
+                                                                    </view>
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                        <view v-if="layout_nav_more_is_open(layout_nav_key(index, indexchn, indexlay))" :id="'layout-nav-more-panel-' + layout_nav_key(index, indexchn, indexlay)" class="module-nav-more-panel" :style="layout_nav_more_box_style(vss.config, layout_nav_key(index, indexchn, indexlay))" @mouseenter="layout_nav_hover_keep" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-trigger="layout_nav_more_trigger(vss.config)">
+                                                            <view class="module-nav-more-gap"></view>
+                                                            <view class="module-nav-more-arrow" :style="layout_nav_more_arrow_style(layout_nav_key(index, indexchn, indexlay))"></view>
+                                                            <view v-for="(nav, navi) in layout_nav_more_list(vss.config, layout_nav_key(index, indexchn, indexlay))" :key="navi" class="module-nav-more-group">
+                                                                <view v-if="layout_nav_has_child(nav)" class="module-nav-more-title">{{nav.title || ''}}</view>
+                                                                <view v-else class="module-nav-more-link" @tap="layout_url_event" :data-value="nav.url || ''">{{nav.title || ''}}</view>
+                                                                <view v-if="layout_nav_has_child(nav)" class="module-nav-more-sub">
+                                                                    <view v-for="(navs, nsi) in nav.children" :key="nsi" class="module-nav-sub-link" @tap="layout_url_event" :data-value="navs.url || ''">{{navs.title || ''}}</view>
+                                                                </view>
+                                                            </view>
+                                                        </view>
+                                                        <view v-if="layout_nav_open_children(vss.config, index, indexchn, indexlay).length" :id="'layout-nav-sub-' + layout_nav_key(index, indexchn, indexlay)" class="module-nav-sub" :style="layout_nav_sub_box_style(vss.config, layout_nav_key(index, indexchn, indexlay))" @mouseenter="layout_nav_hover_keep" :data-trigger="layout_nav_sub_trigger(vss.config)">
+                                                            <view class="module-nav-sub-arrow" :style="layout_nav_sub_arrow_style(layout_nav_key(index, indexchn, indexlay))"></view>
+                                                            <view v-for="(navs, nsi) in layout_nav_open_children(vss.config, index, indexchn, indexlay)" :key="nsi" class="module-nav-sub-link" :style="layout_nav_child_style(vss.config)" @tap="layout_url_event" :data-value="navs.url || ''">{{navs.title || ''}}</view>
+                                                        </view>
+                                                    </view>
+                                                </block>
                                                 <!-- 富文本 -->
                                                 <block v-else-if="vss.value == 'rich-text' && (vss.config.html || null) != null">
                                                     <mp-html :content="vss.config.html" />
@@ -1826,7 +1876,14 @@
                 // 自定义画布实际渲染宽度（避免 H5 整窗 windowWidth 与窄画布不一致导致档位/高度错乱）
                 layout_custom_view_width: 0,
                 // 自定义滑动指示器当前页（key: a-b-c）
-                custom_roll_pos: {}
+                custom_roll_pos: {},
+                layout_nav_open: {},
+                layout_nav_sub_fit: {},
+                layout_nav_sub_arrow: {},
+                layout_nav_more_from: {},
+                layout_nav_more_open: {},
+                layout_nav_more_fit: {},
+                layout_nav_more_arrow: {}
             };
         },
 
@@ -1847,6 +1904,7 @@
                 handler(list) {
                     this.layout_enrich_media_fixed_height(list);
                     this.layout_custom_measure_width();
+                    this.layout_nav_more_measure();
                 }
             }
         },
@@ -1857,6 +1915,7 @@
         mounted: function() {
             this.layout_dmc_measure_list_photos();
             this.layout_custom_measure_width();
+            this.layout_nav_more_measure();
             var self = this;
             this._banner_timer = setInterval(function () {
                 self.layout_banner_tick();
@@ -1865,6 +1924,9 @@
             // #ifdef H5
             this._layout_custom_on_resize = function () {
                 self.layout_custom_measure_width();
+                self.layout_nav_sub_fit_open();
+                self.layout_nav_more_fit_open();
+                self.layout_nav_more_measure();
             };
             if (typeof window !== 'undefined' && window.addEventListener) {
                 window.addEventListener('resize', this._layout_custom_on_resize);
@@ -1921,6 +1983,669 @@
             // 链接地址事件
             layout_url_event(e) {
                 app.globalData.url_event(e);
+            },
+
+            layout_nav_list(config) {
+                var list = config && config.data_list;
+                return (list && list.length) ? list : [];
+            },
+            layout_nav_has_child(nav) {
+                return !!(nav && nav.children && nav.children.length);
+            },
+            layout_nav_key(index, indexchn, indexlay) {
+                return index + '-' + indexchn + '-' + indexlay;
+            },
+            // 小程序不支持 :has()，导航所在层级加类，避免二级被外层裁切
+            layout_tree_has_nav(node) {
+                if (!node) {
+                    return false;
+                }
+                if (node.value === 'nav') {
+                    return true;
+                }
+                var children = node.children;
+                if (!children || !children.length) {
+                    return false;
+                }
+                for (var i = 0; i < children.length; i++) {
+                    if (this.layout_tree_has_nav(children[i])) {
+                        return true;
+                    }
+                }
+                return false;
+            },
+            layout_nav_host_class(node) {
+                return this.layout_tree_has_nav(node) ? ' layout-nav-host' : '';
+            },
+            layout_nav_align(config) {
+                var align = (((config || {}).frontend_config || {}).nav_align) || 'left';
+                return (align === 'center' || align === 'right') ? align : 'left';
+            },
+            layout_nav_overflow(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var mode = fc.nav_overflow || (config || {}).style_nav_overflow || '';
+                return (mode === 'wrap' || mode === 'scroll' || mode === 'more') ? mode : 'more';
+            },
+            layout_nav_more_text(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                return fc.nav_more_text || (config || {}).content_nav_more_text || '更多';
+            },
+            layout_nav_more_icon(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var icon = fc.nav_more_icon || (config || {}).style_nav_more_icon || 'more-o';
+                icon = String(icon).replace(/^icon-/, '').replace(/[^A-Za-z0-9_-]/g, '');
+                return 'icon-' + (icon || 'more-o');
+            },
+            layout_nav_more_style(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                return fc.style_nav_more || fc.style_nav_sub || '';
+            },
+            layout_nav_more_width(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var raw = fc.nav_more_width;
+                if (raw === undefined || raw === null || raw === '') {
+                    raw = (config || {}).style_nav_more_width;
+                }
+                var n = parseInt(raw, 10);
+                return (!isNaN(n) && n > 0) ? Math.min(1000, n) : 0;
+            },
+            layout_nav_more_box_style(config, key) {
+                return this.layout_nav_more_style(config) + (((this.layout_nav_more_fit || {})[key]) || '');
+            },
+            layout_nav_more_fit_run(key) {
+                var self = this;
+                if (!key || !(this.layout_nav_more_open || {})[key]) {
+                    var cleared = Object.assign({}, this.layout_nav_more_fit || {});
+                    delete cleared[key];
+                    this.layout_nav_more_fit = cleared;
+                    this.layout_nav_more_arrow_place(key);
+                    return;
+                }
+                this.$nextTick(function () {
+                    var query = uni.createSelectorQuery().in(self);
+                    query.select('#layout-nav-' + key).boundingClientRect();
+                    query.select('#layout-nav-' + key).fields({ dataset: true });
+                    query.select('#layout-nav-more-' + key).boundingClientRect();
+                    query.exec(function (res) {
+                        var nav = res && res[0];
+                        var nav_data = res && res[1];
+                        var more = res && res[2];
+                        if (!nav || !more) {
+                            self.layout_nav_more_arrow_place(key);
+                            return;
+                        }
+                        var custom = parseInt((nav_data && nav_data.dataset && (nav_data.dataset.moreWidth || nav_data.dataset.morewidth)) || 0, 10) || 0;
+                        if (custom > 1000) {
+                            custom = 1000;
+                        }
+                        if (custom <= 0) {
+                            var cleared = Object.assign({}, self.layout_nav_more_fit || {});
+                            delete cleared[key];
+                            self.layout_nav_more_fit = cleared;
+                            self.layout_nav_more_arrow_place(key);
+                            return;
+                        }
+                        var view_w = 0;
+                        try {
+                            view_w = uni.getSystemInfoSync().windowWidth || 0;
+                        } catch (err) {}
+                        if (!view_w && typeof window !== 'undefined') {
+                            view_w = window.innerWidth || 0;
+                        }
+                        var bound_left = Math.max(nav.left, 0);
+                        var bound_right = Math.min(nav.right, view_w || nav.right);
+                        if (bound_right < bound_left) {
+                            bound_left = 0;
+                            bound_right = view_w || nav.width;
+                        }
+                        var bound_w = Math.max(0, bound_right - bound_left);
+                        var width = Math.min(custom, bound_w || custom);
+                        var align = '';
+                        try {
+                            align = (nav_data && nav_data.dataset && nav_data.dataset.align) || '';
+                        } catch (err2) {}
+                        var flip = String(align) === 'right';
+                        var left_view = flip ? (more.right - width) : more.left;
+                        if (left_view + width > bound_right) {
+                            left_view = bound_right - width;
+                        }
+                        if (left_view < bound_left) {
+                            left_view = bound_left;
+                        }
+                        var next = Object.assign({}, self.layout_nav_more_fit || {});
+                        next[key] = 'width:' + width + 'px;left:' + (left_view - nav.left) + 'px;right:auto;max-width:' + bound_w + 'px;';
+                        self.layout_nav_more_fit = next;
+                        self.$nextTick(function () {
+                            self.layout_nav_more_arrow_place(key);
+                        });
+                    });
+                });
+            },
+            layout_nav_more_arrow_style(key) {
+                var left = (this.layout_nav_more_arrow || {})[key];
+                return left ? ('left:' + left + 'px;right:auto;') : '';
+            },
+            layout_nav_more_arrow_place(key) {
+                var self = this;
+                if (!key || !(this.layout_nav_more_open || {})[key]) {
+                    var cleared = Object.assign({}, this.layout_nav_more_arrow || {});
+                    delete cleared[key];
+                    this.layout_nav_more_arrow = cleared;
+                    return;
+                }
+                this.$nextTick(function () {
+                    var query = uni.createSelectorQuery().in(self);
+                    query.select('#layout-nav-more-' + key).boundingClientRect();
+                    query.select('#layout-nav-more-panel-' + key).boundingClientRect();
+                    query.exec(function (res) {
+                        var more = res && res[0];
+                        var panel = res && res[1];
+                        if (!more || !panel || !panel.width) {
+                            return;
+                        }
+                        var arrow = (more.left + more.width / 2) - panel.left - 6;
+                        arrow = Math.max(6, Math.min(panel.width - 18, arrow));
+                        var next = Object.assign({}, self.layout_nav_more_arrow || {});
+                        next[key] = arrow;
+                        self.layout_nav_more_arrow = next;
+                    });
+                });
+            },
+            layout_nav_gap(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var raw = fc.nav_gap;
+                if (raw === undefined || raw === null || raw === '') {
+                    raw = (config || {}).style_nav_gap;
+                }
+                var n = parseInt(raw, 10);
+                return (!isNaN(n) && n > 0) ? n : 0;
+            },
+            layout_nav_sub_align(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var align = fc.nav_sub_align || (config || {}).style_nav_sub_align || 'left';
+                return (align === 'center' || align === 'right') ? align : 'left';
+            },
+            layout_nav_sub_trigger(config) {
+                return ((((config || {}).frontend_config || {}).nav_sub_trigger) === 'hover') ? 'hover' : 'click';
+            },
+            layout_nav_more_trigger(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var more = fc.nav_more_trigger || (config || {}).style_nav_more_trigger || '';
+                if (more === 'hover' || more === 'click') {
+                    return more;
+                }
+                return this.layout_nav_sub_trigger(config);
+            },
+            layout_nav_arrow_icon(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var icon = fc.nav_arrow_icon || (config || {}).style_nav_arrow_icon || 'angle-down';
+                icon = String(icon).replace(/^icon-/, '').replace(/[^A-Za-z0-9_-]/g, '');
+                return 'icon-' + (icon || 'angle-down');
+            },
+            layout_nav_hover_mode(trigger) {
+                // #ifdef H5
+                if (trigger !== 'hover' || typeof window === 'undefined' || !window.matchMedia) {
+                    return false;
+                }
+                return window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 641px)').matches;
+                // #endif
+                return false;
+            },
+            layout_nav_vars(config) {
+                return (((config || {}).frontend_config || {}).nav_vars) || '';
+            },
+            layout_nav_item_style(config) {
+                return (((config || {}).frontend_config || {}).style_nav) || '';
+            },
+            layout_nav_child_style(config) {
+                return (((config || {}).frontend_config || {}).style_nav_child) || '';
+            },
+            layout_nav_sub_style(config) {
+                return (((config || {}).frontend_config || {}).style_nav_sub) || '';
+            },
+            layout_nav_sub_width(config) {
+                var fc = ((config || {}).frontend_config) || {};
+                var raw = fc.nav_sub_width;
+                if (raw === undefined || raw === null || raw === '') {
+                    raw = (config || {}).style_nav_sub_width;
+                }
+                var n = parseInt(raw, 10);
+                return (!isNaN(n) && n > 0) ? Math.min(1000, n) : 0;
+            },
+            layout_nav_sub_box_style(config, key) {
+                return this.layout_nav_sub_style(config) + (((this.layout_nav_sub_fit || {})[key]) || '');
+            },
+            layout_nav_sub_arrow_style(key) {
+                var left = (this.layout_nav_sub_arrow || {})[key];
+                return left ? ('left:' + left + 'px;right:auto;') : '';
+            },
+            layout_nav_sub_fit_open() {
+                var open = this.layout_nav_open || {};
+                for (var key in open) {
+                    if (Object.prototype.hasOwnProperty.call(open, key)) {
+                        this.layout_nav_sub_fit_run(key);
+                    }
+                }
+            },
+            layout_nav_sub_fit_run(key) {
+                var self = this;
+                var navi = (this.layout_nav_open || {})[key];
+                if (navi === undefined || navi === null || navi === '') {
+                    var cleared = Object.assign({}, this.layout_nav_sub_fit || {});
+                    var cleared_arrow = Object.assign({}, this.layout_nav_sub_arrow || {});
+                    delete cleared[key];
+                    delete cleared_arrow[key];
+                    this.layout_nav_sub_fit = cleared;
+                    this.layout_nav_sub_arrow = cleared_arrow;
+                    return;
+                }
+                this.$nextTick(function () {
+                    var query = uni.createSelectorQuery().in(self);
+                    query.select('#layout-nav-' + key).boundingClientRect();
+                    query.select('#layout-nav-' + key).fields({ dataset: true });
+                    query.select('#layout-nav-item-' + key + '-' + navi).boundingClientRect();
+                    query.exec(function (res) {
+                        var nav = res && res[0];
+                        var nav_data = res && res[1];
+                        var item = res && res[2];
+                        if (!nav || !item) {
+                            return;
+                        }
+                        var custom = parseInt((nav_data && nav_data.dataset && (nav_data.dataset.subWidth || nav_data.dataset.subwidth)) || 0, 10) || 0;
+                        if (custom <= 0) {
+                            var cleared = Object.assign({}, self.layout_nav_sub_fit || {});
+                            var cleared_arrow = Object.assign({}, self.layout_nav_sub_arrow || {});
+                            delete cleared[key];
+                            delete cleared_arrow[key];
+                            self.layout_nav_sub_fit = cleared;
+                            self.layout_nav_sub_arrow = cleared_arrow;
+                            return;
+                        }
+                        var view_w = 0;
+                        try {
+                            view_w = uni.getSystemInfoSync().windowWidth || 0;
+                        } catch (err) {}
+                        if (!view_w && typeof window !== 'undefined') {
+                            view_w = window.innerWidth || 0;
+                        }
+                        var bound_left = Math.max(nav.left, 0);
+                        var bound_right = Math.min(nav.right, view_w || nav.right);
+                        if (bound_right < bound_left) {
+                            bound_left = 0;
+                            bound_right = view_w || nav.width;
+                        }
+                        var bound_w = Math.max(0, bound_right - bound_left);
+                        var width = Math.min(custom, bound_w || custom);
+                        var align = '';
+                        try {
+                            align = (nav_data && nav_data.dataset && nav_data.dataset.align) || '';
+                        } catch (err2) {}
+                        var flip = String(align) === 'right';
+                        var left_view = flip ? (item.right - width) : item.left;
+                        if (left_view + width > bound_right) {
+                            left_view = bound_right - width;
+                        }
+                        if (left_view < bound_left) {
+                            left_view = bound_left;
+                        }
+                        var arrow = (item.left + item.width / 2) - left_view - 6;
+                        arrow = Math.max(6, Math.min(width - 18, arrow));
+                        var next = Object.assign({}, self.layout_nav_sub_fit || {});
+                        var next_arrow = Object.assign({}, self.layout_nav_sub_arrow || {});
+                        next[key] = 'width:' + width + 'px;left:' + (left_view - nav.left) + 'px;right:auto;max-width:' + bound_w + 'px;';
+                        next_arrow[key] = arrow;
+                        self.layout_nav_sub_fit = next;
+                        self.layout_nav_sub_arrow = next_arrow;
+                    });
+                });
+            },
+            layout_nav_is_open(index, indexchn, indexlay, navi) {
+                return String(this.layout_nav_open[this.layout_nav_key(index, indexchn, indexlay)]) === String(navi);
+            },
+            layout_nav_open_children(config, index, indexchn, indexlay) {
+                var key = this.layout_nav_key(index, indexchn, indexlay);
+                var navi = this.layout_nav_open[key];
+                if (navi === undefined || navi === null || navi === '') {
+                    return [];
+                }
+                var list = this.layout_nav_list(config);
+                var item = list[navi] || {};
+                return this.layout_nav_has_child(item) ? item.children : [];
+            },
+            layout_nav_toggle(e) {
+                if (this.layout_nav_hover_mode(e.currentTarget.dataset.trigger || '')) {
+                    return;
+                }
+                var key = e.currentTarget.dataset.key;
+                var navi = e.currentTarget.dataset.index;
+                var next = {};
+                var current = this.layout_nav_open || {};
+                for (var k in current) {
+                    next[k] = current[k];
+                }
+                if (String(next[key]) === String(navi)) {
+                    delete next[key];
+                } else {
+                    next[key] = navi;
+                }
+                this.layout_nav_open = next;
+                this.layout_nav_more_close(key);
+                this.layout_nav_sub_fit_run(key);
+            },
+            layout_nav_item_tap(e) {
+                var child = String(e.currentTarget.dataset.child || '0') === '1';
+                var url = e.currentTarget.dataset.value || '';
+                if (!child || url) {
+                    this.layout_url_event(e);
+                    return;
+                }
+                this.layout_nav_toggle(e);
+            },
+            layout_nav_hover_enter(e) {
+                if (!this.layout_nav_hover_mode(e.currentTarget.dataset.trigger || '')) {
+                    return;
+                }
+                if (this._layout_nav_leave_timer) {
+                    clearTimeout(this._layout_nav_leave_timer);
+                    this._layout_nav_leave_timer = null;
+                }
+                var key = e.currentTarget.dataset.key;
+                var child = String(e.currentTarget.dataset.child || '0') === '1';
+                var next = {};
+                var current = this.layout_nav_open || {};
+                for (var k in current) {
+                    if (k !== key) {
+                        next[k] = current[k];
+                    }
+                }
+                if (child) {
+                    next[key] = e.currentTarget.dataset.index;
+                } else {
+                    delete next[key];
+                }
+                this.layout_nav_open = next;
+                var more_trigger = e.currentTarget.dataset.moreTrigger || e.currentTarget.dataset.moretrigger || '';
+                if (this.layout_nav_hover_mode(more_trigger)) {
+                    this.layout_nav_more_close(key);
+                }
+                this.layout_nav_sub_fit_run(key);
+            },
+            layout_nav_hover_keep(e) {
+                if (!this.layout_nav_hover_mode(e.currentTarget.dataset.trigger || '')) {
+                    return;
+                }
+                if (this._layout_nav_leave_timer) {
+                    clearTimeout(this._layout_nav_leave_timer);
+                    this._layout_nav_leave_timer = null;
+                }
+            },
+            layout_nav_item_folded(config, key, navi) {
+                if (this.layout_nav_overflow(config) !== 'more') {
+                    return false;
+                }
+                var from = (this.layout_nav_more_from || {})[key];
+                if (from === undefined || from === null || from === '') {
+                    return false;
+                }
+                return parseInt(navi, 10) >= parseInt(from, 10);
+            },
+            layout_nav_more_needed(key, config) {
+                var from = (this.layout_nav_more_from || {})[key];
+                if (from === undefined || from === null || from === '') {
+                    return false;
+                }
+                return parseInt(from, 10) < this.layout_nav_list(config).length;
+            },
+            layout_nav_more_is_open(key) {
+                return !!(this.layout_nav_more_open || {})[key];
+            },
+            layout_nav_more_list(config, key) {
+                var from = parseInt((this.layout_nav_more_from || {})[key], 10);
+                var list = this.layout_nav_list(config);
+                if (isNaN(from) || from < 0) {
+                    return [];
+                }
+                return list.slice(from);
+            },
+            layout_nav_more_close(key) {
+                var next = {};
+                var current = this.layout_nav_more_open || {};
+                for (var k in current) {
+                    if (k !== key) {
+                        next[k] = current[k];
+                    }
+                }
+                this.layout_nav_more_open = next;
+                var cleared = Object.assign({}, this.layout_nav_more_fit || {});
+                var cleared_arrow = Object.assign({}, this.layout_nav_more_arrow || {});
+                delete cleared[key];
+                delete cleared_arrow[key];
+                this.layout_nav_more_fit = cleared;
+                this.layout_nav_more_arrow = cleared_arrow;
+            },
+            layout_nav_more_toggle(e) {
+                var key = e.currentTarget.dataset.key;
+                if (this.layout_nav_hover_mode(e.currentTarget.dataset.trigger || '')) {
+                    return;
+                }
+                var next = {};
+                var current = this.layout_nav_more_open || {};
+                for (var k in current) {
+                    if (k !== key) {
+                        next[k] = current[k];
+                    }
+                }
+                if (!current[key]) {
+                    next[key] = 1;
+                }
+                this.layout_nav_more_open = next;
+                var open = {};
+                var opened = this.layout_nav_open || {};
+                for (var ok in opened) {
+                    if (ok !== key) {
+                        open[ok] = opened[ok];
+                    }
+                }
+                this.layout_nav_open = open;
+                this.layout_nav_more_fit_run(key);
+            },
+            layout_nav_more_enter(e) {
+                if (!this.layout_nav_hover_mode(e.currentTarget.dataset.trigger || '')) {
+                    return;
+                }
+                if (this._layout_nav_leave_timer) {
+                    clearTimeout(this._layout_nav_leave_timer);
+                    this._layout_nav_leave_timer = null;
+                }
+                var key = e.currentTarget.dataset.key;
+                var next = {};
+                next[key] = 1;
+                this.layout_nav_more_open = next;
+                this.layout_nav_more_fit_run(key);
+            },
+            layout_nav_more_fit_open() {
+                var open = this.layout_nav_more_open || {};
+                for (var key in open) {
+                    if (Object.prototype.hasOwnProperty.call(open, key)) {
+                        this.layout_nav_more_fit_run(key);
+                    }
+                }
+            },
+            layout_nav_more_nodes(config) {
+                var nodes = [];
+                var pages = this.propData || [];
+                for (var i = 0; i < pages.length; i++) {
+                    var cols = (pages[i] && pages[i].children) || [];
+                    for (var c = 0; c < cols.length; c++) {
+                        var mods = (cols[c] && cols[c].children) || [];
+                        for (var m = 0; m < mods.length; m++) {
+                            if (mods[m] && mods[m].value === 'nav') {
+                                nodes.push({
+                                    key: this.layout_nav_key(i, c, m),
+                                    config: mods[m].config || {}
+                                });
+                            }
+                        }
+                    }
+                }
+                return nodes;
+            },
+            layout_nav_more_measure() {
+                var self = this;
+                if (this._layout_nav_more_timer) {
+                    clearTimeout(this._layout_nav_more_timer);
+                }
+                this._layout_nav_more_timer = setTimeout(function () {
+                    self._layout_nav_more_timer = null;
+                    self.layout_nav_more_measure_run();
+                }, 40);
+            },
+            layout_nav_more_measure_run() {
+                var self = this;
+                var nodes = this.layout_nav_more_nodes();
+                var reset = {};
+                var has_more = false;
+                for (var i = 0; i < nodes.length; i++) {
+                    if (this.layout_nav_overflow(nodes[i].config) === 'more') {
+                        has_more = true;
+                        reset[nodes[i].key] = this.layout_nav_list(nodes[i].config).length;
+                    }
+                }
+                if (!has_more) {
+                    this.layout_nav_more_from = {};
+                    this.layout_nav_more_open = {};
+                    return;
+                }
+                this.layout_nav_more_from = reset;
+                this.layout_nav_more_open = {};
+                this.$nextTick(function () {
+                    var query = uni.createSelectorQuery().in(self);
+                    for (var n = 0; n < nodes.length; n++) {
+                        if (self.layout_nav_overflow(nodes[n].config) !== 'more') {
+                            continue;
+                        }
+                        query.select('#layout-nav-' + nodes[n].key).boundingClientRect();
+                        query.select('#layout-nav-' + nodes[n].key).fields({ dataset: true });
+                        var count = self.layout_nav_list(nodes[n].config).length;
+                        for (var j = 0; j < count; j++) {
+                            query.select('#layout-nav-item-' + nodes[n].key + '-' + j).boundingClientRect();
+                        }
+                    }
+                    query.exec(function (res) {
+                        var cursor = 0;
+                        var next_from = {};
+                        var pending = [];
+                        for (var n = 0; n < nodes.length; n++) {
+                            if (self.layout_nav_overflow(nodes[n].config) !== 'more') {
+                                continue;
+                            }
+                            var nav = res && res[cursor];
+                            var nav_data = res && res[cursor + 1];
+                            cursor += 2;
+                            var list = self.layout_nav_list(nodes[n].config);
+                            var widths = [];
+                            for (var j = 0; j < list.length; j++) {
+                                var item = res && res[cursor];
+                                cursor += 1;
+                                widths.push(item && item.width ? item.width : 0);
+                            }
+                            var gap = 0;
+                            try {
+                                gap = parseInt((nav_data && nav_data.dataset && (nav_data.dataset.gap || 0)) || 0, 10) || 0;
+                            } catch (err) {}
+                            var avail = nav && nav.width ? nav.width : 0;
+                            var total = 0;
+                            for (var w = 0; w < widths.length; w++) {
+                                total += widths[w] + (w ? gap : 0);
+                            }
+                            if (!avail || total <= avail + 1) {
+                                next_from[nodes[n].key] = list.length;
+                            } else {
+                                pending.push({ key: nodes[n].key, widths: widths, gap: gap, avail: avail, count: list.length });
+                                next_from[nodes[n].key] = list.length;
+                            }
+                        }
+                        if (!pending.length) {
+                            self.layout_nav_more_from = next_from;
+                            return;
+                        }
+                        self.layout_nav_more_pending = pending;
+                        var show = {};
+                        for (var key in next_from) {
+                            show[key] = next_from[key];
+                        }
+                        for (var p = 0; p < pending.length; p++) {
+                            show[pending[p].key] = pending[p].count;
+                        }
+                        // 先露出“更多”，再按按钮宽度重算能放下几项
+                        var expose = {};
+                        for (var ek in show) {
+                            expose[ek] = 0;
+                        }
+                        self.layout_nav_more_from = expose;
+                        self.$nextTick(function () {
+                            var more_query = uni.createSelectorQuery().in(self);
+                            for (var p = 0; p < pending.length; p++) {
+                                more_query.select('#layout-nav-more-' + pending[p].key).boundingClientRect();
+                            }
+                            more_query.exec(function (more_res) {
+                                var done = {};
+                                for (var key2 in next_from) {
+                                    done[key2] = next_from[key2];
+                                }
+                                for (var p = 0; p < pending.length; p++) {
+                                    var more = more_res && more_res[p];
+                                    var more_w = more && more.width ? more.width : 48;
+                                    var used = 0;
+                                    var fit = 0;
+                                    var row = pending[p];
+                                    for (var i = 0; i < row.widths.length; i++) {
+                                        var width_next = used + (i ? row.gap : 0) + row.widths[i];
+                                        if (width_next + row.gap + more_w <= row.avail + 1) {
+                                            used = width_next;
+                                            fit = i + 1;
+                                        } else {
+                                            break;
+                                        }
+                                    }
+                                    done[row.key] = fit;
+                                }
+                                self.layout_nav_more_from = done;
+                                self.layout_nav_more_pending = null;
+                            });
+                        });
+                    });
+                });
+            },
+            layout_nav_hover_leave(e) {
+                var ds = e.currentTarget.dataset || {};
+                var sub_hover = this.layout_nav_hover_mode(ds.trigger || '');
+                var more_hover = this.layout_nav_hover_mode(ds.moreTrigger || ds.moretrigger || '');
+                if (!sub_hover && !more_hover) {
+                    return;
+                }
+                var key = e.currentTarget.dataset.key;
+                var self = this;
+                if (this._layout_nav_leave_timer) {
+                    clearTimeout(this._layout_nav_leave_timer);
+                }
+                this._layout_nav_leave_timer = setTimeout(function () {
+                    if (sub_hover) {
+                        var next = {};
+                        var current = self.layout_nav_open || {};
+                        for (var k in current) {
+                            if (k !== key) {
+                                next[k] = current[k];
+                            }
+                        }
+                        self.layout_nav_open = next;
+                        self.layout_nav_sub_fit_run(key);
+                    }
+                    if (more_hover) {
+                        self.layout_nav_more_close(key);
+                    }
+                    self._layout_nav_leave_timer = null;
+                }, 120);
             },
 
             // 优惠券主题编号
@@ -6124,6 +6849,52 @@
     .module-notice-content .notice-item{height:100%;line-height:1.4;overflow:hidden}
     .module-notice-content .notice-text{flex:1;min-width:0;line-height:1.6;white-space:pre-wrap;word-break:break-word}
     .module-notice-content .notice-more{flex-shrink:0;font-size:24rpx;color:#999}
+    .module-nav{position:relative;z-index:8;overflow:visible}
+    .module-nav-container{overflow:visible}
+    /* 二级绝对定位在导航下方，外层 overflow:hidden 会把它裁掉；抬高层级盖住后续模块 */
+    .layout-view.layout-nav-host,
+    .layout-content-children.layout-nav-host,
+    .layout-content-container.layout-nav-host,
+    .layout-content.layout-nav-host,
+    .module-content.layout-nav-host,
+    .module-nav-container,
+    .module-nav-container.has-screen-h{
+        overflow:visible !important;
+        z-index:8;
+    }
+    .module-nav-container.has-screen-h{height:auto !important}
+    .module-nav-scroll{width:100%;white-space:nowrap}
+    .module-nav-list{display:inline-flex;align-items:center;gap:var(--layout-nav-gap, 0px);min-width:100%;box-sizing:border-box}
+    .module-nav.layout-nav-overflow-wrap .module-nav-list{display:flex;flex-wrap:wrap;min-width:0;width:100%}
+    .module-nav.layout-nav-overflow-more .module-nav-list{display:flex;flex-wrap:nowrap;min-width:0;width:100%}
+    .module-nav.layout-nav-align-center .module-nav-list{justify-content:center}
+    .module-nav.layout-nav-align-right .module-nav-list{justify-content:flex-end}
+    .module-nav-item{display:inline-flex;flex:none}
+    .module-nav-item.is-nav-folded{display:none}
+    .module-nav-more-panel{position:absolute;left:0;right:0;top:100%;z-index:21;margin-top:16rpx;padding:0;background:var(--layout-nav-more-bg, var(--layout-nav-sub-bg, #fff));border-width:var(--layout-nav-more-border-width, var(--layout-nav-sub-border-width, 1px));border-style:solid;border-color:var(--layout-nav-more-border, var(--layout-nav-sub-border, #ddd));box-shadow:0 6px 16px rgba(0,0,0,.08);box-sizing:border-box;overflow:visible}
+    .module-nav-more-gap{position:absolute;left:0;right:0;top:calc(-9px - var(--layout-nav-more-border-width, var(--layout-nav-sub-border-width, 1px)) - 1px);height:calc(9px + var(--layout-nav-more-border-width, var(--layout-nav-sub-border-width, 1px)) + 1px)}
+    .module-nav-more-arrow{position:absolute;left:32rpx;top:-6px;width:12px;height:12px;box-sizing:border-box;transform:rotate(45deg);clip-path:polygon(0 0, 0 100%, 100% 0);background:var(--layout-nav-more-bg, var(--layout-nav-sub-bg, #fff));border-right:0;border-bottom:0;border-top-width:var(--layout-nav-more-border-width, var(--layout-nav-sub-border-width, 1px));border-left-width:var(--layout-nav-more-border-width, var(--layout-nav-sub-border-width, 1px));border-top-style:var(--layout-nav-more-border-style, solid);border-left-style:var(--layout-nav-more-border-style, solid);border-top-color:var(--layout-nav-more-border, var(--layout-nav-sub-border, #ddd));border-left-color:var(--layout-nav-more-border, var(--layout-nav-sub-border, #ddd))}
+    .module-nav.layout-nav-align-right .module-nav-more-arrow{left:auto;right:32rpx}
+    .module-nav-more-group + .module-nav-more-group{border-top:1px solid rgba(0,0,0,.06)}
+    .module-nav-more-title,.module-nav-more-link{padding:8px 14px;font-size:28rpx;line-height:1.4;color:var(--layout-nav-more-color, #333);box-sizing:border-box}
+    .module-nav-more-sub{display:flex;flex-direction:column;gap:var(--layout-nav-child-gap, 0px);background-color:transparent}
+    .module-nav-more-panel .module-nav-sub-link{display:block;padding:8px 14px 8px 30px;font-size:26rpx;color:var(--layout-nav-more-color, #333);background:transparent;border:0;border-radius:0;white-space:nowrap;text-align:left}
+    @media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+        .module-nav-more-panel .module-nav-more-link:hover,
+        .module-nav-more-panel .module-nav-sub-link:hover{color:var(--layout-nav-more-hover, var(--layout-nav-more-color, #333))}
+    }
+    .module-nav-row{display:flex;align-items:center;min-height:var(--layout-nav-row-min-height, 40px);font-size:var(--layout-nav-font-size, 28rpx);background:var(--layout-nav-bg, transparent);box-sizing:border-box}
+    .module-nav-link{font-size:inherit;line-height:1.4;color:var(--layout-nav-color, #333);white-space:nowrap}
+    .module-nav-arrow{display:inline-flex;align-items:center;justify-content:center;margin-left:var(--layout-nav-arrow-gap, 0px);color:var(--layout-nav-color, #333);transition:transform .2s ease}
+    .module-nav-more .module-nav-arrow{margin-left:var(--layout-nav-more-arrow-gap, var(--layout-nav-arrow-gap, 0px))}
+    .module-nav-arrow.is-open{transform:rotate(180deg)}
+    .module-nav-more .module-nav-arrow{transform:none}
+    .module-nav-sub{display:flex;flex-direction:column;gap:var(--layout-nav-child-gap, 0px);position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:16rpx;padding:0;background:var(--layout-nav-sub-bg, #fff);border-width:var(--layout-nav-sub-border-width, 1px);border-style:solid;border-color:var(--layout-nav-sub-border, #ddd);box-shadow:0 6px 16px rgba(0,0,0,.08);box-sizing:border-box;overflow:visible}
+    .module-nav-sub-arrow{position:absolute;left:32rpx;top:-6px;width:12px;height:12px;box-sizing:border-box;transform:rotate(45deg);clip-path:polygon(0 0, 0 100%, 100% 0);background:var(--layout-nav-sub-bg, #fff);border-right:0;border-bottom:0;border-top-width:var(--layout-nav-sub-border-width, 1px);border-left-width:var(--layout-nav-sub-border-width, 1px);border-top-style:var(--layout-nav-sub-border-style, solid);border-left-style:var(--layout-nav-sub-border-style, solid);border-top-color:var(--layout-nav-sub-border, #ddd);border-left-color:var(--layout-nav-sub-border, #ddd)}
+    .module-nav.layout-nav-align-right .module-nav-sub-arrow{left:auto;right:32rpx}
+    .module-nav-sub-link{padding:8px 14px;font-size:var(--layout-nav-child-font-size, 26rpx);line-height:1.4;color:var(--layout-nav-child-color, #666);background:var(--layout-nav-child-bg, transparent);box-sizing:border-box;text-align:left}
+    .module-nav.layout-nav-sub-align-center .module-nav-sub-link{text-align:center}
+    .module-nav.layout-nav-sub-align-right .module-nav-sub-link{text-align:right}
     .module-search-bar{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:80rpx;padding:0 8rpx 0 24rpx;border:1px solid #e5e5e5;border-radius:40rpx;background-color:#fff;color:#999}
     .module-search-input{flex:1;min-width:0;height:56rpx;margin:0;padding:0 12rpx;border:0;background:transparent;color:inherit;font-size:28rpx;line-height:56rpx}
     .module-search-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:12rpx 28rpx;border-radius:32rpx;background-color:#1677ff;color:#fff;font-size:28rpx;line-height:1}
