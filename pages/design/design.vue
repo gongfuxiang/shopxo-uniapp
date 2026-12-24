@@ -20,7 +20,7 @@
             <!-- 拖拽模式、引入拖拽数据模块 -->
             <view class="layout-area-shell" :style="layout_area_padding_style">
                 <view v-if="layout_area_bg_style" class="layout-bg-image-layer layout-area-bg-layer" :style="layout_area_bg_style"></view>
-                <component-layout :propData="layout_data"></component-layout>
+                <component-layout ref="layout_nav" :propData="layout_data"></component-layout>
             </view>
 
             <!-- 结尾 -->
@@ -92,6 +92,14 @@
 
             // 公共onshow事件
             this.init_common();
+        },
+
+        // 页面滚动时收起导航里已打开的二级和更多
+        onPageScroll() {
+            var layout = this.$refs.layout_nav;
+            if (layout && layout.layout_nav_popup_close_all) {
+                layout.layout_nav_popup_close_all();
+            }
         },
 
         // 下拉刷新

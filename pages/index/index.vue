@@ -246,7 +246,7 @@
                                 <!-- 引入拖拽数据模块 -->
                                 <view class="layout-area-shell" :style="layout_area_padding_style">
                                     <view v-if="layout_area_bg_style" class="layout-bg-image-layer" :style="layout_area_bg_style"></view>
-                                    <component-layout :propData="data_list"></component-layout>
+                                    <component-layout ref="layout_nav" :propData="data_list"></component-layout>
                                 </view>
                             </block>
                             <block v-else>
@@ -541,6 +541,14 @@
 
             // 设置顶部导航的默认颜色
             this.set_navigation_bar_color();
+        },
+
+        // 页面滚动时收起导航里已打开的二级和更多
+        onPageScroll() {
+            var layout = this.$refs.layout_nav;
+            if (layout && layout.layout_nav_popup_close_all) {
+                layout.layout_nav_popup_close_all();
+            }
         },
 
         // 下拉刷新

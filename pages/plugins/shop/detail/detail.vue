@@ -85,7 +85,7 @@
                 <block v-else-if="shop.data_model == 2">
                     <block v-if="(data || null) != null && data.length > 0">
                         <!-- 拖拽模式、引入拖拽数据模块 -->
-                        <component-layout :propData="data"></component-layout>
+                        <component-layout ref="layout_nav" :propData="data"></component-layout>
 
                         <!-- 结尾 -->
                         <component-bottom-line :propStatus="data_bottom_line_status"></component-bottom-line>
@@ -192,6 +192,14 @@
             app.globalData.page_common_on_show(this);
             if ((this.$refs.common_footer || null) != null) {
                 this.$refs.common_footer.on_show();
+            }
+        },
+
+        // 页面滚动时收起导航里已打开的二级和更多
+        onPageScroll() {
+            var layout = this.$refs.layout_nav;
+            if (layout && layout.layout_nav_popup_close_all) {
+                layout.layout_nav_popup_close_all();
             }
         },
 

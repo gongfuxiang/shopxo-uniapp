@@ -3,19 +3,19 @@
         <block v-if="(propData || null) != null && propData.length > 0">
             <block v-for="(v, index) in propData" :key="index">
                 <view v-if="(v.value || null) != null && (v.children || null) != null && v.children.length > 0 && (v.value_arr || null) != null && v.value_arr.length > 0 && v.children.length == v.value_arr.length && (v.status || 0) == 1"
-                :class="'layout-view ' + layout_outer_ent_class(v.config) + layout_nav_host_class(v)"
+                :class="'layout-view ' + layout_outer_ent_class(v.config) + layout_nav_host_class(v) + layout_nav_row_popup_class(index)"
                 :style="layout_bg_color_style(v.config) + layout_outer_style(v.config)">
                     <view class="layout-bg-image-layer" :style="layout_bg_image_style(v.config)"></view>
                     <view
-                    :class="'layout-content-children ' + layout_inner_ent_class(v.config) + layout_nav_host_class(v)"
+                    :class="'layout-content-children ' + layout_inner_ent_class(v.config) + layout_nav_host_class(v) + layout_nav_row_popup_class(index)"
                     :style="layout_inner_style(v.config)">
                         <block v-for="(vs, indexchn) in v.children" :key="indexchn">
-                            <view :class="'layout-content-container ' + layout_ent_class(vs.config) + layout_nav_host_class(vs)"
+                            <view :class="'layout-content-container ' + layout_ent_class(vs.config) + layout_nav_host_class(vs) + layout_nav_col_popup_class(index, indexchn)"
                             :style="layout_column_style(v, indexchn) + layout_content_style(vs.config) + layout_bg_color_style(vs.config)">
                                 <view class="layout-bg-image-layer" :style="layout_bg_image_style(vs.config)"></view>
                                 <block v-if="(vs.children || null) != null && vs.children.length > 0">
-                                    <view v-for="(vss, indexlay) in vs.children" :key="indexlay" :class="'layout-content' + (vss.value == 'nav' ? ' layout-nav-host' : '')">
-                                        <view v-if="layout_module_is_on(vss) && (vss.config || null) != null && vss.config.length !== 0" :class="'module-content' + (vss.value == 'nav' ? ' layout-nav-host' : '')">
+                                    <view v-for="(vss, indexlay) in vs.children" :key="indexlay" :class="'layout-content' + (vss.value == 'nav' ? ' layout-nav-host' : '') + layout_nav_popup_class(vss, index, indexchn, indexlay)">
+                                        <view v-if="layout_module_is_on(vss) && (vss.config || null) != null && vss.config.length !== 0" :class="'module-content' + (vss.value == 'nav' ? ' layout-nav-host' : '') + layout_nav_popup_class(vss, index, indexchn, indexlay)">
                                             <view :class="'module-box module-' + vss.value + '-container'" :style="layout_module_box_style(vss.config)">
                                                 <view class="layout-bg-image-layer" :style="layout_module_bg_image_style(vss.config)"></view>
                                                 <!-- 单图 -->
@@ -1257,7 +1257,7 @@
                                                 <!-- 导航 -->
                                                 <block v-else-if="vss.value == 'nav'">
                                                     <view class="module-nav" :id="'layout-nav-' + layout_nav_key(index, indexchn, indexlay)" :class="'layout-nav-align-' + layout_nav_align(vss.config) + ' layout-nav-sub-align-' + layout_nav_sub_align(vss.config) + ' layout-nav-overflow-' + layout_nav_overflow(vss.config)" :style="layout_nav_vars(vss.config)" @mouseleave="layout_nav_hover_leave" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-sub-width="layout_nav_sub_width(vss.config)" :data-more-width="layout_nav_more_width(vss.config)" :data-align="layout_nav_align(vss.config)" :data-trigger="layout_nav_sub_trigger(vss.config)" :data-more-trigger="layout_nav_more_trigger(vss.config)" :data-overflow="layout_nav_overflow(vss.config)" :data-gap="layout_nav_gap(vss.config)">
-                                                        <scroll-view v-if="layout_nav_overflow(vss.config) === 'scroll'" scroll-x :show-scrollbar="false" class="module-nav-scroll">
+                                                        <scroll-view v-if="layout_nav_overflow(vss.config) === 'scroll' || layout_nav_overflow(vss.config) === 'more'" scroll-x :show-scrollbar="false" class="module-nav-scroll" @scroll="layout_nav_scroll" :data-key="layout_nav_key(index, indexchn, indexlay)">
                                                             <view class="module-nav-list">
                                                                 <view v-for="(nav, navi) in layout_nav_list(vss.config)" :key="navi" :id="'layout-nav-item-' + layout_nav_key(index, indexchn, indexlay) + '-' + navi" class="module-nav-item" :class="layout_nav_has_child(nav) ? 'has-children' : ''" @mouseenter="layout_nav_hover_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)" :data-more-trigger="layout_nav_more_trigger(vss.config)">
                                                                     <view class="module-nav-row" :style="layout_nav_item_style(vss.config)">
@@ -1270,7 +1270,7 @@
                                                             </view>
                                                         </scroll-view>
                                                         <view v-else class="module-nav-list">
-                                                            <view v-for="(nav, navi) in layout_nav_list(vss.config)" :key="navi" :id="'layout-nav-item-' + layout_nav_key(index, indexchn, indexlay) + '-' + navi" class="module-nav-item" :class="(layout_nav_has_child(nav) ? 'has-children' : '') + (layout_nav_item_folded(vss.config, layout_nav_key(index, indexchn, indexlay), navi) ? ' is-nav-folded' : '')" @mouseenter="layout_nav_hover_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)" :data-more-trigger="layout_nav_more_trigger(vss.config)">
+                                                            <view v-for="(nav, navi) in layout_nav_list(vss.config)" :key="navi" :id="'layout-nav-item-' + layout_nav_key(index, indexchn, indexlay) + '-' + navi" class="module-nav-item" :class="layout_nav_has_child(nav) ? 'has-children' : ''" @mouseenter="layout_nav_hover_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)" :data-more-trigger="layout_nav_more_trigger(vss.config)">
                                                                 <view class="module-nav-row" :style="layout_nav_item_style(vss.config)">
                                                                     <view class="module-nav-link" @tap="layout_nav_item_tap" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-value="layout_nav_has_child(nav) ? '' : (nav.url || '')" :data-child="layout_nav_has_child(nav) ? 1 : 0" :data-trigger="layout_nav_sub_trigger(vss.config)">{{nav.title || ''}}</view>
                                                                     <view v-if="layout_nav_has_child(nav)" class="module-nav-arrow" :class="layout_nav_is_open(index, indexchn, indexlay, navi) ? 'is-open' : ''" @tap.stop="layout_nav_toggle" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-index="navi" :data-trigger="layout_nav_sub_trigger(vss.config)">
@@ -1278,12 +1278,12 @@
                                                                     </view>
                                                                 </view>
                                                             </view>
-                                                            <view v-if="layout_nav_overflow(vss.config) === 'more' && layout_nav_more_needed(layout_nav_key(index, indexchn, indexlay), vss.config)" :id="'layout-nav-more-' + layout_nav_key(index, indexchn, indexlay)" class="module-nav-item module-nav-more has-children" @tap.stop="layout_nav_more_toggle" @mouseenter="layout_nav_more_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-trigger="layout_nav_more_trigger(vss.config)">
-                                                                <view class="module-nav-row" :style="layout_nav_item_style(vss.config)">
-                                                                    <view class="module-nav-link">{{layout_nav_more_text(vss.config)}}</view>
-                                                                    <view class="module-nav-arrow">
-                                                                        <iconfont :name="layout_nav_more_icon(vss.config)" size="24rpx"></iconfont>
-                                                                    </view>
+                                                        </view>
+                                                        <view v-if="layout_nav_overflow(vss.config) === 'more' && layout_nav_more_needed(layout_nav_key(index, indexchn, indexlay), vss.config)" :id="'layout-nav-more-' + layout_nav_key(index, indexchn, indexlay)" class="module-nav-item module-nav-more has-children" @tap.stop="layout_nav_more_toggle" @mouseenter="layout_nav_more_enter" :data-key="layout_nav_key(index, indexchn, indexlay)" :data-trigger="layout_nav_more_trigger(vss.config)">
+                                                            <view class="module-nav-row" :style="layout_nav_item_style(vss.config)">
+                                                                <view class="module-nav-link">{{layout_nav_more_text(vss.config)}}</view>
+                                                                <view class="module-nav-arrow">
+                                                                    <iconfont :name="layout_nav_more_icon(vss.config)" size="24rpx"></iconfont>
                                                                 </view>
                                                             </view>
                                                         </view>
@@ -1931,6 +1931,13 @@
             if (typeof window !== 'undefined' && window.addEventListener) {
                 window.addEventListener('resize', this._layout_custom_on_resize);
             }
+            // 页面滚动时收起已打开的二级和更多
+            this._layout_nav_on_page_scroll = function () {
+                self.layout_nav_popup_close_all();
+            };
+            if (typeof window !== 'undefined' && window.addEventListener) {
+                window.addEventListener('scroll', this._layout_nav_on_page_scroll);
+            }
             // #endif
         },
         beforeDestroy: function() {
@@ -1947,6 +1954,9 @@
             // #ifdef H5
             if (this._layout_custom_on_resize && typeof window !== 'undefined' && window.removeEventListener) {
                 window.removeEventListener('resize', this._layout_custom_on_resize);
+            }
+            if (this._layout_nav_on_page_scroll && typeof window !== 'undefined' && window.removeEventListener) {
+                window.removeEventListener('scroll', this._layout_nav_on_page_scroll);
             }
             // #endif
         },
@@ -2017,6 +2027,28 @@
             layout_nav_host_class(node) {
                 return this.layout_tree_has_nav(node) ? ' layout-nav-host' : '';
             },
+            // 这一行里只要有导航弹窗打开，就抬高整行，避免被下一行挡住
+            layout_nav_row_popup_class(index) {
+                return this.layout_nav_scope_popup_open(String(index) + '-') ? ' is-nav-popup-open' : '';
+            },
+            layout_nav_col_popup_class(index, indexchn) {
+                return this.layout_nav_scope_popup_open(String(index) + '-' + String(indexchn) + '-') ? ' is-nav-popup-open' : '';
+            },
+            layout_nav_scope_popup_open(prefix) {
+                var open = this.layout_nav_open || {};
+                var more = this.layout_nav_more_open || {};
+                for (var key in open) {
+                    if (String(key).indexOf(prefix) === 0 && open[key] !== undefined && open[key] !== null && open[key] !== '') {
+                        return true;
+                    }
+                }
+                for (var more_key in more) {
+                    if (String(more_key).indexOf(prefix) === 0 && more[more_key]) {
+                        return true;
+                    }
+                }
+                return false;
+            },
             layout_nav_align(config) {
                 var align = (((config || {}).frontend_config || {}).nav_align) || 'left';
                 return (align === 'center' || align === 'right') ? align : 'left';
@@ -2049,8 +2081,23 @@
                 var n = parseInt(raw, 10);
                 return (!isNaN(n) && n > 0) ? Math.min(1000, n) : 0;
             },
+            // 更多宽度先按配置写上，避免测量完成前先铺满再收回
             layout_nav_more_box_style(config, key) {
-                return this.layout_nav_more_style(config) + (((this.layout_nav_more_fit || {})[key]) || '');
+                var style = this.layout_nav_more_style(config);
+                var fit = ((this.layout_nav_more_fit || {})[key]) || '';
+                if (fit) {
+                    return style + fit;
+                }
+                var width = this.layout_nav_more_width(config);
+                if (width > 0) {
+                    style += 'width:' + width + 'px;max-width:100%;';
+                    if (this.layout_nav_align(config) === 'right') {
+                        style += 'left:auto;right:0;';
+                    } else {
+                        style += 'right:auto;';
+                    }
+                }
+                return style;
             },
             layout_nav_more_fit_run(key) {
                 var self = this;
@@ -2212,8 +2259,23 @@
                 var n = parseInt(raw, 10);
                 return (!isNaN(n) && n > 0) ? Math.min(1000, n) : 0;
             },
+            // 二级宽度先按配置写上，避免测量完成前先铺满再收回
             layout_nav_sub_box_style(config, key) {
-                return this.layout_nav_sub_style(config) + (((this.layout_nav_sub_fit || {})[key]) || '');
+                var style = this.layout_nav_sub_style(config);
+                var fit = ((this.layout_nav_sub_fit || {})[key]) || '';
+                if (fit) {
+                    return style + fit;
+                }
+                var width = this.layout_nav_sub_width(config);
+                if (width > 0) {
+                    style += 'width:' + width + 'px;max-width:100%;';
+                    if (this.layout_nav_align(config) === 'right') {
+                        style += 'left:auto;right:0;';
+                    } else {
+                        style += 'right:auto;';
+                    }
+                }
+                return style;
             },
             layout_nav_sub_arrow_style(key) {
                 var left = (this.layout_nav_sub_arrow || {})[key];
@@ -2379,16 +2441,7 @@
                     this._layout_nav_leave_timer = null;
                 }
             },
-            layout_nav_item_folded(config, key, navi) {
-                if (this.layout_nav_overflow(config) !== 'more') {
-                    return false;
-                }
-                var from = (this.layout_nav_more_from || {})[key];
-                if (from === undefined || from === null || from === '') {
-                    return false;
-                }
-                return parseInt(navi, 10) >= parseInt(from, 10);
-            },
+            // 导航总宽度超出容器时，右侧显示更多
             layout_nav_more_needed(key, config) {
                 var from = (this.layout_nav_more_from || {})[key];
                 if (from === undefined || from === null || from === '') {
@@ -2399,13 +2452,78 @@
             layout_nav_more_is_open(key) {
                 return !!(this.layout_nav_more_open || {})[key];
             },
+            // 更多弹窗列出全部导航，方便不滑动时直接点选
             layout_nav_more_list(config, key) {
-                var from = parseInt((this.layout_nav_more_from || {})[key], 10);
-                var list = this.layout_nav_list(config);
-                if (isNaN(from) || from < 0) {
+                if (!this.layout_nav_more_needed(key, config)) {
                     return [];
                 }
-                return list.slice(from);
+                return this.layout_nav_list(config);
+            },
+            // 当前导航展开了二级或更多时，抬高层级，避免被后面的导航挡住
+            layout_nav_popup_class(module, index, indexchn, indexlay) {
+                if (!module || module.value != 'nav') {
+                    return '';
+                }
+                var key = this.layout_nav_key(index, indexchn, indexlay);
+                var open = this.layout_nav_open || {};
+                if (open[key] !== undefined && open[key] !== null && open[key] !== '') {
+                    return ' is-nav-popup-open';
+                }
+                return this.layout_nav_more_is_open(key) ? ' is-nav-popup-open' : '';
+            },
+            // 页面滚动时收起全部已展开的二级和更多
+            layout_nav_popup_close_all() {
+                var open = this.layout_nav_open || {};
+                var more = this.layout_nav_more_open || {};
+                var has_open = false;
+                var key;
+                for (key in open) {
+                    if (open[key] !== undefined && open[key] !== null && open[key] !== '') {
+                        has_open = true;
+                        break;
+                    }
+                }
+                if (!has_open) {
+                    for (key in more) {
+                        if (more[key]) {
+                            has_open = true;
+                            break;
+                        }
+                    }
+                }
+                if (!has_open) {
+                    return;
+                }
+                if (this._layout_nav_leave_timer) {
+                    clearTimeout(this._layout_nav_leave_timer);
+                    this._layout_nav_leave_timer = null;
+                }
+                this.layout_nav_open = {};
+                this.layout_nav_more_open = {};
+                this.layout_nav_sub_fit = {};
+                this.layout_nav_sub_arrow = {};
+                this.layout_nav_more_fit = {};
+                this.layout_nav_more_arrow = {};
+            },
+            // 横向滑动时收起已展开的二级和更多
+            layout_nav_scroll(e) {
+                var key = e.currentTarget.dataset.key;
+                if (!key) {
+                    return;
+                }
+                var open = this.layout_nav_open || {};
+                if (open[key] !== undefined && open[key] !== null && open[key] !== '') {
+                    var next = {};
+                    for (var k in open) {
+                        if (k !== key) {
+                            next[k] = open[k];
+                        }
+                    }
+                    this.layout_nav_open = next;
+                }
+                if (this.layout_nav_more_is_open(key)) {
+                    this.layout_nav_more_close(key);
+                }
             },
             layout_nav_more_close(key) {
                 var next = {};
@@ -2500,15 +2618,14 @@
                     self.layout_nav_more_measure_run();
                 }, 40);
             },
+            // 量导航总宽度。超出容器就保留全部项并在右侧显示更多
             layout_nav_more_measure_run() {
                 var self = this;
                 var nodes = this.layout_nav_more_nodes();
-                var reset = {};
                 var has_more = false;
                 for (var i = 0; i < nodes.length; i++) {
                     if (this.layout_nav_overflow(nodes[i].config) === 'more') {
                         has_more = true;
-                        reset[nodes[i].key] = this.layout_nav_list(nodes[i].config).length;
                     }
                 }
                 if (!has_more) {
@@ -2516,8 +2633,6 @@
                     this.layout_nav_more_open = {};
                     return;
                 }
-                this.layout_nav_more_from = reset;
-                this.layout_nav_more_open = {};
                 this.$nextTick(function () {
                     var query = uni.createSelectorQuery().in(self);
                     for (var n = 0; n < nodes.length; n++) {
@@ -2534,7 +2649,7 @@
                     query.exec(function (res) {
                         var cursor = 0;
                         var next_from = {};
-                        var pending = [];
+                        var keep_open = {};
                         for (var n = 0; n < nodes.length; n++) {
                             if (self.layout_nav_overflow(nodes[n].config) !== 'more') {
                                 continue;
@@ -2543,77 +2658,28 @@
                             var nav_data = res && res[cursor + 1];
                             cursor += 2;
                             var list = self.layout_nav_list(nodes[n].config);
-                            var widths = [];
-                            for (var j = 0; j < list.length; j++) {
-                                var item = res && res[cursor];
-                                cursor += 1;
-                                widths.push(item && item.width ? item.width : 0);
-                            }
                             var gap = 0;
                             try {
                                 gap = parseInt((nav_data && nav_data.dataset && (nav_data.dataset.gap || 0)) || 0, 10) || 0;
                             } catch (err) {}
                             var avail = nav && nav.width ? nav.width : 0;
                             var total = 0;
-                            for (var w = 0; w < widths.length; w++) {
-                                total += widths[w] + (w ? gap : 0);
+                            for (var j = 0; j < list.length; j++) {
+                                var item = res && res[cursor];
+                                cursor += 1;
+                                total += (item && item.width ? item.width : 0) + (j ? gap : 0);
                             }
                             if (!avail || total <= avail + 1) {
                                 next_from[nodes[n].key] = list.length;
                             } else {
-                                pending.push({ key: nodes[n].key, widths: widths, gap: gap, avail: avail, count: list.length });
-                                next_from[nodes[n].key] = list.length;
+                                next_from[nodes[n].key] = 0;
+                                if ((self.layout_nav_more_open || {})[nodes[n].key]) {
+                                    keep_open[nodes[n].key] = 1;
+                                }
                             }
                         }
-                        if (!pending.length) {
-                            self.layout_nav_more_from = next_from;
-                            return;
-                        }
-                        self.layout_nav_more_pending = pending;
-                        var show = {};
-                        for (var key in next_from) {
-                            show[key] = next_from[key];
-                        }
-                        for (var p = 0; p < pending.length; p++) {
-                            show[pending[p].key] = pending[p].count;
-                        }
-                        // 先露出“更多”，再按按钮宽度重算能放下几项
-                        var expose = {};
-                        for (var ek in show) {
-                            expose[ek] = 0;
-                        }
-                        self.layout_nav_more_from = expose;
-                        self.$nextTick(function () {
-                            var more_query = uni.createSelectorQuery().in(self);
-                            for (var p = 0; p < pending.length; p++) {
-                                more_query.select('#layout-nav-more-' + pending[p].key).boundingClientRect();
-                            }
-                            more_query.exec(function (more_res) {
-                                var done = {};
-                                for (var key2 in next_from) {
-                                    done[key2] = next_from[key2];
-                                }
-                                for (var p = 0; p < pending.length; p++) {
-                                    var more = more_res && more_res[p];
-                                    var more_w = more && more.width ? more.width : 48;
-                                    var used = 0;
-                                    var fit = 0;
-                                    var row = pending[p];
-                                    for (var i = 0; i < row.widths.length; i++) {
-                                        var width_next = used + (i ? row.gap : 0) + row.widths[i];
-                                        if (width_next + row.gap + more_w <= row.avail + 1) {
-                                            used = width_next;
-                                            fit = i + 1;
-                                        } else {
-                                            break;
-                                        }
-                                    }
-                                    done[row.key] = fit;
-                                }
-                                self.layout_nav_more_from = done;
-                                self.layout_nav_more_pending = null;
-                            });
-                        });
+                        self.layout_nav_more_from = next_from;
+                        self.layout_nav_more_open = keep_open;
                     });
                 });
             },
@@ -6862,11 +6928,22 @@
         overflow:visible !important;
         z-index:8;
     }
+    .layout-view.is-nav-popup-open,
+    .layout-content-children.is-nav-popup-open,
+    .layout-content-container.is-nav-popup-open,
+    .layout-content.is-nav-popup-open,
+    .module-content.is-nav-popup-open{
+        position:relative;
+        z-index:20;
+    }
     .module-nav-container.has-screen-h{height:auto !important}
     .module-nav-scroll{width:100%;white-space:nowrap}
     .module-nav-list{display:inline-flex;align-items:center;gap:var(--layout-nav-gap, 0px);min-width:100%;box-sizing:border-box}
     .module-nav.layout-nav-overflow-wrap .module-nav-list{display:flex;flex-wrap:wrap;min-width:0;width:100%}
-    .module-nav.layout-nav-overflow-more .module-nav-list{display:flex;flex-wrap:nowrap;min-width:0;width:100%}
+    /* 更多模式：导航横向滑动，更多固定在右侧 */
+    .module-nav.layout-nav-overflow-more{display:flex;align-items:center;gap:var(--layout-nav-gap, 0px)}
+    .module-nav.layout-nav-overflow-more .module-nav-scroll{flex:1;min-width:0;width:auto}
+    .module-nav.layout-nav-overflow-more .module-nav-more{flex:none}
     .module-nav.layout-nav-align-center .module-nav-list{justify-content:center}
     .module-nav.layout-nav-align-right .module-nav-list{justify-content:flex-end}
     .module-nav-item{display:inline-flex;flex:none}

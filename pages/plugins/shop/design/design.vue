@@ -7,7 +7,7 @@
             </block>
 
             <!-- 拖拽模式、引入拖拽数据模块 -->
-            <component-layout :propData="layout_data"></component-layout>
+            <component-layout ref="layout_nav" :propData="layout_data"></component-layout>
 
             <!-- 结尾 -->
             <block v-if="(data.is_footer || 0) == 1">
@@ -84,6 +84,14 @@
 
             // 公共onshow事件（$refs 未就绪时自动延后重试）
             app.globalData.page_common_on_show(this);
+        },
+
+        // 页面滚动时收起导航里已打开的二级和更多
+        onPageScroll() {
+            var layout = this.$refs.layout_nav;
+            if (layout && layout.layout_nav_popup_close_all) {
+                layout.layout_nav_popup_close_all();
+            }
         },
 
         // 下拉刷新
